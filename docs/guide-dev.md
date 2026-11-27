@@ -52,6 +52,7 @@ npm run dev
 - 开发代理一般指向 `/api` → 后端 `8080`  
 - Token 存本地，请求头：`Authorization: Bearer <token>`  
 - 路由由登录后菜单动态生成
+- 布局：两个前端均为「左侧菜单 + 右侧内容」的侧边栏布局（`src/layouts/BasicLayout.vue`，`a-layout-sider` + `a-menu` 左，内容区在 `a-layout-content` 中渲染 `<router-view />`）。web-front 沿用浅色主题，菜单经 `collectNav` 过滤隐藏父级与页面内 Tab，只展示已实现页面（首页、患者管理）。
 
 ### 菜单打开方式
 
@@ -65,6 +66,67 @@ npm run dev
 
 父级目录选「内部页面」+ 页面 `RouteView` 即可。改菜单后需重新登录或重新拉权限。
 
+### 多端权限与元素类型
+
+菜单管理里的「归属端」决定权限项下发到哪个前端，「类型」决定它如何呈现。完整设计见 [rbac-design-v2.md 5.5](rbac-design-v2.md)。
+
+| 归属端 | 前端 | 登录时 `targetApp` |
+|--------|------|--------------------|
+| `all` | 所有端 | — |
+| `web` | web-front | `web`（前端登录时固定注入） |
+| `web_admin` | web-front-admin | `web_admin`（缺省） |
+| `mobile` | 手机端（预留） | `mobile` |
+
+- 超管同样按归属端裁剪，web 菜单不会被带到后台。
+- `menu_type='tab'`（页面内 Tab）在菜单管理中按「权限码」配置，不填路由与页面；前端用它控制页签显隐，不进导航。
+- web 端菜单统一挂在隐藏父级「前端系统」（`hidden=true`、`target_app='web'`）下：后台权限树可见、web 顶部导航不显示父级，前端递归扁平化其子项（首页、患者管理）。多端隔离靠 `target_app` 字段，不依赖此父级。
+- web-front 的患者页三个页签对应权限码 `sys:patient:tab:inpatient/outpatient/clinic`。
+
+### 列表查询：双向绑定 + 输入即查询（强制约定）
+
+**web-front 与 web-front-admin 的所有列表查询必须满足：查询条件用 `v-model` 双向绑定，用户输入或选择后自动发起查询，不要求点击「查询」按钮。** 新增列表页面一律按此实现，查询表单不再提供「查询」按钮，只保留「重置」。
+
+统一实现：两个前端各有一份 `src/utils/useAutoQuery.ts`（实现相同），基于 `watch` + 300ms 防抖：
+
+```vue
+<a-form :model="query" layout="inline">
+  <a-form-item>
+    <a-input v-model:value="query.keyword" placeholder="关键字（输入即查询）" allow-clear />
+  </a-form-item>
+  <a-form-item><a-button @click="resetQuery">重置</a-button></a-form-item>
+</a-form>
+```
+
+```ts
+import { useAutoQuery } from '@/utils/useAutoQuery'
+
+function handleSearch() {
+  pagination.current = 1 // 条件变化必须回到第一页
+  loadData()
+}
+const triggerSearch = useAutoQuery(query, handleSearch) // query 可为 reactive 对象或 ref
+function resetQuery() {
+  query.keyword = ''
+  triggerSearch() // 与 watch 共用防抖计时器，不会重复请求
+}
+```
+
+规则：
+
+| 场景 | 做法 |
+|------|------|
+| 输入框 / 下拉框 / 日期等条件 | `v-model` 绑定查询对象，交给 `useAutoQuery` 自动触发；下拉框无需再写 `@change` |
+| 重置 | 清空条件后调用 `useAutoQuery` 返回的 `trigger`，不要直接调加载函数（避免重复请求） |
+| 翻页、改每页条数 | 直接调加载函数，不经 `useAutoQuery`（不应把页码重置为 1） |
+| Tab 切换 | 直接调加载函数；如需同步清空条件，清空后调用 `trigger` |
+| 纯本地过滤的树（如权限树） | 用 `computed` 实时过滤即可，不重复请求后端；可用 `useAutoQuery` 自动展开命中分支 |
+| 后端树查询（如机构树） | 同样防抖自动请求；命中节点保留子树、未命中节点仅保留祖先链的逻辑不变 |
+
+已应用页面：
+
+- web-front-admin：用户、角色、菜单权限、机构、字典、调度任务、回收站
+- web-front：患者管理（住院 / 出院 / 门诊 Tab）
+
 ## 包结构约定（后端业务）
 
 ```
@@ -76,4 +138,4 @@ com.hsrg.scaffold.modules.<域>/
   dto/   # 可选
 ```
 
-当前域：`system`、`recycle`、`quartz`。
+当前域：`system`、`recycle`、`quartz`、`patient`（web-front 业务表用 `hs_` 前缀，后台表用 `sys_` 前缀）。

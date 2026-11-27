@@ -2,9 +2,9 @@
   <div class="page">
     <div class="toolbar">
       <div class="toolbar-left">
-        <a-form :model="query" layout="inline" @finish="handleSearch">
+        <a-form :model="query" layout="inline">
           <a-form-item>
-            <a-input v-model:value="query.jobName" placeholder="任务名称" allow-clear style="width: 180px" />
+            <a-input v-model:value="query.jobName" placeholder="任务名称（输入即查询）" allow-clear style="width: 180px" />
           </a-form-item>
           <a-form-item>
             <a-select v-model:value="query.status" placeholder="状态" allow-clear style="width: 120px">
@@ -14,7 +14,6 @@
           </a-form-item>
           <a-form-item>
             <a-space>
-              <a-button type="primary" html-type="submit">查询</a-button>
               <a-button @click="resetQuery">重置</a-button>
             </a-space>
           </a-form-item>
@@ -179,6 +178,7 @@
 
 <script setup lang="ts">
 import { onMounted, reactive, ref } from 'vue'
+import { useAutoQuery } from '@/utils/useAutoQuery'
 import type { TableColumnsType, TablePaginationConfig } from 'ant-design-vue'
 import { message } from 'ant-design-vue'
 import {
@@ -276,10 +276,12 @@ function handleSearch() {
   pagination.current = 1
   loadData()
 }
+// 输入框、下拉框均双向绑定，任一变化后自动查询（防抖 300ms）
+const triggerSearch = useAutoQuery(query, handleSearch)
 function resetQuery() {
   query.jobName = ''
   query.status = undefined
-  handleSearch()
+  triggerSearch()
 }
 function onTableChange(pag: TablePaginationConfig) {
   pagination.current = pag.current || 1

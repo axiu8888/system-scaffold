@@ -19,6 +19,12 @@ const router = createRouter({
           component: () => import('@/views/home/Home.vue'),
           meta: { title: '首页' },
         },
+        {
+          path: 'patient',
+          name: 'Patient',
+          component: () => import('@/views/patient/PatientList.vue'),
+          meta: { title: '患者管理' },
+        },
       ],
     },
     {

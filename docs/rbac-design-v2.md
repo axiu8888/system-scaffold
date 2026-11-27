@@ -259,9 +259,9 @@ CREATE UNIQUE INDEX uk_sys_dict_item
 | dict_code | 项 |
 |-----------|-----|
 | `org_category` | hospital=医院, department=科室, ward=病区 |
-| `app_type` | web_admin=管理后台（后续自增端） |
+| `app_type` | all=通用, web=前台, web_admin=管理后台, mobile=手机端（预留） |
 | `user_status` | 1=正常, 2=冻结 |
-| `menu_type` | 0=一级菜单, 1=子菜单, 2=按钮, 3=Tab, 100=分组 |
+| `menu_type` | catalog=一级菜单, menu=子菜单, button=按钮, tab=页面内 Tab, group=分组 |
 | `sex` | 1=男, 2=女 |
 | `enable_status` | 1=启用, 0=停用 |
 | `user_type` | doctor=医生, therapist=治疗师, nurse=护士, admin=管理员 |
@@ -393,7 +393,8 @@ CREATE TABLE sys_permission (
   url                   varchar(255),
   redirect              varchar(255),
   sort_no               numeric(10,2) DEFAULT 0,
-  menu_type             smallint     NOT NULL,
+  menu_type             varchar(32)  NOT NULL,
+  target_app            varchar(32)  DEFAULT 'all', -- 归属端：all/web/web_admin/mobile
   is_leaf               boolean      DEFAULT false,
   is_route              boolean      DEFAULT true,
   keep_alive            boolean      DEFAULT true,
@@ -412,12 +413,36 @@ CREATE TABLE sys_permission (
 );
 -- 打开方式约定见 docs/guide-dev.md「菜单打开方式」
 
+#### 端 × 元素类型显示模型
+
+权限项的显示由「归属端 + 元素类型 + 隐藏标志」共同决定：
+
+```
+是否显示 = (target_app = 当前端 或 all) AND hidden = false
+呈现形式 = menu_type
+```
+
+| menu_type | 类型 | 后端分流去向 | 前端处理 |
+|-----------|------|--------------|----------|
+| catalog / menu | 一级菜单 / 子菜单 | `menu` 树 | 侧边栏 / 顶部导航 + 动态路由 |
+| button | 按钮 | `auth` 权限码 | `hasAuth(perms)` 控制操作按钮 |
+| tab | 页面内 Tab | `menu` 树 **且** `auth` 权限码 | `hasAuth(perms)` 控制页签显隐，不进导航 |
+| group | 分组 | 不参与分流 | 仅作权限树中的逻辑分组 |
+
+约定：
+
+- `target_app` 属于权限项自身；`sys_role_permission.target_app` 仍用于角色授权的多端隔离，两者职责独立。
+- `getUserPermissionByToken` 先按 JWT 中的 `targetApp`（缺省 `web_admin`）裁剪：保留 `all` 与当前端；`target_app` 为空的旧数据一律保留，兼容尚未迁移的库。
+- 超管不查角色授权行，但仍走这一步裁剪，因此 web 菜单不会被带到 web_admin。
+- web 端菜单统一挂在隐藏父级「前端系统」（`w00frontsys000000000000000000000`，`menu_type=catalog`、`hidden=true`、`target_app='web'`）下：该父级在**后台权限树可见**（供授权管理），但 **web 顶部导航不显示父级本身**，前端导航递归扁平化其子项（首页、患者管理）。多端隔离仍由 `target_app` 字段承担，不依赖此父级。
+- 页面内 Tab 的权限码形如 `sys:patient:tab:inpatient`，前端据此控制对应页签；权限未加载时前端兜底显示全部页签，避免首屏空白。
+
 CREATE TABLE sys_role_permission (
   id              varchar(32)  PRIMARY KEY,
   role_id         varchar(32)  NOT NULL,
   permission_id   varchar(32)  NOT NULL,
   data_rule_ids   varchar(500),
-  target_app      varchar(64),               -- 字典 app_type；空=web_admin
+  target_app      varchar(64),               -- 角色授权归属端；空=web_admin 默认端
   operate_date    timestamptz,
   operate_ip      varchar(64),
   create_by       varchar(32),
@@ -543,8 +568,17 @@ CREATE UNIQUE INDEX uk_sys_org_role_perm
 
 | 方法 | 路径 | 说明 |
 |------|------|------|
-| GET | `/sys/permission/getUserPermissionByToken` | 菜单+按钮码 |
+| GET | `/sys/permission/getUserPermissionByToken` | 按 JWT 的 `targetApp` 裁剪后返回 `{ menu, auth, allAuth }`，分流规则见 5.5 |
 | GET | `/sys/permission/getPermCode` | 权限码 |
+
+返回 `menu` 节点形如：
+
+```json
+{ "id": "...", "name": "患者管理", "path": "/patient", "component": "patient/PatientList",
+  "meta": { "title": "患者管理", "hidden": false, "elementType": 1, "targetApp": "web", "perms": null } }
+```
+
+前端 `generateRoutes` 据此注入动态路由，`toMenuItems` 据此渲染导航（过滤 `hidden` 与 `elementType=3` 的 Tab）。
 
 ### 6.3 用户 `/sys/user`
 

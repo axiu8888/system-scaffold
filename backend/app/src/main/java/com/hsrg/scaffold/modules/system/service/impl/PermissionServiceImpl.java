@@ -35,19 +35,32 @@ public class PermissionServiceImpl implements PermissionService {
     private final SysPermissionDataRuleMapper dataRuleMapper;
     private final RecycleService recycleService;
 
+    /** 菜单类型（字典 menu_type）：语义化字符串，见 docs/rbac-design-v2.md */
+    private static final String MENU_TYPE_CATALOG = "catalog";
+    private static final String MENU_TYPE_MENU = "menu";
+    private static final String MENU_TYPE_BUTTON = "button";
+    private static final String MENU_TYPE_TAB = "tab";
+
+    /** 判断权限项是否为指定菜单类型之一 */
+    private boolean isMenuType(SysPermission p, String... types) {
+        if (p == null || p.getMenuType() == null) return false;
+        for (String t : types) if (t.equals(p.getMenuType())) return true;
+        return false;
+    }
+
     @Override
     public Map<String, Object> getUserPermissionByToken() {
         LoginUser loginUser = SecurityUtils.getLoginUser();
         if (loginUser == null) {
             throw new BizException("未登录");
         }
+        String targetApp = StringUtils.hasText(loginUser.getTargetApp()) ? loginUser.getTargetApp() : "web_admin";
         List<SysPermission> permissions;
         if (SecurityUtils.isSuperAdmin()) {
             permissions = permissionMapper.selectList(new LambdaQueryWrapper<SysPermission>()
                     .eq(SysPermission::getStatus, 1)
                     .orderByAsc(SysPermission::getSortNo));
         } else {
-            String targetApp = StringUtils.hasText(loginUser.getTargetApp()) ? loginUser.getTargetApp() : "web_admin";
             permissions = permissionMapper.queryByUser(loginUser.getUsername(), loginUser.getOrgId(), targetApp);
             // 机构权限池：仅在已配置时收紧；池为空表示尚未配置，不能当成「全拒绝」
             if (StringUtils.hasText(loginUser.getOrgId())) {
@@ -61,11 +74,13 @@ public class PermissionServiceImpl implements PermissionService {
                 }
             }
         }
+        // 按归属端裁剪，再按元素类型分流：菜单/Tab 进菜单树，按钮/Tab 进权限码
+        permissions = filterByTargetApp(permissions, targetApp);
         List<SysPermission> menus = permissions.stream()
-                .filter(p -> p.getMenuType() != null && (p.getMenuType() == 0 || p.getMenuType() == 1))
+                .filter(p -> isMenuType(p, MENU_TYPE_CATALOG, MENU_TYPE_MENU, MENU_TYPE_TAB))
                 .collect(Collectors.toList());
         List<Map<String, Object>> auth = permissions.stream()
-                .filter(p -> p.getMenuType() != null && p.getMenuType() == 2)
+                .filter(p -> isMenuType(p, MENU_TYPE_BUTTON, MENU_TYPE_TAB))
                 .filter(p -> StringUtils.hasText(p.getPerms()))
                 .map(p -> {
                     Map<String, Object> m = new LinkedHashMap<>();
@@ -277,6 +292,22 @@ public class PermissionServiceImpl implements PermissionService {
         }
     }
 
+    /**
+     * 按归属端裁剪权限：只保留 target_app = all 或 = 当前端的权限项。
+     * 超管登录时不走角色授权查询，这一步是多端菜单互相隔离的关键。
+     * 归属端为空的旧数据一律保留，兼容尚未执行新 SQL 的库。
+     */
+    private List<SysPermission> filterByTargetApp(List<SysPermission> permissions, String targetApp) {
+        if (permissions == null || permissions.isEmpty() || !StringUtils.hasText(targetApp)) {
+            return permissions;
+        }
+        return permissions.stream()
+                .filter(p -> !StringUtils.hasText(p.getTargetApp())
+                        || "all".equalsIgnoreCase(p.getTargetApp())
+                        || targetApp.equalsIgnoreCase(p.getTargetApp()))
+                .collect(Collectors.toList());
+    }
+
     private List<SysPermission> buildTree(List<SysPermission> list) {
         Map<String, SysPermission> map = new LinkedHashMap<>();
         for (SysPermission p : list) {
@@ -323,6 +354,9 @@ public class PermissionServiceImpl implements PermissionService {
             meta.put("icon", p.getIcon());
             meta.put("keepAlive", p.getKeepAlive());
             meta.put("hidden", p.getHidden());
+            meta.put("elementType", p.getMenuType());
+            meta.put("targetApp", p.getTargetApp());
+            meta.put("perms", p.getPerms());
             meta.put("internalOrExternal", external);
             if (iframe && httpUrl) {
                 meta.put("frameSrc", rawUrl);

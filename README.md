@@ -75,9 +75,12 @@ npm run dev
 
 - 登录 / JWT（请求头 `Authorization: Bearer <token>`）
 - 机构树、用户、角色、菜单权限（含按钮授权；支持内部页 / 外链跳转 / 内嵌 iframe）、字典
+- 多端权限隔离（前台 web / 后台 web_admin / 手机端预留）与元素类型（菜单 / 按钮 / 页面内 Tab）
+- 患者管理（住院 / 出院 / 门诊三类，前端页面 + 后端接口 + `hs_patient` 业务表）
 - 调度任务（Quartz：启停、执行一次、日志）
 - 逻辑删除 → 回收站 → 超期归档
 - SpringDoc 接口文档、AOP HTTP 请求日志
+- 两个前端的列表查询均为「双向绑定 + 输入即查询」（300ms 防抖，无需点击查询按钮），实现约定见 [docs/guide-dev.md](docs/guide-dev.md)
 
 超管用户名配置（改配置即可）：
 

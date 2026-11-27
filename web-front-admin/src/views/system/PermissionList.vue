@@ -2,13 +2,12 @@
   <div class="page">
     <div class="toolbar">
       <div class="toolbar-left">
-        <a-form :model="query" layout="inline" @finish="loadData">
+        <a-form :model="query" layout="inline">
           <a-form-item>
-            <a-input v-model:value="query.name" placeholder="菜单/权限名称" allow-clear style="width: 220px" />
+            <a-input v-model:value="query.name" placeholder="菜单/权限名称（输入即过滤）" allow-clear style="width: 220px" />
           </a-form-item>
           <a-form-item>
             <a-space>
-              <a-button type="primary" html-type="submit">查询</a-button>
               <a-button @click="resetQuery">重置</a-button>
             </a-space>
           </a-form-item>
@@ -118,6 +117,11 @@
             </a-form-item>
           </a-col>
           <a-col :span="12">
+            <a-form-item label="归属端" name="targetApp">
+              <a-select v-model:value="form.targetApp" :options="targetAppOptions" placeholder="选择归属端" />
+            </a-form-item>
+          </a-col>
+          <a-col :span="12">
             <a-form-item label="排序" name="sortNo">
               <a-input-number v-model:value="form.sortNo" style="width: 100%" :min="0" :step="0.1" />
             </a-form-item>
@@ -203,6 +207,7 @@
 
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref } from 'vue'
+import { useAutoQuery } from '@/utils/useAutoQuery'
 import type { TableColumnsType } from 'ant-design-vue'
 import { message } from 'ant-design-vue'
 import { MinusSquareOutlined, PlusSquareOutlined } from '@ant-design/icons-vue'
@@ -217,8 +222,10 @@ import {
   type MenuOpenMode,
 } from '@/utils/menu-open'
 
-/** 字典 menu_type：2=按钮 */
-const MENU_TYPE_BUTTON = 2
+/** 字典 menu_type：button=按钮，tab=页面内 Tab；两者都是「权限点」类型 */
+const MENU_TYPE_CATALOG = 'catalog'
+const MENU_TYPE_BUTTON = 'button'
+const MENU_TYPE_TAB = 'tab'
 
 interface PermRow {
   id?: string
@@ -229,7 +236,8 @@ interface PermRow {
   perms?: string
   icon?: string
   sortNo?: number
-  menuType?: number
+  menuType?: string
+  targetApp?: string
   isRoute?: boolean
   hidden?: boolean
   internalOrExternal?: boolean
@@ -244,10 +252,23 @@ const visible = ref(false)
 const rawTree = ref<PermRow[]>([])
 const expandedRowKeys = ref<string[]>([])
 const openMode = ref<MenuOpenMode>('internal')
-const menuTypeOptions = ref<{ label: string; value: number }[]>([])
+const menuTypeOptions = ref<{ label: string; value: string }[]>([])
+const targetAppOptions = [
+  { value: 'all', label: '通用（所有端）' },
+  { value: 'web', label: '前台 web' },
+  { value: 'web_admin', label: '后台 web_admin' },
+  { value: 'mobile', label: '手机端 mobile' },
+]
+const targetAppLabel: Record<string, string> = {
+  all: '通用',
+  web: '前台',
+  web_admin: '后台',
+  mobile: '手机端',
+}
 const query = reactive({ name: '' })
 const form = reactive<PermRow>({
-  menuType: 1,
+  menuType: 'menu',
+  targetApp: 'all',
   isRoute: true,
   hidden: false,
   sortNo: 1,
@@ -277,6 +298,13 @@ const columns: TableColumnsType = [
   { title: '序号', key: 'index', width: 88, align: 'left', ellipsis: true },
   { title: '名称', dataIndex: 'name', key: 'name' },
   { title: '类型', dataIndex: 'menuType', key: 'menuType', width: 100 },
+  {
+    title: '归属端',
+    dataIndex: 'targetApp',
+    key: 'targetApp',
+    width: 100,
+    customRender: ({ text }) => targetAppLabel[String(text)] || String(text || '通用'),
+  },
   { title: '打开方式', key: 'openMode', width: 100 },
   { title: '路径/链接', dataIndex: 'url', key: 'url', width: 200, ellipsis: true },
   { title: '组件', dataIndex: 'component', key: 'component', width: 160, ellipsis: true },
@@ -325,13 +353,13 @@ const treeSelectData = computed(() => {
   return walk(rawTree.value)
 })
 
-function isButtonType(t?: number) {
-  return Number(t) === MENU_TYPE_BUTTON
+function isButtonType(t?: string) {
+  return t === MENU_TYPE_BUTTON || t === MENU_TYPE_TAB
 }
 
-function menuTypeLabel(t?: number) {
-  const hit = menuTypeOptions.value.find((o) => o.value === Number(t))
-  return hit?.label || String(t ?? '-')
+function menuTypeLabel(t?: string) {
+  const hit = menuTypeOptions.value.find((o) => o.value === t)
+  return hit?.label || t || '-'
 }
 
 function openModeLabel(mode: MenuOpenMode) {
@@ -345,7 +373,7 @@ function onMenuTypeChange() {
     form.url = ''
     form.internalOrExternal = false
   } else if (!form.component && openMode.value === 'internal') {
-    form.component = form.menuType === 0 ? 'RouteView' : undefined
+    form.component = form.menuType === MENU_TYPE_CATALOG ? 'RouteView' : undefined
   }
 }
 
@@ -369,7 +397,7 @@ function applyOpenModeDefaults(clearUrl: boolean) {
     form.isRoute = true
     if (clearUrl && isHttpUrl(form.url)) form.url = ''
     if (!form.component || form.component === IFRAME_COMPONENT) {
-      form.component = form.menuType === 0 ? 'RouteView' : undefined
+      form.component = form.menuType === MENU_TYPE_CATALOG ? 'RouteView' : undefined
     }
   }
 }
@@ -410,11 +438,11 @@ function collapseChildren(record: PermRow) {
 
 async function loadMenuTypes() {
   const fallback = [
-    { label: '一级菜单', value: 0 },
-    { label: '子菜单', value: 1 },
-    { label: '按钮', value: 2 },
-    { label: 'Tab', value: 3 },
-    { label: '分组', value: 100 },
+    { label: '一级菜单', value: 'catalog' },
+    { label: '子菜单', value: 'menu' },
+    { label: '按钮', value: 'button' },
+    { label: 'Tab', value: 'tab' },
+    { label: '分组', value: 'group' },
   ]
   try {
     const { data } = await getDictItems('menu_type')
@@ -427,9 +455,9 @@ async function loadMenuTypes() {
     const opts = (list || [])
       .map((i) => ({
         label: i.itemText || i.text || '',
-        value: Number(i.itemValue ?? i.value),
+        value: String(i.itemValue ?? i.value ?? ''),
       }))
-      .filter((i) => i.label && !Number.isNaN(i.value))
+      .filter((i) => i.label && i.value)
     menuTypeOptions.value = opts.length ? opts : fallback
   } catch {
     menuTypeOptions.value = fallback
@@ -449,6 +477,11 @@ async function loadData() {
   }
 }
 
+// 权限树为一次性拉取，名称过滤由 computed filteredTree 实时完成；
+// 这里仅在条件变化时自动展开命中的分支，避免用户还要手动点「展开全部」。
+useAutoQuery(query, () => {
+  expandedRowKeys.value = collectExpandableIds(filteredTree.value)
+})
 function resetQuery() {
   query.name = ''
   expandedRowKeys.value = []
@@ -464,7 +497,8 @@ function openModal(record?: PermRow, asChild = false) {
     perms: '',
     icon: '',
     sortNo: 1,
-    menuType: 1,
+    menuType: 'menu',
+    targetApp: 'all',
     isRoute: true,
     hidden: false,
     internalOrExternal: false,
@@ -472,7 +506,7 @@ function openModal(record?: PermRow, asChild = false) {
   openMode.value = 'internal'
   if (record && asChild) {
     form.parentId = record.id
-    form.menuType = record.menuType === 0 ? 1 : MENU_TYPE_BUTTON
+    form.menuType = record.menuType === MENU_TYPE_CATALOG ? 'menu' : MENU_TYPE_BUTTON
     form.component = isButtonType(form.menuType) ? '' : undefined
   } else if (record) {
     Object.assign(form, {
@@ -484,7 +518,8 @@ function openModal(record?: PermRow, asChild = false) {
       perms: record.perms,
       icon: record.icon,
       sortNo: Number(record.sortNo ?? 1),
-      menuType: Number(record.menuType ?? 1),
+      menuType: record.menuType || 'menu',
+      targetApp: record.targetApp || 'all',
       isRoute: record.isRoute !== false,
       hidden: !!record.hidden,
       internalOrExternal: !!record.internalOrExternal,

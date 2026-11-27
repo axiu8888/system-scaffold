@@ -261,6 +261,7 @@ public class OrgRoleServiceImpl implements OrgRoleService {
             copy.setName(node.getName());
             copy.setPerms(node.getPerms());
             copy.setMenuType(node.getMenuType());
+            copy.setTargetApp(node.getTargetApp());
             copy.setIcon(node.getIcon());
             copy.setUrl(node.getUrl());
             copy.setComponent(node.getComponent());

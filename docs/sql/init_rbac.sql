@@ -36,6 +36,28 @@ CREATE TABLE IF NOT EXISTS sys_dict_item (
 CREATE UNIQUE INDEX IF NOT EXISTS uk_sys_dict_item
   ON sys_dict_item (dict_id, item_value, COALESCE(org_id, ''));
 
+-- ========== patient ==========
+CREATE TABLE IF NOT EXISTS hs_patient (
+  id              varchar(32)  PRIMARY KEY,
+  patient_type    varchar(20)  NOT NULL,             -- inpatient 住院 / outpatient 出院 / clinic 门诊
+  name            varchar(50)  NOT NULL,
+  gender          varchar(10),
+  age             smallint,
+  medical_no      varchar(64),
+  dept            varchar(100),
+  bed             varchar(32),
+  status          varchar(50),
+  admit_date      date,
+  remark          varchar(500),
+  del_flag        smallint     NOT NULL DEFAULT 0,
+  create_by       varchar(32),
+  create_time     timestamptz  NOT NULL DEFAULT now(),
+  update_by       varchar(32),
+  update_time     timestamptz
+);
+CREATE INDEX IF NOT EXISTS idx_hs_patient_type ON hs_patient(patient_type);
+CREATE INDEX IF NOT EXISTS idx_hs_patient_medical_no ON hs_patient(medical_no);
+
 -- ========== org ==========
 CREATE TABLE IF NOT EXISTS sys_org (
   id              varchar(32)  PRIMARY KEY,
@@ -141,7 +163,8 @@ CREATE TABLE IF NOT EXISTS sys_permission (
   url                   varchar(255),
   redirect              varchar(255),
   sort_no               numeric(10,2) DEFAULT 0,
-  menu_type             smallint     NOT NULL,
+  menu_type             varchar(32)  NOT NULL,
+  target_app            varchar(32)  DEFAULT 'all',
   is_leaf               boolean      DEFAULT false,
   is_route              boolean      DEFAULT true,
   keep_alive            boolean      DEFAULT true,
@@ -338,11 +361,11 @@ INSERT INTO sys_dict_item (id, dict_id, item_text, item_value, sort_order, creat
 ('di04webadmin0000000000000000001', 'd02apptype000000000000000000001', '管理后台', 'web_admin', 1, 'system'),
 ('di05status100000000000000000001', 'd03userstatus000000000000000001', '正常', '1', 1, 'system'),
 ('di06status200000000000000000001', 'd03userstatus000000000000000001', '冻结', '2', 2, 'system'),
-('di07menu00000000000000000000001', 'd04menutype00000000000000000001', '一级菜单', '0', 1, 'system'),
-('di08menu10000000000000000000001', 'd04menutype00000000000000000001', '子菜单', '1', 2, 'system'),
-('di09menu20000000000000000000001', 'd04menutype00000000000000000001', '按钮', '2', 3, 'system'),
-('di10menu30000000000000000000001', 'd04menutype00000000000000000001', 'Tab', '3', 4, 'system'),
-('di11menu100m0000000000000000001', 'd04menutype00000000000000000001', '分组', '100', 5, 'system'),
+('di07menu00000000000000000000001', 'd04menutype00000000000000000001', '一级菜单', 'catalog', 1, 'system'),
+('di08menu10000000000000000000001', 'd04menutype00000000000000000001', '子菜单', 'menu', 2, 'system'),
+('di09menu20000000000000000000001', 'd04menutype00000000000000000001', '按钮', 'button', 3, 'system'),
+('di10menu30000000000000000000001', 'd04menutype00000000000000000001', 'Tab', 'tab', 4, 'system'),
+('di11menu100m0000000000000000001', 'd04menutype00000000000000000001', '分组', 'group', 5, 'system'),
 ('di12sex100000000000000000000001', 'd05sex0000000000000000000000001', '男', '1', 1, 'system'),
 ('di13sex200000000000000000000001', 'd05sex0000000000000000000000001', '女', '2', 2, 'system'),
 ('di14enable100000000000000000001', 'd06enablestatus0000000000000001', '启用', '1', 1, 'system'),
@@ -382,40 +405,99 @@ INSERT INTO sys_user_role (id, user_id, role_id, create_by) VALUES
 ('ur01admin0000000000000000000001', 'u01admin00000000000000000000001', 'r01admin00000000000000000000001', 'system')
 ON CONFLICT (id) DO NOTHING;
 
+-- ========== seed: patients ==========
+INSERT INTO hs_patient (id, patient_type, name, gender, age, medical_no, dept, bed, status, admit_date, remark, create_by) VALUES
+('p01zy2026110010000000000000001', 'inpatient', '张建国', '男', 68, 'ZY202611001', '呼吸内科', '301-1', '住院中', '2026-11-20', '', 'system'),
+('p02zy2026110020000000000000001', 'inpatient', '李秀兰', '女', 72, 'ZY202611002', '心内科', '305-2', '住院中', '2026-11-18', '', 'system'),
+('p03zy2026110030000000000000001', 'inpatient', '王志强', '男', 55, 'ZY202611003', '骨科', '402-3', '待手术', '2026-11-22', '', 'system'),
+('p04zy2026110040000000000000001', 'inpatient', '陈静', '女', 43, 'ZY202611004', '神经内科', '208-1', '住院中', '2026-11-15', '', 'system'),
+('p05zy2026100880000000000000001', 'outpatient', '刘芳', '女', 61, 'ZY202610088', '呼吸内科', '-', '已出院', '2026-10-28', '', 'system'),
+('p06zy2026100920000000000000001', 'outpatient', '赵明', '男', 49, 'ZY202610092', '普外科', '-', '已出院', '2026-10-30', '', 'system'),
+('p07zy2026110100000000000000001', 'outpatient', '孙丽', '女', 36, 'ZY202611010', '康复科', '-', '已出院', '2026-11-02', '', 'system'),
+('p08mz2026112010000000000000001', 'clinic', '周杰', '男', 29, 'MZ202611201', '门诊内科', '-', '已接诊', '2026-11-25', '', 'system'),
+('p09mz2026112050000000000000001', 'clinic', '吴婷', '女', 34, 'MZ202611205', '门诊外科', '-', '待接诊', '2026-11-26', '', 'system')
+ON CONFLICT (id) DO NOTHING;
+
 -- ========== seed: menus ==========
 INSERT INTO sys_permission (id, parent_id, name, perms, icon, component, url, sort_no, menu_type, is_leaf, is_route, create_by) VALUES
-('p01system0000000000000000000001', NULL, '系统管理', NULL, 'setting', 'layouts/RouteView', '/system', 1, 0, false, true, 'system'),
-('p02org0000000000000000000000001', 'p01system0000000000000000000001', '机构管理', NULL, 'cluster', 'system/OrgList', '/system/org', 1, 1, true, true, 'system'),
-('p03user000000000000000000000001', 'p01system0000000000000000000001', '用户管理', NULL, 'user', 'system/UserList', '/system/user', 2, 1, true, true, 'system'),
-('p04role000000000000000000000001', 'p01system0000000000000000000001', '角色管理', NULL, 'team', 'system/RoleList', '/system/role', 3, 1, true, true, 'system'),
-('p05menu000000000000000000000001', 'p01system0000000000000000000001', '菜单管理', NULL, 'menu', 'system/PermissionList', '/system/permission', 4, 1, true, true, 'system'),
-('p06dict000000000000000000000001', 'p01system0000000000000000000001', '字典管理', NULL, 'book', 'system/DictList', '/system/dict', 5, 1, true, true, 'system'),
-('p08job0000000000000000000000001', 'p01system0000000000000000000001', '调度任务', NULL, 'schedule', 'system/JobList', '/system/job', 6, 1, true, true, 'system'),
-('p07recycle000000000000000000001', 'p01system0000000000000000000001', '数据回收站', NULL, 'delete', 'system/RecycleList', '/system/recycle', 100, 1, true, true, 'system')
+('p01system0000000000000000000001', NULL, '系统管理', NULL, 'setting', 'layouts/RouteView', '/system', 1, 'catalog', false, true, 'system'),
+('p02org0000000000000000000000001', 'p01system0000000000000000000001', '机构管理', NULL, 'cluster', 'system/OrgList', '/system/org', 1, 'menu', true, true, 'system'),
+('p03user000000000000000000000001', 'p01system0000000000000000000001', '用户管理', NULL, 'user', 'system/UserList', '/system/user', 2, 'menu', true, true, 'system'),
+('p04role000000000000000000000001', 'p01system0000000000000000000001', '角色管理', NULL, 'team', 'system/RoleList', '/system/role', 3, 'menu', true, true, 'system'),
+('p05menu000000000000000000000001', 'p01system0000000000000000000001', '菜单管理', NULL, 'menu', 'system/PermissionList', '/system/permission', 4, 'menu', true, true, 'system'),
+('p06dict000000000000000000000001', 'p01system0000000000000000000001', '字典管理', NULL, 'book', 'system/DictList', '/system/dict', 5, 'menu', true, true, 'system'),
+('p08job0000000000000000000000001', 'p01system0000000000000000000001', '调度任务', NULL, 'schedule', 'system/JobList', '/system/job', 6, 'menu', true, true, 'system'),
+('p07recycle000000000000000000001', 'p01system0000000000000000000001', '数据回收站', NULL, 'delete', 'system/RecycleList', '/system/recycle', 100, 'menu', true, true, 'system')
 ON CONFLICT (id) DO NOTHING;
 
 -- buttons
 INSERT INTO sys_permission (id, parent_id, name, perms, menu_type, is_leaf, is_route, status, create_by) VALUES
-('p03useradd000000000000000000001', 'p03user000000000000000000000001', '新增用户', 'sys:user:add', 2, true, false, 1, 'system'),
-('p03useredit00000000000000000001', 'p03user000000000000000000000001', '编辑用户', 'sys:user:edit', 2, true, false, 1, 'system'),
-('p03userdel000000000000000000001', 'p03user000000000000000000000001', '删除用户', 'sys:user:delete', 2, true, false, 1, 'system'),
-('p04roleauth00000000000000000001', 'p04role000000000000000000000001', '角色授权', 'sys:role:auth', 2, true, false, 1, 'system'),
-('p06dictadd000000000000000000001', 'p06dict000000000000000000000001', '新增字典', 'sys:dict:add', 2, true, false, 1, 'system'),
-('p06dictedit00000000000000000001', 'p06dict000000000000000000000001', '编辑字典', 'sys:dict:edit', 2, true, false, 1, 'system'),
-('p06dictdel000000000000000000001', 'p06dict000000000000000000000001', '删除字典', 'sys:dict:delete', 2, true, false, 1, 'system'),
-('p07restore000000000000000000001', 'p07recycle000000000000000000001', '还原数据', 'sys:recycle:restore', 2, true, false, 1, 'system'),
-('p08jobadd0000000000000000000001', 'p08job0000000000000000000000001', '新增任务', 'sys:job:add', 2, true, false, 1, 'system'),
-('p08jobedit000000000000000000001', 'p08job0000000000000000000000001', '编辑任务', 'sys:job:edit', 2, true, false, 1, 'system'),
-('p08jobdel0000000000000000000001', 'p08job0000000000000000000000001', '删除任务', 'sys:job:delete', 2, true, false, 1, 'system'),
-('p08jobrun0000000000000000000001', 'p08job0000000000000000000000001', '执行一次', 'sys:job:run', 2, true, false, 1, 'system'),
-('p08jobpause00000000000000000001', 'p08job0000000000000000000000001', '启停任务', 'sys:job:status', 2, true, false, 1, 'system')
+('p03useradd000000000000000000001', 'p03user000000000000000000000001', '新增用户', 'sys:user:add', 'button', true, false, 1, 'system'),
+('p03useredit00000000000000000001', 'p03user000000000000000000000001', '编辑用户', 'sys:user:edit', 'button', true, false, 1, 'system'),
+('p03userdel000000000000000000001', 'p03user000000000000000000000001', '删除用户', 'sys:user:delete', 'button', true, false, 1, 'system'),
+('p04roleauth00000000000000000001', 'p04role000000000000000000000001', '角色授权', 'sys:role:auth', 'button', true, false, 1, 'system'),
+('p06dictadd000000000000000000001', 'p06dict000000000000000000000001', '新增字典', 'sys:dict:add', 'button', true, false, 1, 'system'),
+('p06dictedit00000000000000000001', 'p06dict000000000000000000000001', '编辑字典', 'sys:dict:edit', 'button', true, false, 1, 'system'),
+('p06dictdel000000000000000000001', 'p06dict000000000000000000000001', '删除字典', 'sys:dict:delete', 'button', true, false, 1, 'system'),
+('p07restore000000000000000000001', 'p07recycle000000000000000000001', '还原数据', 'sys:recycle:restore', 'button', true, false, 1, 'system'),
+('p08jobadd0000000000000000000001', 'p08job0000000000000000000000001', '新增任务', 'sys:job:add', 'button', true, false, 1, 'system'),
+('p08jobedit000000000000000000001', 'p08job0000000000000000000000001', '编辑任务', 'sys:job:edit', 'button', true, false, 1, 'system'),
+('p08jobdel0000000000000000000001', 'p08job0000000000000000000000001', '删除任务', 'sys:job:delete', 'button', true, false, 1, 'system'),
+('p08jobrun0000000000000000000001', 'p08job0000000000000000000000001', '执行一次', 'sys:job:run', 'button', true, false, 1, 'system'),
+('p08jobpause00000000000000000001', 'p08job0000000000000000000000001', '启停任务', 'sys:job:status', 'button', true, false, 1, 'system')
 ON CONFLICT (id) DO NOTHING;
 
+-- ========== seed: web-front menus (target_app = web) ==========
+-- 「前端系统」为 web 菜单的统一父级（hidden=true）：后台权限树可见、web 顶部导航不显示父级本身，
+-- 前端导航会递归扁平化其子项；多端隔离仍由 target_app 字段承担。
+INSERT INTO sys_permission (id, parent_id, name, icon, component, url, sort_no, menu_type, is_leaf, is_route, hidden, target_app, status, create_by) VALUES
+('w00frontsys000000000000000000000', NULL, '前端系统', 'appstore', 'RouteView', '/web', 0, 'catalog', false, false, true, 'web', 1, 'system'),
+('w01home0000000000000000000000000', 'w00frontsys000000000000000000000', '首页', 'home', 'home/Home', '/', 1, 'menu', true, true, false, 'web', 1, 'system'),
+('w02patient0000000000000000000000', 'w00frontsys000000000000000000000', '患者管理', 'user', 'patient/PatientList', '/patient', 2, 'menu', true, true, false, 'web', 1, 'system')
+ON CONFLICT (id) DO UPDATE SET
+  parent_id = EXCLUDED.parent_id,
+  icon = EXCLUDED.icon,
+  component = EXCLUDED.component,
+  url = EXCLUDED.url,
+  sort_no = EXCLUDED.sort_no,
+  menu_type = EXCLUDED.menu_type,
+  is_leaf = EXCLUDED.is_leaf,
+  is_route = EXCLUDED.is_route,
+  hidden = EXCLUDED.hidden,
+  target_app = EXCLUDED.target_app,
+  status = EXCLUDED.status;
+
+-- web-front buttons
+INSERT INTO sys_permission (id, parent_id, name, perms, menu_type, is_leaf, is_route, status, create_by) VALUES
+('w02patadd00000000000000000000000', 'w02patient0000000000000000000000', '新增患者', 'sys:patient:add', 'button', true, false, 1, 'system'),
+('w02patedt00000000000000000000000', 'w02patient0000000000000000000000', '编辑患者', 'sys:patient:edit', 'button', true, false, 1, 'system'),
+('w02patdel00000000000000000000000', 'w02patient0000000000000000000000', '删除患者', 'sys:patient:delete', 'button', true, false, 1, 'system')
+ON CONFLICT (id) DO NOTHING;
+
+-- web 前台页面内 Tab：menu_type='tab'，既进菜单树也进权限码，前端按 perms 控制显隐
+INSERT INTO sys_permission (id, parent_id, name, perms, menu_type, is_leaf, is_route, hidden, target_app, status, create_by) VALUES
+('w02patabin0000000000000000000000', 'w02patient0000000000000000000000', '住院患者Tab', 'sys:patient:tab:inpatient', 'tab', true, false, false, 'web', 1, 'system'),
+('w02patabot0000000000000000000000', 'w02patient0000000000000000000000', '出院患者Tab', 'sys:patient:tab:outpatient', 'tab', true, false, false, 'web', 1, 'system'),
+('w02patabcl0000000000000000000000', 'w02patient0000000000000000000000', '门诊患者Tab', 'sys:patient:tab:clinic', 'tab', true, false, false, 'web', 1, 'system')
+ON CONFLICT (id) DO UPDATE SET
+  perms = EXCLUDED.perms,
+  menu_type = EXCLUDED.menu_type,
+  target_app = EXCLUDED.target_app,
+  hidden = EXCLUDED.hidden;
+
+-- 归属端：未显式指定的权限项按 id 前缀补齐（w% = 前台 web，其余 = 后台 web_admin）
+UPDATE sys_permission SET target_app = 'web'
+WHERE id LIKE 'w%' AND (target_app IS NULL OR target_app = 'all');
+UPDATE sys_permission SET target_app = 'web_admin'
+WHERE id NOT LIKE 'w%' AND (target_app IS NULL OR target_app = 'all');
+
 -- grant all menus to ROLE_ADMIN (web_admin default = null target_app)
+-- 排除 w 开头的 web 端菜单，避免串到 web_admin；web 菜单单独按 target_app='web' 授权
 INSERT INTO sys_role_permission (id, role_id, permission_id, create_by)
 SELECT substr(md5(id || 'r01admin'), 1, 32), 'r01admin00000000000000000000001', id, 'system'
 FROM sys_permission
 WHERE del_flag = 0
+  AND id NOT LIKE 'w%'
   AND NOT EXISTS (
     SELECT 1 FROM sys_role_permission rp
     WHERE rp.role_id = 'r01admin00000000000000000000001'
@@ -423,9 +505,26 @@ WHERE del_flag = 0
       AND rp.target_app IS NULL
   );
 
+-- grant web menus to ROLE_ADMIN for target_app='web'
+INSERT INTO sys_role_permission (id, role_id, permission_id, target_app, create_by)
+SELECT substr(md5(id || 'r01admin-web'), 1, 32), 'r01admin00000000000000000000001', id, 'web', 'system'
+FROM sys_permission
+WHERE del_flag = 0
+  AND id LIKE 'w%'
+  AND NOT EXISTS (
+    SELECT 1 FROM sys_role_permission rp
+    WHERE rp.role_id = 'r01admin00000000000000000000001'
+      AND rp.permission_id = sys_permission.id
+      AND rp.target_app = 'web'
+  );
+
 INSERT INTO sys_quartz_job (id, job_name, job_group, invoke_target, cron_expression, misfire_policy, concurrent, status, description, create_by)
 VALUES
 ('j01sample00000000000000000000001', '示例心跳任务', 'DEFAULT', 'sampleQuartzTask.heartbeat', '0 0/10 * * * ?', 0, 1, -1, '每10分钟打印一条日志，默认暂停', 'system')
 ON CONFLICT (id) DO NOTHING;
+
+-- 旧库升级：移除已废弃的 web 隐藏父级「前端门户」（隔离已改由 target_app 字段承担）
+DELETE FROM sys_role_permission WHERE permission_id = 'w00portal00000000000000000000000';
+DELETE FROM sys_permission WHERE id = 'w00portal00000000000000000000000';
 
 COMMIT;

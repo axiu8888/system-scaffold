@@ -35,6 +35,18 @@ public class SysPermissionServiceImpl extends ServiceImpl<SysPermissionMapper, S
     private final SysPermissionDataRuleMapper dataRuleMapper;
     private final RecycleService recycleService;
 
+    /** 菜单类型（字典 menu_type）：语义化字符串，见 docs/rbac-design-v2.md */
+    private static final String MENU_TYPE_CATALOG = "catalog";
+    private static final String MENU_TYPE_MENU = "menu";
+    private static final String MENU_TYPE_BUTTON = "button";
+    private static final String MENU_TYPE_TAB = "tab";
+
+    private boolean isMenuType(SysPermission p, String... types) {
+        if (p == null || p.getMenuType() == null) return false;
+        for (String t : types) if (t.equals(p.getMenuType())) return true;
+        return false;
+    }
+
     @Override
     public Map<String, Object> getUserPermissionByToken() {
         LoginUser loginUser = SecurityUtils.getLoginUser();
@@ -96,13 +108,13 @@ public class SysPermissionServiceImpl extends ServiceImpl<SysPermissionMapper, S
         }
 
         List<SysPermission> menus = permissions.stream()
-                .filter(p -> p.getMenuType() != null && (p.getMenuType() == 0 || p.getMenuType() == 1))
+                .filter(p -> isMenuType(p, MENU_TYPE_CATALOG, MENU_TYPE_MENU, MENU_TYPE_TAB))
                 .collect(Collectors.toList());
         List<SysPermission> menuTree = TreeUtils.build(menus, SysPermission::getId,
                 SysPermission::getParentId, SysPermission::setChildren);
 
         List<Map<String, Object>> auth = permissions.stream()
-                .filter(p -> p.getMenuType() != null && p.getMenuType() == 2)
+                .filter(p -> isMenuType(p, MENU_TYPE_BUTTON, MENU_TYPE_TAB))
                 .filter(p -> StringUtils.hasText(p.getPerms()))
                 .map(p -> {
                     Map<String, Object> m = new HashMap<>();
@@ -159,6 +171,9 @@ public class SysPermissionServiceImpl extends ServiceImpl<SysPermissionMapper, S
             meta.put("icon", p.getIcon());
             meta.put("keepAlive", p.getKeepAlive());
             meta.put("hidden", p.getHidden());
+            meta.put("elementType", p.getMenuType());
+            meta.put("targetApp", p.getTargetApp());
+            meta.put("perms", p.getPerms());
             meta.put("internalOrExternal", external);
             if (iframe && httpUrl) {
                 meta.put("frameSrc", rawUrl);

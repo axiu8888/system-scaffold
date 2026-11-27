@@ -4,18 +4,17 @@
       <a-col :span="10">
         <div class="toolbar">
           <div class="toolbar-left">
-            <a-form :model="dictQuery" layout="inline" @finish="handleDictSearch">
+            <a-form :model="dictQuery" layout="inline">
               <a-form-item>
                 <a-input
                   v-model:value="dictQuery.keyword"
-                  placeholder="名称 / 编码"
+                  placeholder="名称 / 编码（输入即查询）"
                   allow-clear
                   style="width: 160px"
                 />
               </a-form-item>
               <a-form-item>
                 <a-space>
-                  <a-button type="primary" html-type="submit">查询</a-button>
                   <a-button @click="resetDictQuery">重置</a-button>
                 </a-space>
               </a-form-item>
@@ -134,6 +133,7 @@
 
 <script setup lang="ts">
 import { onMounted, reactive, ref } from 'vue'
+import { useAutoQuery } from '@/utils/useAutoQuery'
 import type { TableColumnsType, TablePaginationConfig } from 'ant-design-vue'
 import { message } from 'ant-design-vue'
 import {
@@ -249,9 +249,11 @@ function handleDictSearch() {
   loadDicts()
 }
 
+// 字典表查询条件双向绑定，输入后自动查询（防抖 300ms）
+const triggerDictSearch = useAutoQuery(dictQuery, handleDictSearch)
 function resetDictQuery() {
   dictQuery.keyword = ''
-  handleDictSearch()
+  triggerDictSearch()
 }
 
 function onDictTableChange(pag: TablePaginationConfig) {

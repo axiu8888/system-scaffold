@@ -4,8 +4,8 @@
       <a-tab-pane key="bin" tab="回收站">
         <div class="toolbar">
           <a-space>
-            <a-input v-model:value="tableName" placeholder="表名，如 sys_user" allow-clear style="width: 200px" />
-            <a-button type="primary" @click="loadBin">查询</a-button>
+            <a-input v-model:value="tableName" placeholder="表名，如 sys_user（输入即查询）" allow-clear style="width: 200px" />
+            <a-button @click="resetTableName">重置</a-button>
             <a-button :disabled="!selectedRowKeys.length" @click="restoreSelected">还原选中</a-button>
           </a-space>
         </div>
@@ -116,6 +116,7 @@
 
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref } from 'vue'
+import { useAutoQuery } from '@/utils/useAutoQuery'
 import type { TableColumnsType, TablePaginationConfig } from 'ant-design-vue'
 import { message } from 'ant-design-vue'
 import { listRecycle, restoreRecycle, listArchive, restoreArchive as restoreArchiveApi } from '@/api/recycle'
@@ -257,6 +258,17 @@ async function loadArchive() {
   } finally {
     archiveLoading.value = false
   }
+}
+
+function handleBinSearch() {
+  pagination.current = 1
+  loadBin()
+}
+// 表名条件双向绑定，输入后自动查询（防抖 300ms）
+const triggerBinSearch = useAutoQuery(tableName, handleBinSearch)
+function resetTableName() {
+  tableName.value = ''
+  triggerBinSearch()
 }
 
 function onTableChange(p: TablePaginationConfig) {

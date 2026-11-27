@@ -46,8 +46,11 @@ public class SysPermission extends BaseLogicEntity {
     @Schema(description = "排序号")
     private BigDecimal sortNo;
 
-    @Schema(description = "菜单类型：0 一级菜单，1 子菜单，2 按钮/权限")
-    private Integer menuType;
+    @Schema(description = "菜单类型：catalog 一级菜单，menu 子菜单，button 按钮/权限，tab 页面内 Tab，group 分组")
+    private String menuType;
+
+    @Schema(description = "归属端：all/web/web_admin/mobile")
+    private String targetApp;
 
     @Schema(description = "是否叶子节点")
     private Boolean isLeaf;

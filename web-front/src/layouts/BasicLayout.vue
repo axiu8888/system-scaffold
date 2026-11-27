@@ -1,32 +1,107 @@
 <template>
-  <div class="app-shell">
-    <header class="topbar">
-      <div class="brand" @click="router.push('/')">前后端管理系统</div>
-      <nav class="nav">
-        <RouterLink to="/">首页</RouterLink>
-      </nav>
-      <div class="user">
-        <span v-if="user.realname">{{ user.realname }}</span>
-        <a-button v-if="user.token" size="small" @click="onLogout">退出</a-button>
-        <a-button v-else size="small" type="primary" @click="router.push('/login')">登录</a-button>
+  <a-layout class="app-shell">
+    <a-layout-sider class="layout-sider" :width="220" theme="light">
+      <div class="logo" @click="router.push('/')">
+        <span class="logo-mark">前</span>
+        <span class="logo-text">前后端管理系统</span>
       </div>
-    </header>
-    <main class="main">
-      <router-view />
-    </main>
-  </div>
+      <a-menu
+        v-model:selectedKeys="selectedKeys"
+        mode="inline"
+        theme="light"
+        :items="menuItems"
+        @click="onMenuClick"
+      />
+    </a-layout-sider>
+
+    <a-layout class="content-layout">
+      <a-layout-header class="layout-header">
+        <div class="header-title">{{ currentTitle }}</div>
+        <div class="user">
+          <span v-if="user.realname">{{ user.realname }}</span>
+          <a-button v-if="user.token" size="small" @click="onLogout">退出</a-button>
+          <a-button v-else size="small" type="primary" @click="router.push('/login')">登录</a-button>
+        </div>
+      </a-layout-header>
+      <a-layout-content class="layout-content">
+        <router-view />
+      </a-layout-content>
+    </a-layout>
+  </a-layout>
 </template>
 
 <script setup lang="ts">
-import { onMounted } from 'vue'
-import { useRouter } from 'vue-router'
+import { computed, h, onMounted, ref, watch, type Component } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
+import { AppstoreOutlined, HomeOutlined, TeamOutlined } from '@ant-design/icons-vue'
 import { useUserStore } from '@/stores/user'
+import type { MenuNode } from '@/api/auth'
 
+const route = useRoute()
 const router = useRouter()
 const user = useUserStore()
 
+/** 已实现的前端页面：菜单 path -> 展示标题，用于过滤后端下发的菜单 */
+const knownPages: Record<string, string> = {
+  '/': '首页',
+  '/patient': '患者管理',
+}
+
+/** 页面图标（按 path 映射，未配置时用通用图标） */
+const pageIcons: Record<string, Component> = {
+  '/': HomeOutlined,
+  '/patient': TeamOutlined,
+}
+
+/** 递归收集导航：穿过「前端系统」等隐藏父级取子项；隐藏节点与页面内 Tab 本身不进导航 */
+function collectNav(nodes: MenuNode[]): MenuNode[] {
+  const result: MenuNode[] = []
+  for (const node of nodes || []) {
+    const path = String(node.path || '')
+    const isTab = node.meta?.elementType === 'tab'
+    if (!isTab && !node.meta?.hidden && knownPages[path]) result.push(node)
+    if (node.children?.length) result.push(...collectNav(node.children))
+  }
+  return result
+}
+
+const navItems = computed(() => {
+  const fromServer = collectNav(user.menus || []).map((n) => ({
+    path: String(n.path || '/'),
+    title: n.meta?.title || n.name || knownPages[String(n.path || '')] || '',
+  }))
+  if (fromServer.length) return fromServer
+  // 未登录 / 后端未就绪时的静态兜底
+  return Object.entries(knownPages).map(([path, title]) => ({ path, title }))
+})
+
+const menuItems = computed(() =>
+  navItems.value.map((item) => ({
+    key: item.path,
+    label: item.title,
+    icon: h(pageIcons[item.path] || AppstoreOutlined),
+  })),
+)
+
+const selectedKeys = ref<string[]>([route.path])
+watch(
+  () => route.path,
+  (path) => {
+    selectedKeys.value = [path]
+  },
+  { immediate: true },
+)
+
+const currentTitle = computed(() => (route.meta?.title as string) || '首页')
+
+function onMenuClick({ key }: { key: string | number }) {
+  const path = String(key)
+  if (path && path !== route.path) router.push(path)
+}
+
 onMounted(() => {
   user.fetchProfile()
+  if (user.token) user.fetchPermissions().catch(() => {})
 })
 
 async function onLogout() {
@@ -38,36 +113,64 @@ async function onLogout() {
 <style scoped>
 .app-shell {
   min-height: 100vh;
-  display: flex;
-  flex-direction: column;
 }
-.topbar {
+
+.layout-sider {
+  background: var(--app-panel);
+  border-right: 1px solid var(--app-line);
+}
+
+.logo {
+  height: 56px;
   display: flex;
   align-items: center;
-  gap: 24px;
-  height: 56px;
-  padding: 0 24px;
-  background: var(--app-panel);
+  gap: 10px;
+  padding: 0 18px;
   border-bottom: 1px solid var(--app-line);
+  cursor: pointer;
+  white-space: nowrap;
 }
-.brand {
+
+.logo-mark {
+  width: 28px;
+  height: 28px;
+  flex: 0 0 28px;
+  border-radius: 8px;
+  background: var(--app-accent);
+  color: #fff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.logo-text {
+  font-size: 15px;
   font-weight: 700;
   letter-spacing: 0.02em;
-  cursor: pointer;
 }
-.nav {
+
+.content-layout {
+  background: var(--app-bg);
+}
+
+.layout-header {
+  background: var(--app-panel);
+  border-bottom: 1px solid var(--app-line);
+  height: 56px;
+  line-height: 56px;
+  padding: 0 24px;
   display: flex;
-  gap: 16px;
-  flex: 1;
+  align-items: center;
+  justify-content: space-between;
 }
-.nav a {
-  text-decoration: none;
-  color: var(--app-muted);
-  font-weight: 500;
+
+.header-title {
+  font-size: 16px;
+  font-weight: 600;
 }
-.nav a.router-link-active {
-  color: var(--app-accent);
-}
+
 .user {
   display: flex;
   align-items: center;
@@ -75,8 +178,14 @@ async function onLogout() {
   color: var(--app-muted);
   font-size: 14px;
 }
-.main {
-  flex: 1;
+
+.layout-content {
   padding: 24px;
+}
+
+/* 选中菜单使用项目主题色（teal），而非 antd 默认蓝色 */
+.layout-sider :deep(.ant-menu-item-selected) {
+  color: var(--app-accent) !important;
+  background: var(--app-accent-soft) !important;
 }
 </style>

@@ -110,7 +110,7 @@ COMMENT ON TABLE sys_dict_item IS '数据字典项';
 | `org_category` | 机构类型 | `hospital=医院`, `department=科室`, `ward=病区`（可后续加 `outpatient` 等） |
 | `app_type` | 多端客户端 | `web_admin=管理后台`, `web_doctor=医生端`, `app_patient=患者端`… |
 | `user_status` | 用户状态 | `1=正常`, `2=冻结` |
-| `menu_type` | 菜单类型 | `0=一级菜单`, `1=子菜单`, `2=按钮`, `3=Tab`, `100=分组` |
+| `menu_type` | 菜单类型 | `catalog=一级菜单`, `menu=子菜单`, `button=按钮`, `tab=页面内 Tab`, `group=分组` |
 | `sex` | 性别 | `1=男`, `2=女` |
 | `del_flag` | 删除标记 | `0=正常`, `1=已删除` |
 | `enable_status` | 通用启用 | `1=启用`, `0=停用` |
@@ -252,7 +252,7 @@ CREATE TABLE sys_permission (
   url                   varchar(255),            -- 路由 path
   redirect              varchar(255),
   sort_no               numeric(10,2) DEFAULT 0,
-  menu_type             smallint     NOT NULL,   -- 字典 menu_type
+  menu_type             varchar(32)  NOT NULL,   -- 字典 menu_type
   is_leaf               boolean      DEFAULT false,
   is_route              boolean      DEFAULT true,
   keep_alive            boolean      DEFAULT true,

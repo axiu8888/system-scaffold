@@ -2,18 +2,17 @@
   <div class="page">
     <div class="toolbar">
       <div class="toolbar-left">
-        <a-form :model="query" layout="inline" @finish="loadData">
+        <a-form :model="query" layout="inline">
           <a-form-item>
             <a-input
               v-model:value="query.orgName"
-              placeholder="机构名称"
+              placeholder="机构名称（输入即查询）"
               allow-clear
               style="width: 200px"
             />
           </a-form-item>
           <a-form-item>
             <a-space>
-              <a-button type="primary" html-type="submit">查询</a-button>
               <a-button @click="resetQuery">重置</a-button>
             </a-space>
           </a-form-item>
@@ -171,6 +170,7 @@
 
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref } from 'vue'
+import { useAutoQuery } from '@/utils/useAutoQuery'
 import type { TableColumnsType } from 'ant-design-vue'
 import { message } from 'ant-design-vue'
 import {
@@ -391,9 +391,11 @@ async function loadData() {
   }
 }
 
+// 树查询：条件双向绑定，输入后自动刷新树（防抖 300ms）
+const triggerSearch = useAutoQuery(query, loadData)
 function resetQuery() {
   query.orgName = ''
-  loadData()
+  triggerSearch()
 }
 
 function openModal(record?: OrgRow, asChild = false) {

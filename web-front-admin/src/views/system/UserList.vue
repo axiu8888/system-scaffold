@@ -2,18 +2,17 @@
   <div class="page">
     <div class="toolbar">
       <div class="toolbar-left">
-        <a-form :model="query" layout="inline" @finish="handleSearch">
+        <a-form :model="query" layout="inline">
           <a-form-item>
             <a-input
               v-model:value="query.keyword"
-              placeholder="用户名 / 姓名"
+              placeholder="用户名 / 姓名（输入即查询）"
               allow-clear
               style="width: 220px"
             />
           </a-form-item>
           <a-form-item>
             <a-space>
-              <a-button type="primary" html-type="submit">查询</a-button>
               <a-button @click="resetQuery">重置</a-button>
             </a-space>
           </a-form-item>
@@ -217,6 +216,7 @@
 
 <script setup lang="ts">
 import { onMounted, reactive, ref } from 'vue'
+import { useAutoQuery } from '@/utils/useAutoQuery'
 import type { TableColumnsType, TablePaginationConfig } from 'ant-design-vue'
 import { message } from 'ant-design-vue'
 import request from '@/utils/request'
@@ -402,9 +402,11 @@ function handleSearch() {
   pagination.current = 1
   loadData()
 }
+// 查询条件双向绑定，输入后自动查询（防抖 300ms）
+const triggerSearch = useAutoQuery(query, handleSearch)
 function resetQuery() {
   query.keyword = ''
-  handleSearch()
+  triggerSearch()
 }
 function onTableChange(pag: TablePaginationConfig) {
   pagination.current = pag.current || 1

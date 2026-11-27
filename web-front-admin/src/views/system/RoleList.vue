@@ -2,13 +2,12 @@
   <div class="page">
     <div class="toolbar">
       <div class="toolbar-left">
-        <a-form :model="query" layout="inline" @finish="handleSearch">
+        <a-form :model="query" layout="inline">
           <a-form-item>
-            <a-input v-model:value="query.roleName" placeholder="角色名称" allow-clear style="width: 200px" />
+            <a-input v-model:value="query.roleName" placeholder="角色名称（输入即查询）" allow-clear style="width: 200px" />
           </a-form-item>
           <a-form-item>
             <a-space>
-              <a-button type="primary" html-type="submit">查询</a-button>
               <a-button @click="resetQuery">重置</a-button>
             </a-space>
           </a-form-item>
@@ -89,6 +88,7 @@
 
 <script setup lang="ts">
 import { onMounted, reactive, ref } from 'vue'
+import { useAutoQuery } from '@/utils/useAutoQuery'
 import type { TableColumnsType, TablePaginationConfig } from 'ant-design-vue'
 import { message } from 'ant-design-vue'
 import { createRole, deleteRole, listRoles, updateRole } from '@/api/role'
@@ -135,7 +135,7 @@ interface AuthTreeNode {
   id?: string
   name?: string
   perms?: string
-  menuType?: number
+  menuType?: string
   isLeaf?: boolean
   children?: AuthTreeNode[]
   title?: string
@@ -146,7 +146,7 @@ interface AuthTreeNode {
 function normalizeAuthTree(nodes: AuthTreeNode[]): AuthTreeNode[] {
   return nodes.map((n) => {
     const children = n.children?.length ? normalizeAuthTree(n.children) : undefined
-    const isButton = Number(n.menuType) === 2
+    const isButton = n.menuType === 'button' || n.menuType === 'tab'
     const title =
       isButton && n.perms ? `${n.name || ''}（${n.perms}）` : n.name || ''
     return {
@@ -180,9 +180,11 @@ function handleSearch() {
   pagination.current = 1
   loadData()
 }
+// 查询条件双向绑定，输入后自动查询（防抖 300ms）
+const triggerSearch = useAutoQuery(query, handleSearch)
 function resetQuery() {
   query.roleName = ''
-  handleSearch()
+  triggerSearch()
 }
 function onTableChange(pag: TablePaginationConfig) {
   pagination.current = pag.current || 1
