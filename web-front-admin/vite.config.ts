@@ -14,7 +14,8 @@ export default defineConfig({
     // history 模式刷新深链时回退到 index.html（Vite 默认已支持，显式写明）
     proxy: {
       '/api': {
-        target: 'http://127.0.0.1:8080',
+        target: 'http://192.168.1.92:80',
+        // target: 'http://127.0.0.1:8080',
         changeOrigin: true,
       },
     },

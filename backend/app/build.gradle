@@ -5,6 +5,11 @@ plugins {
 
 description = '前后端管理系统 Spring Boot application'
 
+bootJar {
+    version = ''
+    archiveBaseName = "backend"
+}
+
 dependencies {
     implementation project(':base:core')
 
