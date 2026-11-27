@@ -1,0 +1,28 @@
+:root {
+  --app-bg: #f4f7fb;
+  --app-ink: #152033;
+  --app-muted: #5b6b7c;
+  --app-accent: #0f766e;
+  --app-accent-soft: #ccfbf1;
+  --app-panel: #ffffff;
+  --app-line: #dbe4ee;
+  --font-sans: 'IBM Plex Sans', 'Segoe UI', sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#app {
+  margin: 0;
+  min-height: 100%;
+  font-family: var(--font-sans);
+  color: var(--app-ink);
+  background: var(--app-bg);
+}
+
+a {
+  color: inherit;
+}

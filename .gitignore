@@ -1,0 +1,27 @@
+# Java / Maven
+backend/target/
+backend/.idea/
+*.iml
+*.class
+*.jar
+*.war
+*.log
+
+# Node
+web-front-admin/node_modules/
+web-front-admin/dist/
+web-front-admin/.vite/
+
+# IDE / OS
+.idea/
+.vscode/
+*.swp
+.DS_Store
+Thumbs.db
+
+# Env / local
+.env.local
+*.local.yml
+
+# Temp
+docs/_gen_entities.py

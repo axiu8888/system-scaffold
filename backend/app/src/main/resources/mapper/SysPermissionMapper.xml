@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hsrg.scaffold.modules.system.mapper.SysPermissionMapper">
+
+    <select id="queryByUser" resultType="com.hsrg.scaffold.modules.system.entity.SysPermission">
+        SELECT DISTINCT p.*
+        FROM sys_permission p
+        WHERE p.del_flag = 0
+          AND (p.status IS NULL OR p.status = 1)
+          AND (
+            p.id IN (
+                SELECT rp.permission_id
+                FROM sys_role_permission rp
+                         INNER JOIN sys_user_role ur ON ur.role_id = rp.role_id
+                         INNER JOIN sys_user u ON u.id = ur.user_id AND u.del_flag = 0
+                WHERE u.username = #{username}
+                  AND (rp.target_app IS NULL OR rp.target_app = '' OR rp.target_app = #{targetApp})
+            )
+            OR p.id IN (
+                SELECT orp.permission_id
+                FROM sys_org_role_permission orp
+                         INNER JOIN sys_org_role_user oru ON oru.org_role_id = orp.org_role_id
+                         INNER JOIN sys_user u ON u.id = oru.user_id AND u.del_flag = 0
+                WHERE u.username = #{username}
+                  AND (#{orgId}::varchar IS NULL OR orp.org_id = #{orgId})
+            )
+          )
+        ORDER BY p.sort_no ASC NULLS LAST, p.create_time ASC
+    </select>
+</mapper>

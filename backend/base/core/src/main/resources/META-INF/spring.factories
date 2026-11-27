@@ -1,0 +1,6 @@
+org.springframework.boot.autoconfigure.EnableAutoConfiguration=\
+  com.hsrg.spring.ctx.SpringCtxHolderInitializer,\
+  com.hsrg.spring.listener.AutoAppStateConfiguration,\
+  com.hsrg.spring.websocket.AutoWebSocketConfiguration
+
+#org.springframework.context.ApplicationListener=\

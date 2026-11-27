@@ -1,0 +1,9 @@
+${AnsiColor.BRIGHT_BLUE}
+  ==========================================================
+     前后端管理系统  /  System Management Scaffold
+  ==========================================================
+${AnsiColor.BRIGHT_GREEN}
+  Powered by HSRG
+  Version: 1.0
+  Spring Boot Version: ${spring-boot.version}${spring-boot.formatted-version}
+${AnsiColor.BLACK}

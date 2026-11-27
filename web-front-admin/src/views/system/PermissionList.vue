@@ -1,0 +1,599 @@
+<template>
+  <div class="page">
+    <div class="toolbar">
+      <div class="toolbar-left">
+        <a-form :model="query" layout="inline" @finish="loadData">
+          <a-form-item>
+            <a-input v-model:value="query.name" placeholder="菜单/权限名称" allow-clear style="width: 220px" />
+          </a-form-item>
+          <a-form-item>
+            <a-space>
+              <a-button type="primary" html-type="submit">查询</a-button>
+              <a-button @click="resetQuery">重置</a-button>
+            </a-space>
+          </a-form-item>
+        </a-form>
+      </div>
+      <div class="toolbar-right">
+        <a-space>
+          <a-button @click="expandAll">展开全部</a-button>
+          <a-button @click="collapseAll">收起全部</a-button>
+          <a-button type="primary" @click="openModal()">新增菜单</a-button>
+        </a-space>
+      </div>
+    </div>
+
+    <a-table
+      row-key="id"
+      size="middle"
+      :loading="loading"
+      :columns="columns"
+      :data-source="filteredTree"
+      :pagination="false"
+      :expand-icon-column-index="1"
+      v-model:expandedRowKeys="expandedRowKeys"
+    >
+      <template #bodyCell="{ column, record }">
+        <template v-if="column.key === 'index'">
+          <span class="serial-no">{{ serialMap.get(record.id!) ?? '' }}</span>
+        </template>
+        <template v-else-if="column.key === 'name'">
+          <span class="name-cell">
+            <img
+              v-if="!isButtonType(record.menuType) && isImageIcon(record.icon)"
+              :src="resolveIconSrc(record.icon)"
+              class="row-icon-img"
+              alt=""
+            />
+            <component
+              :is="resolveIcon(record.icon)"
+              v-else-if="!isButtonType(record.menuType)"
+              class="row-icon"
+            />
+            {{ record.name }}
+          </span>
+        </template>
+        <template v-else-if="column.key === 'menuType'">
+          {{ menuTypeLabel(record.menuType) }}
+        </template>
+        <template v-else-if="column.key === 'openMode'">
+          {{ openModeLabel(detectOpenMode(record)) }}
+        </template>
+        <template v-else-if="column.key === 'action'">
+          <a-space wrap>
+            <a-tooltip v-if="record.children?.length" title="展开下级">
+              <a class="action-icon" @click="expandChildren(record)">
+                <PlusSquareOutlined />
+              </a>
+            </a-tooltip>
+            <a-tooltip v-if="record.children?.length" title="收起下级">
+              <a class="action-icon" @click="collapseChildren(record)">
+                <MinusSquareOutlined />
+              </a>
+            </a-tooltip>
+            <a v-if="!isButtonType(record.menuType)" @click="openModal(record, true)">加子级</a>
+            <a @click="openModal(record)">编辑</a>
+            <a-popconfirm title="确认删除？" @confirm="handleDelete(record.id)">
+              <a class="danger">删除</a>
+            </a-popconfirm>
+          </a-space>
+        </template>
+      </template>
+    </a-table>
+
+    <a-modal
+      v-model:open="visible"
+      :title="form.id ? '编辑菜单/权限' : '新增菜单/权限'"
+      :confirm-loading="saving"
+      width="780px"
+      destroy-on-close
+      @ok="handleSave"
+    >
+      <a-form layout="horizontal" :model="form" class="modal-form" :label-col="{ flex: '88px' }" :wrapper-col="{ flex: 'auto' }">
+        <a-row :gutter="16">
+          <a-col :span="12">
+            <a-form-item label="名称" name="name" required>
+              <a-input v-model:value="form.name" />
+            </a-form-item>
+          </a-col>
+          <a-col :span="12">
+            <a-form-item label="上级" name="parentId">
+              <a-tree-select
+                v-model:value="form.parentId"
+                allow-clear
+                tree-default-expand-all
+                placeholder="空为顶级"
+                :tree-data="treeSelectData"
+                :field-names="{ label: 'name', value: 'id', children: 'children' }"
+              />
+            </a-form-item>
+          </a-col>
+          <a-col :span="12">
+            <a-form-item label="类型" name="menuType" required>
+              <a-radio-group v-model:value="form.menuType" @change="onMenuTypeChange">
+                <a-radio v-for="opt in menuTypeOptions" :key="opt.value" :value="opt.value">
+                  {{ opt.label }}
+                </a-radio>
+              </a-radio-group>
+            </a-form-item>
+          </a-col>
+          <a-col :span="12">
+            <a-form-item label="排序" name="sortNo">
+              <a-input-number v-model:value="form.sortNo" style="width: 100%" :min="0" :step="0.1" />
+            </a-form-item>
+          </a-col>
+
+          <template v-if="!isButtonType(form.menuType)">
+            <a-col :span="24">
+              <div class="modal-section">页面配置</div>
+            </a-col>
+            <a-col :span="24">
+              <a-form-item label="打开方式" required>
+                <a-radio-group v-model:value="openMode" @change="onOpenModeChange">
+                  <a-radio value="internal">内部页面</a-radio>
+                  <a-radio value="external">外链跳转</a-radio>
+                  <a-radio value="iframe">内嵌页面</a-radio>
+                </a-radio-group>
+              </a-form-item>
+            </a-col>
+
+            <a-col v-if="openMode === 'internal'" :span="12">
+              <a-form-item label="路由 path" name="url" required>
+                <a-input v-model:value="form.url" placeholder="如 /system/user" />
+              </a-form-item>
+            </a-col>
+            <a-col v-if="openMode === 'internal'" :span="12">
+              <a-form-item label="前端页面" required>
+                <a-select
+                  v-model:value="form.component"
+                  show-search
+                  allow-clear
+                  placeholder="选择页面组件"
+                  :options="componentOptions"
+                  option-filter-prop="label"
+                />
+              </a-form-item>
+            </a-col>
+
+            <a-col v-if="openMode === 'external'" :span="24">
+              <a-form-item label="外链地址" required>
+                <a-input v-model:value="form.url" placeholder="如 https://qq.com" />
+              </a-form-item>
+            </a-col>
+
+            <a-col v-if="openMode === 'iframe'" :span="24">
+              <a-form-item label="嵌套地址" required>
+                <a-input v-model:value="form.url" placeholder="如 https://example.com" />
+              </a-form-item>
+              <a-alert
+                type="info"
+                show-icon
+                style="margin-bottom: 4px"
+                message="部分网站禁止被嵌入（X-Frame-Options），可能显示空白。"
+              />
+            </a-col>
+
+            <a-col :span="12">
+              <a-form-item label="图标" name="icon">
+                <IconPicker v-model="form.icon" />
+              </a-form-item>
+            </a-col>
+            <a-col :span="6">
+              <a-form-item label="是否路由" name="isRoute">
+                <a-switch v-model:checked="form.isRoute" :disabled="openMode === 'external'" />
+              </a-form-item>
+            </a-col>
+            <a-col :span="6">
+              <a-form-item label="隐藏菜单" name="hidden">
+                <a-switch v-model:checked="form.hidden" />
+              </a-form-item>
+            </a-col>
+          </template>
+
+          <a-col v-if="isButtonType(form.menuType)" :span="24">
+            <a-form-item label="权限编码" name="perms">
+              <a-input v-model:value="form.perms" placeholder="如 sys:user:add" />
+            </a-form-item>
+          </a-col>
+        </a-row>
+      </a-form>
+    </a-modal>
+  </div>
+</template>
+
+<script setup lang="ts">
+import { computed, onMounted, reactive, ref } from 'vue'
+import type { TableColumnsType } from 'ant-design-vue'
+import { message } from 'ant-design-vue'
+import { MinusSquareOutlined, PlusSquareOutlined } from '@ant-design/icons-vue'
+import { createPermission, deletePermission, listPermissionTree, updatePermission } from '@/api/permission'
+import { getDictItems } from '@/api/dict'
+import IconPicker from '@/components/IconPicker.vue'
+import { isImageIcon, resolveIcon, resolveIconSrc } from '@/utils/icons'
+import {
+  detectOpenMode,
+  IFRAME_COMPONENT,
+  isHttpUrl,
+  type MenuOpenMode,
+} from '@/utils/menu-open'
+
+/** 字典 menu_type：2=按钮 */
+const MENU_TYPE_BUTTON = 2
+
+interface PermRow {
+  id?: string
+  parentId?: string
+  name?: string
+  url?: string
+  component?: string
+  perms?: string
+  icon?: string
+  sortNo?: number
+  menuType?: number
+  isRoute?: boolean
+  hidden?: boolean
+  internalOrExternal?: boolean
+  children?: PermRow[]
+}
+
+const viewModules = import.meta.glob('@/views/**/*.vue')
+
+const loading = ref(false)
+const saving = ref(false)
+const visible = ref(false)
+const rawTree = ref<PermRow[]>([])
+const expandedRowKeys = ref<string[]>([])
+const openMode = ref<MenuOpenMode>('internal')
+const menuTypeOptions = ref<{ label: string; value: number }[]>([])
+const query = reactive({ name: '' })
+const form = reactive<PermRow>({
+  menuType: 1,
+  isRoute: true,
+  hidden: false,
+  sortNo: 1,
+  internalOrExternal: false,
+})
+
+const componentOptions = computed(() => {
+  const layouts = [
+    { value: 'RouteView', label: '路由容器 (RouteView) — 仅作父级目录' },
+    { value: 'BasicLayout', label: '基础布局 (BasicLayout)' },
+  ]
+  const pages = Object.keys(viewModules)
+    .map((key) => {
+      const match = key.match(/views\/(.+)\.vue$/i)
+      if (!match) return null
+      const value = match[1].replace(/\/index$/i, '')
+      if (value.startsWith('login/') || value === 'login/Login') return null
+      if (value.startsWith('exception/')) return null
+      return { value, label: value }
+    })
+    .filter(Boolean) as Array<{ value: string; label: string }>
+  pages.sort((a, b) => a.label.localeCompare(b.label))
+  return [...layouts, ...pages]
+})
+
+const columns: TableColumnsType = [
+  { title: '序号', key: 'index', width: 88, align: 'left', ellipsis: true },
+  { title: '名称', dataIndex: 'name', key: 'name' },
+  { title: '类型', dataIndex: 'menuType', key: 'menuType', width: 100 },
+  { title: '打开方式', key: 'openMode', width: 100 },
+  { title: '路径/链接', dataIndex: 'url', key: 'url', width: 200, ellipsis: true },
+  { title: '组件', dataIndex: 'component', key: 'component', width: 160, ellipsis: true },
+  { title: '权限码', dataIndex: 'perms', key: 'perms', width: 140 },
+  { title: '排序', dataIndex: 'sortNo', key: 'sortNo', width: 80 },
+  { title: '操作', key: 'action', width: 280 },
+]
+
+const filteredTree = computed(() => {
+  if (!query.name) return rawTree.value
+  const kw = query.name
+  const filter = (nodes: PermRow[]): PermRow[] =>
+    nodes
+      .map((n) => {
+        const children = n.children ? filter(n.children) : []
+        if ((n.name || '').includes(kw) || children.length) return { ...n, children }
+        return null
+      })
+      .filter(Boolean) as PermRow[]
+  return filter(rawTree.value)
+})
+
+/** 层级序号：1 / 1.1 / 1.2 / 2 ... */
+const serialMap = computed(() => {
+  const map = new Map<string, string>()
+  const walk = (nodes: PermRow[], prefix = '') => {
+    nodes.forEach((n, i) => {
+      const no = prefix ? `${prefix}.${i + 1}` : `${i + 1}`
+      if (n.id) map.set(n.id, no)
+      if (n.children?.length) walk(n.children, no)
+    })
+  }
+  walk(filteredTree.value)
+  return map
+})
+
+const treeSelectData = computed(() => {
+  const walk = (nodes: PermRow[]): PermRow[] =>
+    nodes
+      .filter((n) => !isButtonType(n.menuType))
+      .map((n) => ({
+        ...n,
+        disabled: n.id === form.id,
+        children: n.children ? walk(n.children) : undefined,
+      }))
+  return walk(rawTree.value)
+})
+
+function isButtonType(t?: number) {
+  return Number(t) === MENU_TYPE_BUTTON
+}
+
+function menuTypeLabel(t?: number) {
+  const hit = menuTypeOptions.value.find((o) => o.value === Number(t))
+  return hit?.label || String(t ?? '-')
+}
+
+function openModeLabel(mode: MenuOpenMode) {
+  return ({ internal: '内部页面', external: '外链跳转', iframe: '内嵌页面' } as Record<MenuOpenMode, string>)[mode]
+}
+
+function onMenuTypeChange() {
+  if (isButtonType(form.menuType)) {
+    openMode.value = 'internal'
+    form.component = ''
+    form.url = ''
+    form.internalOrExternal = false
+  } else if (!form.component && openMode.value === 'internal') {
+    form.component = form.menuType === 0 ? 'RouteView' : undefined
+  }
+}
+
+function onOpenModeChange() {
+  applyOpenModeDefaults(true)
+}
+
+function applyOpenModeDefaults(clearUrl: boolean) {
+  if (openMode.value === 'external') {
+    form.component = ''
+    form.internalOrExternal = true
+    form.isRoute = false
+    if (clearUrl && !isHttpUrl(form.url)) form.url = 'https://'
+  } else if (openMode.value === 'iframe') {
+    form.component = IFRAME_COMPONENT
+    form.internalOrExternal = false
+    form.isRoute = true
+    if (clearUrl && !isHttpUrl(form.url)) form.url = 'https://'
+  } else {
+    form.internalOrExternal = false
+    form.isRoute = true
+    if (clearUrl && isHttpUrl(form.url)) form.url = ''
+    if (!form.component || form.component === IFRAME_COMPONENT) {
+      form.component = form.menuType === 0 ? 'RouteView' : undefined
+    }
+  }
+}
+
+function collectExpandableIds(nodes: PermRow[]): string[] {
+  const ids: string[] = []
+  const walk = (list: PermRow[]) => {
+    for (const n of list) {
+      if (n.children?.length) {
+        if (n.id) ids.push(n.id)
+        walk(n.children)
+      }
+    }
+  }
+  walk(nodes)
+  return ids
+}
+
+function expandAll() {
+  expandedRowKeys.value = collectExpandableIds(filteredTree.value)
+}
+
+function collapseAll() {
+  expandedRowKeys.value = []
+}
+
+function expandChildren(record: PermRow) {
+  const ids = collectExpandableIds([record])
+  if (!ids.length) return
+  expandedRowKeys.value = Array.from(new Set([...expandedRowKeys.value, ...ids]))
+}
+
+function collapseChildren(record: PermRow) {
+  const ids = new Set(collectExpandableIds([record]))
+  if (!ids.size) return
+  expandedRowKeys.value = expandedRowKeys.value.filter((id) => !ids.has(id))
+}
+
+async function loadMenuTypes() {
+  const fallback = [
+    { label: '一级菜单', value: 0 },
+    { label: '子菜单', value: 1 },
+    { label: '按钮', value: 2 },
+    { label: 'Tab', value: 3 },
+    { label: '分组', value: 100 },
+  ]
+  try {
+    const { data } = await getDictItems('menu_type')
+    const list = (data.result ?? data.data) as Array<{
+      itemText?: string
+      itemValue?: string
+      text?: string
+      value?: string
+    }>
+    const opts = (list || [])
+      .map((i) => ({
+        label: i.itemText || i.text || '',
+        value: Number(i.itemValue ?? i.value),
+      }))
+      .filter((i) => i.label && !Number.isNaN(i.value))
+    menuTypeOptions.value = opts.length ? opts : fallback
+  } catch {
+    menuTypeOptions.value = fallback
+  }
+}
+
+async function loadData() {
+  loading.value = true
+  try {
+    const { data } = await listPermissionTree()
+    rawTree.value = ((data.result ?? data.data) as PermRow[]) || []
+    expandedRowKeys.value = []
+  } catch (e: unknown) {
+    message.error((e as Error)?.message || '加载失败')
+  } finally {
+    loading.value = false
+  }
+}
+
+function resetQuery() {
+  query.name = ''
+  expandedRowKeys.value = []
+}
+
+function openModal(record?: PermRow, asChild = false) {
+  Object.assign(form, {
+    id: undefined,
+    parentId: undefined,
+    name: '',
+    url: '',
+    component: 'RouteView',
+    perms: '',
+    icon: '',
+    sortNo: 1,
+    menuType: 1,
+    isRoute: true,
+    hidden: false,
+    internalOrExternal: false,
+  })
+  openMode.value = 'internal'
+  if (record && asChild) {
+    form.parentId = record.id
+    form.menuType = record.menuType === 0 ? 1 : MENU_TYPE_BUTTON
+    form.component = isButtonType(form.menuType) ? '' : undefined
+  } else if (record) {
+    Object.assign(form, {
+      id: record.id,
+      parentId: record.parentId || undefined,
+      name: record.name,
+      url: record.url,
+      component: record.component,
+      perms: record.perms,
+      icon: record.icon,
+      sortNo: Number(record.sortNo ?? 1),
+      menuType: Number(record.menuType ?? 1),
+      isRoute: record.isRoute !== false,
+      hidden: !!record.hidden,
+      internalOrExternal: !!record.internalOrExternal,
+    })
+    openMode.value = detectOpenMode(record)
+    applyOpenModeDefaults(false)
+  }
+  visible.value = true
+}
+
+async function handleSave() {
+  if (!form.name?.trim()) {
+    message.warning('请填写名称')
+    return
+  }
+  if (!isButtonType(form.menuType)) {
+    if (openMode.value === 'internal') {
+      if (!form.url?.trim()) {
+        message.warning('请填写路由 path')
+        return
+      }
+      if (!form.component) {
+        message.warning('请选择前端页面')
+        return
+      }
+    } else {
+      if (!isHttpUrl(form.url)) {
+        message.warning('请填写完整的 http(s) 地址')
+        return
+      }
+    }
+  }
+
+  // 按打开方式写回字段
+  if (isButtonType(form.menuType)) {
+    form.component = ''
+    form.url = form.url || ''
+    form.internalOrExternal = false
+  } else if (openMode.value === 'external') {
+    form.component = ''
+    form.internalOrExternal = true
+    form.isRoute = false
+  } else if (openMode.value === 'iframe') {
+    form.component = IFRAME_COMPONENT
+    form.internalOrExternal = false
+    form.isRoute = true
+  } else {
+    form.internalOrExternal = false
+  }
+
+  saving.value = true
+  try {
+    const payload = {
+      ...form,
+      parentId: form.parentId || '',
+      sortNo: form.sortNo ?? 1,
+    }
+    if (form.id) await updatePermission(payload)
+    else await createPermission(payload)
+    message.success('保存成功')
+    visible.value = false
+    await loadData()
+  } catch (e: unknown) {
+    message.error((e as Error)?.message || '保存失败')
+  } finally {
+    saving.value = false
+  }
+}
+
+async function handleDelete(id?: string) {
+  if (!id) return
+  await deletePermission(id)
+  message.success('已删除')
+  await loadData()
+}
+
+onMounted(async () => {
+  await loadMenuTypes()
+  await loadData()
+})
+</script>
+
+<style scoped>
+.toolbar {
+  margin-bottom: 0;
+}
+.danger { color: #ff4d4f; }
+.action-icon {
+  display: inline-flex;
+  align-items: center;
+  font-size: 15px;
+}
+.serial-no {
+  display: inline-block;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.name-cell {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.row-icon {
+  color: #1677ff;
+  font-size: 15px;
+}
+.row-icon-img {
+  width: 16px;
+  height: 16px;
+  object-fit: contain;
+}
+</style>

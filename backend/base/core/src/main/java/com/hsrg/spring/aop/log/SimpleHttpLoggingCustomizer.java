@@ -1,0 +1,81 @@
+package com.hsrg.spring.aop.log;
+
+import com.alibaba.fastjson.JSON;
+import com.alibaba.fastjson.JSONObject;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
+import org.springframework.stereotype.Component;
+
+@ConditionalOnMissingBean({HttpLoggingCustomizer.class})
+@Component
+public class SimpleHttpLoggingCustomizer implements HttpLoggingCustomizer {
+
+  //protected static final Logger log = LoggerFactory.getLogger(SimpleHttpLoggingCustomizer.class);
+  protected static final Logger log = LoggerFactory.getLogger("HttpLogging");
+
+  /**
+   * 是否分多行打印
+   */
+  @Value("#{ @environment['spring.aop.http-logging.multi-line'] ?: true }")
+  private boolean multiLine = true;
+  /**
+   * 是否打印日志
+   */
+  @Value("#{ @environment['spring.aop.http-logging.print'] ?: true }")
+  private boolean print = true;
+
+  @Override
+  public boolean printable() {
+    return print;
+  }
+
+  @Override
+  public void customize(HttpLoggingHandler handler, JSONObject args) {
+    if (!printable()) {
+      return;
+    }
+    final StringBuilder sb = new StringBuilder();
+    sb.append(isMultiLine() ? "\n" : "");
+    String separator = separator();
+    args.forEach((key, value) ->
+        sb.append(key)
+            .append(": ")
+            .append(toValue(value))
+            .append(separator)
+    );
+    sb.replace(sb.length() - separator.length(), sb.length(), "");
+    log.info(sb.toString());
+  }
+
+  protected String separator() {
+    return isMultiLine() ? "\n" : ", ";
+  }
+
+  public String toValue(Object o) {
+    if (o == null) {
+      return "";
+    }
+    if (o instanceof Number
+        || o instanceof Boolean
+        || o instanceof CharSequence
+        || o instanceof Character) {
+      return String.valueOf(o);
+    }
+    try {
+      return JSON.toJSONString(o);
+    } catch (Exception e) {
+      // 防止Fastjson排序异常导致日志打印失败
+      return "[Serialization Error: " + o.getClass().getSimpleName() + "]";
+    }
+  }
+
+  public boolean isMultiLine() {
+    return multiLine;
+  }
+
+  public void setMultiLine(boolean multiLine) {
+    this.multiLine = multiLine;
+  }
+}

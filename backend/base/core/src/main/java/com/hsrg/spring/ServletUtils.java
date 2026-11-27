@@ -1,0 +1,989 @@
+package com.hsrg.spring;
+
+import com.alibaba.fastjson.JSON;
+import com.alibaba.fastjson.JSONObject;
+import com.hsrg.core.CatchUtils;
+import com.hsrg.core.EventLoop;
+import com.hsrg.core.IOUtils;
+import jakarta.servlet.ServletOutputStream;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.Part;
+import lombok.extern.slf4j.Slf4j;
+import org.apache.catalina.connector.ClientAbortException;
+import org.apache.commons.lang3.StringUtils;
+import org.springframework.lang.Nullable;
+import org.springframework.web.context.request.RequestContextHolder;
+import org.springframework.web.context.request.ServletRequestAttributes;
+import org.springframework.web.multipart.MultipartFile;
+
+import java.io.*;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.*;
+import java.util.concurrent.ScheduledFuture;
+import java.util.concurrent.TimeUnit;
+import java.util.function.Function;
+import java.util.stream.Collectors;
+
+/**
+ * Servlet工具
+ */
+@Slf4j
+public class ServletUtils {
+
+  public static String APPLICATION_FROM_DATA = "application/form-data";
+  public static String APPLICATION_JSON = "application/json";
+  public static String APPLICATION_XML = "application/xml";
+  public static String APPLICATION_FROM_URLENCODED = "application/x-www-form-urlencoded";
+
+  /**
+   * 传输文件
+   *
+   * @param src 源文件
+   * @param out 目标文件
+   * @return 返回传输后的文件
+   */
+  public static File transferTo(MultipartFile src, File out) {
+    try {
+      IOUtils.write(src.getInputStream(), IOUtils.createFile(out));
+      return out;
+    } catch (IOException e) {
+      throw new IllegalStateException(e);
+    }
+  }
+
+  @Nullable
+  public static ServletRequestAttributes getRequestAttributes() {
+    return ((ServletRequestAttributes) RequestContextHolder.getRequestAttributes());
+  }
+
+  /**
+   * 获取当前请求的属性缓存，如果不存在，抛出 IllegalStateException 异常
+   */
+  public static ServletRequestAttributes currentRequestAttributes() throws IllegalStateException {
+    return (ServletRequestAttributes) RequestContextHolder.currentRequestAttributes();
+  }
+
+  /**
+   * 获取HTTP请求
+   */
+  public static HttpServletRequest getRequest() {
+    return currentRequestAttributes().getRequest();
+  }
+
+  /**
+   * 获取HTTP响应
+   */
+  public static HttpServletResponse getResponse() {
+    return currentRequestAttributes().getResponse();
+  }
+
+  /**
+   * 获取请求方法
+   */
+  public static String getMethod() {
+    return getMethod(getRequest());
+  }
+
+  /**
+   * 获取请求方法
+   */
+  public static String getMethod(HttpServletRequest request) {
+    return request.getMethod();
+  }
+
+  /**
+   * 获取请求路径
+   */
+  public static String getPath() {
+    HttpServletRequest request = getRequest();
+    return request.getContextPath() + request.getServletPath();
+  }
+
+  /**
+   * 获取请求路径
+   */
+  public static String getRequestURI() {
+    return getRequest().getRequestURI();
+  }
+
+  /**
+   * 获取请求路径
+   */
+  public static String getFullPath() {
+    return getFullPath(getRequest());
+  }
+
+  /**
+   * 获取请求路径
+   */
+  public static String getFullPath(HttpServletRequest request) {
+    return request.getContextPath() + request.getServletPath() + (StringUtils.isNotBlank(request.getQueryString()) ? "?" + request.getQueryString() : "");
+  }
+
+  /**
+   * 获取当前请求的参数
+   */
+  public static Map<String, String[]> getParameterMap() {
+    return getParameterMap(getRequest());
+  }
+
+  /**
+   * 获取当前请求的参数
+   */
+  public static Map<String, String[]> getParameterMap(HttpServletRequest request) {
+    return request.getParameterMap();
+  }
+
+  /**
+   * 将请求的参数转换为JSON
+   */
+  public static JSONObject parametersToJSON(HttpServletRequest request) {
+    return parametersToJSON(getParameterMap(request));
+  }
+
+  /**
+   * 将请求的参数转换为JSON
+   */
+  public static JSONObject parametersToJSON(Map<String, String[]> map) {
+    JSONObject json = new JSONObject(new LinkedHashMap<>());
+    map.forEach((k, v) -> {
+      if (v == null) json.put(k, null);
+      else if (v.length == 1) json.put(k, v[0]);
+      else if (v.length > 1) json.put(k, JSON.parseArray(JSON.toJSONString(v)));
+    });
+    return json;
+  }
+
+  public static Map<String, String[]> mapAio(Map<String, ?>... maps) {
+    Map<String, String[]> all = new LinkedHashMap<>();
+    for (Map<String, ?> map : maps) {
+      map.forEach((k, v) -> {
+        if (v != null) {
+          if (v instanceof String[]) {
+            all.put(k, (String[]) v);
+          } else if (StringUtils.isNotBlank(v.toString())) {
+            all.put(k, new String[]{v.toString()});
+          }
+        }
+      });
+    }
+    return all;
+  }
+
+  /**
+   * 获取当前请求的 parts
+   */
+  public static Map<String, List<Part>> getParts() {
+    return getParts(getRequest());
+  }
+
+  public static InputStream getInputStream(Part part) {
+    try {
+      return part.getInputStream();
+    } catch (IOException e) {
+      throw new IllegalStateException(e);
+    }
+  }
+
+  /**
+   * 获取当前请求的 parts
+   */
+  public static Map<String, List<Part>> getParts(HttpServletRequest request) {
+    try {
+      Map<String, List<Part>> map = new LinkedHashMap<>();
+      for (Part part : request.getParts()) {
+        List<Part> values = map.get(part.getName());
+        if (values == null) map.put(part.getName(), values = new ArrayList<>());
+        values.add(part);
+      }
+      return map;
+    } catch (Throwable e) {
+      throw new IllegalStateException(e);
+    }
+  }
+
+  /**
+   * 获取当前请求的 parts 转换为表单的数据
+   */
+  public static Map<String, List<String>> getForms() {
+    return getForms(getRequest());
+  }
+
+  /**
+   * 获取当前请求的 parts 转换为表单的数据
+   */
+  public static Map<String, List<String>> getForms(HttpServletRequest request) {
+    final Map<String, List<String>> map = new LinkedHashMap<>();
+    getParts(request).forEach((name, parts) -> {
+      List<String> values = parts
+          .stream()
+          .filter(part -> StringUtils.isNotBlank(part.getSubmittedFileName()))
+          .map(part -> IOUtils.readAsString(getInputStream(part), StandardCharsets.UTF_8))
+          .collect(Collectors.toList());
+      if (!values.isEmpty()) map.put(name, values);
+    });
+    return map;
+  }
+
+  /**
+   * 获取当前请求的 parts
+   */
+  public static Map<String, List<MultipartFile>> getFiles() {
+    return getFiles(getRequest());
+  }
+
+  /**
+   * 获取当前请求的 parts
+   */
+  public static Map<String, List<MultipartFile>> getFiles(HttpServletRequest request) {
+    final Map<String, List<MultipartFile>> map = new LinkedHashMap<>();
+    getParts(request).forEach((name, parts) -> {
+      List<MultipartFile> values = parts
+          .stream()
+          .filter(part -> StringUtils.isNotBlank(part.getSubmittedFileName()))
+          .map(StandardMultipartFile::new)
+          .collect(Collectors.toList());
+      if (!values.isEmpty()) map.put(name, values);
+    });
+    return map;
+  }
+
+  /**
+   * 获取当前请求的首部
+   */
+  public static String getHeader(String headerName) {
+    return getRequest().getHeader(headerName);
+  }
+
+  /**
+   * 获取当前请求的首部
+   */
+  public static Map<String, String> getHeaderMap() {
+    return getHeaderMap(getRequest());
+  }
+
+  /**
+   * 获取请求首部
+   */
+  public static Map<String, String> getHeaderMap(HttpServletRequest request) {
+    return enumerationToMap(request.getHeaderNames(), request::getHeader);
+  }
+
+  /**
+   * 获取当前请求的IP地址
+   *
+   * @return 返回IP地址
+   */
+  public static String getIp() {
+    return getIp(getRequest());
+  }
+
+  /**
+   * 获取IP地址
+   *
+   * @param request 请求
+   * @return 返回IP地址
+   */
+  public static String getIp(HttpServletRequest request) {
+    String ip = request.getHeader("x_forward_for");
+    if (ip == null || ip.length() == 0 || "unknown".equalsIgnoreCase(ip)) {
+      request.getHeader("X-Forwarded-For");
+    }
+
+    if (StringUtils.isNotBlank(ip) && !"unknown".equalsIgnoreCase(ip)) {
+      // 多次反向代理后会有多个ip值，第一个ip才是真实ip
+      int index = ip.indexOf(",");
+      return index > 0 ? ip.substring(0, index) : ip;
+    }
+
+    if (ip == null || ip.length() == 0 || "unknown".equalsIgnoreCase(ip)) {
+      ip = request.getHeader("x-real_ip");
+    }
+
+    if (ip == null || ip.length() == 0 || "unknown".equalsIgnoreCase(ip)) {
+      ip = request.getHeader("X-Real-IP");
+    }
+
+    if (ip == null || ip.length() == 0 || "unknown".equalsIgnoreCase(ip)) {
+      ip = request.getHeader("X-Forwarded-For");
+    }
+    if (ip == null || ip.length() == 0 || "unknown".equalsIgnoreCase(ip)) {
+      ip = request.getHeader("Proxy-Client-IP");
+    }
+    if (ip == null || ip.length() == 0 || "unknown".equalsIgnoreCase(ip)) {
+      ip = request.getHeader("WL-Proxy-Client-IP");
+    }
+    if (ip == null || ip.length() == 0 || "unknown".equalsIgnoreCase(ip)) {
+      ip = request.getHeader("HTTP_CLIENT_IP");
+    }
+    if (ip == null || ip.length() == 0 || "unknown".equalsIgnoreCase(ip)) {
+      ip = request.getHeader("HTTP_X_FORWARDED_FOR");
+    }
+    if (ip == null || ip.length() == 0 || "unknown".equalsIgnoreCase(ip)) {
+      ip = request.getHeader("host").split(":")[0];
+    }
+    if (ip == null || ip.length() == 0 || "unknown".equalsIgnoreCase(ip)) {
+      ip = request.getRemoteAddr();
+    }
+    if (StringUtils.isBlank(ip)) {
+      ip = request.getRemoteHost();
+    }
+    return ip;
+  }
+
+  /**
+   * 获取请求信息
+   */
+  public static Map<String, Object> getRequestInfo() {
+    return getRequestInfo(getRequest());
+  }
+
+  /**
+   * 获取请求信息
+   */
+  public static Map<String, Object> getRequestInfo(HttpServletRequest request) {
+    Map<String, Object> infoMap = new LinkedHashMap<>();
+    infoMap.put("remoteHost", request.getRemoteHost());
+    infoMap.put("remotePort", request.getRemotePort());
+    infoMap.put("contextPath", request.getContextPath());
+    infoMap.put("servletPath", request.getServletPath());
+    infoMap.put("characterEncoding", request.getCharacterEncoding());
+    infoMap.put("contentLength", request.getContentLength());
+    infoMap.put("dispatcherType", request.getDispatcherType());
+    infoMap.put("requestURI", request.getRequestURI());
+    infoMap.put("method", request.getMethod());
+    infoMap.put("header", getHeaderMap(request));
+    infoMap.put("queryString", request.getQueryString());
+    infoMap.put("parameterMap", request.getParameterMap());
+    infoMap.put("attributeNames", request.getAttributeNames());
+    infoMap.put("pathInfo", request.getPathInfo());
+    infoMap.put("authType", request.getAuthType());
+    infoMap.put("cookies", request.getCookies());
+    infoMap.put("remoteUser", request.getRemoteUser());
+    infoMap.put("requestedSessionId", request.getRequestedSessionId());
+    infoMap.put("trailerFields", request.getTrailerFields());
+    infoMap.put("locale", request.getLocale());
+    infoMap.put("locales", request.getLocales());
+    return infoMap;
+  }
+
+  /**
+   * 将Enumeration转换为Map
+   *
+   * @param enumeration e
+   * @param func        处理函数
+   * @param <K>         键
+   * @param <V>         值
+   * @return 返回 Map
+   */
+  public static <K, V> Map<K, V> enumerationToMap(Enumeration<K> enumeration, Function<K, V> func) {
+    K k;
+    V v;
+    Map<K, V> map = new LinkedHashMap<>();
+    while (enumeration.hasMoreElements()) {
+      k = enumeration.nextElement();
+      v = func.apply(k);
+      map.put(k, v);
+    }
+    return map;
+  }
+
+  /**
+   * 响应
+   *
+   * @param response   HttpServletResponse
+   * @param statusCode 状态码
+   * @param body       数据
+   * @return 返回 HttpServletResponse
+   */
+  public static HttpServletResponse write(HttpServletResponse response, int statusCode, String body) {
+    return write(response, statusCode, body.getBytes(StandardCharsets.UTF_8));
+  }
+
+  /**
+   * 响应
+   *
+   * @param response   HttpServletResponse
+   * @param statusCode 状态码
+   * @param body       数据
+   * @return 返回 HttpServletResponse
+   */
+  public static HttpServletResponse write(HttpServletResponse response, int statusCode, byte[] body) {
+    CatchUtils.ignore(() -> {
+      response.setStatus(statusCode);
+      response.getOutputStream().write(body);
+      response.getOutputStream().flush();
+    });
+    return response;
+  }
+
+
+  // *******************************************************************************************************************
+  // 断点重传工具类
+
+  /**
+   * 支持断点续传的上传方式
+   *
+   * @param request 请求
+   * @param source  上传的文件
+   * @param target  保存的文件
+   * @return 返回上传的长度
+   * @throws IOException IO异常
+   */
+  public static RangeSettings upload(HttpServletRequest request,
+                                     final MultipartFile source,
+                                     final File target) throws IOException {
+    if (source == null || source.getSize() <= 0) {
+      return new RangeSettings(0, 0, 0, 0, false);
+    }
+
+    final RangeSettings settings = parseRangeHeader(request, source.getSize(), true);
+    try (final RandomAccessFile out = new RandomAccessFile(target, "rw");
+         final BufferedInputStream bis = new BufferedInputStream(source.getInputStream());) {
+      out.seek(settings.getStart());
+      transferTo(bis, settings, (buff, len) -> out.write(buff, 0, len));
+    }
+    return settings;
+  }
+
+  /**
+   * 支持断点续传的下载方式
+   *
+   * @param request  请求
+   * @param response 响应
+   * @param source   下载的文件
+   * @param filename 下载的文件名
+   * @return 返回下载的长度
+   * @throws FileNotFoundException 文件找不到
+   * @throws IOException           IO异常
+   */
+  public static RangeSettings download(HttpServletRequest request,
+                                       HttpServletResponse response,
+                                       final File source,
+                                       final String filename) throws IOException {
+    return download(request, response, source, filename, true);
+  }
+
+  /**
+   * 支持断点续传的下载方式
+   *
+   * @param request      请求
+   * @param response     响应
+   * @param source       下载的文件
+   * @param filename     下载的文件名
+   * @param acceptRanges 是否支持断点续传
+   * @return 返回下载的长度
+   * @throws FileNotFoundException 文件找不到
+   * @throws IOException           IO异常
+   */
+  public static RangeSettings download(HttpServletRequest request,
+                                       HttpServletResponse response,
+                                       final File source,
+                                       final String filename,
+                                       final boolean acceptRanges) throws IOException {
+    if (!source.exists()) {
+      throw new FileNotFoundException(source.getAbsolutePath());
+    }
+    return download(request, response, Files.newInputStream(source.toPath()), filename, acceptRanges);
+  }
+
+  /**
+   * 支持断点续传的下载方式
+   *
+   * @param request      请求
+   * @param response     响应
+   * @param source       下载的文件
+   * @param filename     下载的文件名
+   * @param acceptRanges 是否支持断点续传
+   * @return 返回下载的长度
+   * @throws FileNotFoundException 文件找不到
+   * @throws IOException           IO异常
+   */
+  public static RangeSettings download(HttpServletRequest request,
+                                       HttpServletResponse response,
+                                       final InputStream source,
+                                       final String filename,
+                                       final boolean acceptRanges) throws IOException {
+    final RangeSettings settings = setResponseHeaders(request, response, source.available(), filename, acceptRanges);
+    try (final BufferedInputStream bis = new BufferedInputStream(source);) {
+      // 跳过 n 个字节
+      bis.skip(settings.getStart());
+
+      final ServletOutputStream out = response.getOutputStream();
+      transferTo(bis, settings, (buff, len) -> out.write(buff, 0, len));
+      out.flush();
+    } catch (ClientAbortException e) {
+      // 客户端被强制关闭，
+      log.error("throws: {}", e.getMessage());
+    }
+    return settings;
+  }
+
+  private static void transferTo(BufferedInputStream bis, RangeSettings settings, BiConsumer<byte[], Integer> consumer) throws IOException {
+    long count = 0;
+    try {
+      final byte[] buff = new byte[1024 << 4];
+      int len;
+      while (count < settings.getContentLength()) {
+        len = bis.read(buff, 0, (int) Math.min(buff.length, settings.getContentLength() - count));
+        count += len;
+        consumer.accept(buff, len);
+      }
+    } finally {
+      settings.setDownloadLength(count);
+    }
+  }
+
+  /**
+   * 设置响应
+   *
+   * @param request      请求
+   * @param response     响应
+   * @param length       文件长度
+   * @param filename     下载的文件名
+   * @param acceptRanges 是否支持断线续传
+   * @return
+   */
+  public static RangeSettings setResponseHeaders(HttpServletRequest request,
+                                                 HttpServletResponse response,
+                                                 long length,
+                                                 String filename,
+                                                 boolean acceptRanges) {
+    RangeSettings settings = parseRangeHeader(request, length, acceptRanges);
+    setResponseHeaders(response, settings, filename);
+    return settings;
+  }
+
+  /**
+   * Range
+   *
+   * @param request      HttpServletRequest
+   * @param totalLength  数据的总长度
+   * @param acceptRanges 是否断点续传
+   * @return 返回解析的参数
+   */
+  public static RangeSettings parseRangeHeader(HttpServletRequest request, long totalLength, boolean acceptRanges) {
+    String rangeHeader = request.getHeader("Range");
+    RangeSettings settings;
+    if ((rangeHeader == null || rangeHeader.trim().isEmpty()) || !acceptRanges) {
+      settings = new RangeSettings(totalLength);
+    } else {
+      settings = getSettings(totalLength, rangeHeader.replaceFirst("bytes=", ""));
+    }
+    settings.setAcceptRanges(acceptRanges);
+    return settings;
+  }
+
+  public static void setResponseHeaders(HttpServletResponse response, RangeSettings settings, String filename) {
+    response.addHeader("Content-Disposition", "attachment; filename=" +
+        new String(filename.getBytes(), StandardCharsets.ISO_8859_1));
+    // set the MIME type.
+    response.setContentType(getContentType(filename));
+    if (settings.isRange() && settings.isAcceptRanges()) {
+      // 支持断点续传
+      response.setHeader("Accept-Ranges", "bytes");
+      response.addHeader("Content-Length", String.valueOf(settings.getContentLength()));
+      String contentRange = "bytes " + settings.getStart() + "-" + settings.getEnd() + "/" + settings.getTotalLength();
+      response.setHeader("Content-Range", contentRange);
+      response.setStatus(206);
+    } else {
+      response.addHeader("Content-Length", String.valueOf(settings.getTotalLength()));
+    }
+  }
+
+  private static RangeSettings getSettings(long totalLength, String range) {
+    long start, end, contentLength;
+    if (range.startsWith("-")) {
+      contentLength = Long.parseLong(range.substring(1));
+      end = totalLength - 1;
+      start = totalLength - contentLength;
+    } else if (range.endsWith("-")) {
+      start = Long.parseLong(range.replace("-", ""));
+      end = totalLength - 1;
+      contentLength = totalLength - start;
+    } else {
+      String[] splits = range.split("-");
+      start = Long.parseLong(splits[0]);
+      end = Long.parseLong(splits[1]);
+      contentLength = end - start + 1;
+    }
+    return new RangeSettings(start, end, contentLength, totalLength, true);
+  }
+
+  public static ScheduledFuture<?> startFlushTimer(HttpServletResponse response) {
+    return startFlushTimer(response, 1, 5, TimeUnit.SECONDS);
+  }
+
+  public static ScheduledFuture<?> startFlushTimer(HttpServletResponse response, long initDelay, long period, TimeUnit unit) {
+    return EventLoop.asyncIOFixedRate(() -> {
+      try {
+        ServletOutputStream out = response.getOutputStream();
+        out.write("\n".getBytes());
+        out.flush();
+      } catch (Exception ignore) {/*^_^*/}
+    }, initDelay, period, unit);
+  }
+
+
+  public static class RangeSettings {
+
+    /**
+     * 开始的位置
+     */
+    private long start;
+    /**
+     * 结束的位置（包含）
+     */
+    private long end;
+    /**
+     * 数据长度
+     */
+    private long contentLength;
+    /**
+     * 数据总长度
+     */
+    private long totalLength;
+    /**
+     * 是否包含Range
+     */
+    private boolean range;
+    /**
+     * 实际下载长度
+     */
+    private long downloadLength;
+    /**
+     * 是否接收断点续传
+     */
+    private boolean acceptRanges;
+
+    public RangeSettings(long length) {
+      this(0, length - 1, length, length, false);
+    }
+
+    public RangeSettings(long start, long end, long contentLength, long totalLength, boolean range) {
+      this.start = start;
+      this.end = end;
+      this.contentLength = contentLength;
+      this.totalLength = totalLength;
+      this.range = range;
+    }
+
+    public long getStart() {
+      return start;
+    }
+
+    public void setStart(long start) {
+      this.start = start;
+    }
+
+    public long getEnd() {
+      return end;
+    }
+
+    public void setEnd(long end) {
+      this.end = end;
+    }
+
+    public long getContentLength() {
+      return contentLength;
+    }
+
+    public void setContentLength(long contentLength) {
+      this.contentLength = contentLength;
+    }
+
+    public long getTotalLength() {
+      return totalLength;
+    }
+
+    public void setTotalLength(long totalLength) {
+      this.totalLength = totalLength;
+    }
+
+    public boolean isRange() {
+      return range;
+    }
+
+    public void setRange(boolean range) {
+      this.range = range;
+    }
+
+    public boolean isAcceptRanges() {
+      return acceptRanges;
+    }
+
+    public void setAcceptRanges(boolean acceptRanges) {
+      this.acceptRanges = acceptRanges;
+    }
+
+    public long getDownloadLength() {
+      return downloadLength;
+    }
+
+    public void setDownloadLength(long downloadLength) {
+      this.downloadLength = downloadLength;
+    }
+
+    public boolean isSuccessful() {
+      return getContentLength() == getDownloadLength();
+    }
+  }
+
+
+  public static String getContentType(String returnFileName) {
+    String contentType = "application/octet-stream";
+    if (returnFileName.lastIndexOf(".") < 0) {
+      return contentType;
+    }
+    returnFileName = returnFileName.toLowerCase();
+    returnFileName = returnFileName.substring(returnFileName.lastIndexOf(".") + 1);
+    switch (returnFileName) {
+      case "html":
+      case "htm":
+      case "shtml":
+        contentType = "text/html";
+        break;
+      case "css":
+        contentType = "text/css";
+        break;
+      case "xml":
+        contentType = "text/xml";
+        break;
+      case "gif":
+        contentType = "image/gif";
+        break;
+      case "jpeg":
+      case "jpg":
+        contentType = "image/jpeg";
+        break;
+      case "js":
+        contentType = "application/x-javascript";
+        break;
+      case "atom":
+        contentType = "application/atom+xml";
+        break;
+      case "rss":
+        contentType = "application/rss+xml";
+        break;
+      case "mml":
+        contentType = "text/mathml";
+        break;
+      case "txt":
+        contentType = "text/plain";
+        break;
+      case "jad":
+        contentType = "text/vnd.sun.j2me.app-descriptor";
+        break;
+      case "wml":
+        contentType = "text/vnd.wap.wml";
+        break;
+      case "htc":
+        contentType = "text/x-component";
+        break;
+      case "png":
+        contentType = "image/png";
+        break;
+      case "tif":
+      case "tiff":
+        contentType = "image/tiff";
+        break;
+      case "wbmp":
+        contentType = "image/vnd.wap.wbmp";
+        break;
+      case "ico":
+        contentType = "image/x-icon";
+        break;
+      case "jng":
+        contentType = "image/x-jng";
+        break;
+      case "bmp":
+        contentType = "image/x-ms-bmp";
+        break;
+      case "svg":
+        contentType = "image/svg+xml";
+        break;
+      case "jar":
+      case "var":
+      case "ear":
+        contentType = "application/java-archive";
+        break;
+      case "doc":
+      case "docx":
+        contentType = "application/msword";
+        break;
+      case "pdf":
+        contentType = "application/pdf";
+        break;
+      case "rtf":
+        contentType = "application/rtf";
+        break;
+      case "xls":
+      case "xlsx":
+        contentType = "application/vnd.ms-excel";
+        break;
+      case "ppt":
+      case "pptx":
+        contentType = "application/vnd.ms-powerpoint";
+        break;
+      case "7z":
+        contentType = "application/x-7z-compressed";
+        break;
+      case "rar":
+        contentType = "application/x-rar-compressed";
+        break;
+      case "swf":
+        contentType = "application/x-shockwave-flash";
+        break;
+      case "rpm":
+        contentType = "application/x-redhat-package-manager";
+        break;
+      case "der":
+      case "pem":
+      case "crt":
+        contentType = "application/x-x509-ca-cert";
+        break;
+      case "xhtml":
+        contentType = "application/xhtml+xml";
+        break;
+      case "zip":
+        contentType = "application/zip";
+        break;
+      case "mid":
+      case "midi":
+      case "kar":
+        contentType = "audio/midi";
+        break;
+      case "mp3":
+        contentType = "audio/mpeg";
+        break;
+      case "ogg":
+        contentType = "audio/ogg";
+        break;
+      case "m4a":
+        contentType = "audio/x-m4a";
+        break;
+      case "ra":
+        contentType = "audio/x-realaudio";
+        break;
+      case "3gpp":
+      case "3gp":
+        contentType = "video/3gpp";
+        break;
+      case "mp4":
+        contentType = "video/mp4";
+        break;
+      case "mpeg":
+      case "mpg":
+        contentType = "video/mpeg";
+        break;
+      case "mov":
+        contentType = "video/quicktime";
+        break;
+      case "flv":
+        contentType = "video/x-flv";
+        break;
+      case "m4v":
+        contentType = "video/x-m4v";
+        break;
+      case "mng":
+        contentType = "video/x-mng";
+        break;
+      case "asx":
+      case "asf":
+        contentType = "video/x-ms-asf";
+        break;
+      case "wmv":
+        contentType = "video/x-ms-wmv";
+        break;
+      case "avi":
+        contentType = "video/x-msvideo";
+        break;
+      default:
+        contentType = "application/octet-stream";
+        break;
+    }
+    return contentType;
+  }
+
+
+  /**
+   * consumer
+   */
+  @FunctionalInterface
+  interface BiConsumer<T, U> {
+
+    /**
+     * Performs this operation on the given arguments.
+     *
+     * @param t the first input argument
+     * @param u the second input argument
+     */
+    void accept(T t, U u) throws IOException;
+  }
+
+  static class StandardMultipartFile implements MultipartFile, Serializable {
+
+    private final Part part;
+
+    public StandardMultipartFile(Part part) {
+      this.part = part;
+    }
+
+    @Override
+    public String getName() {
+      return this.part.getName();
+    }
+
+    @Override
+    public String getOriginalFilename() {
+      return this.part.getSubmittedFileName();
+    }
+
+    @Override
+    public String getContentType() {
+      return this.part.getContentType();
+    }
+
+    @Override
+    public boolean isEmpty() {
+      return (this.part.getSize() == 0);
+    }
+
+    @Override
+    public long getSize() {
+      return this.part.getSize();
+    }
+
+    @Override
+    public byte[] getBytes() throws IOException {
+      return IOUtils.readAsBytes(this.part.getInputStream());
+    }
+
+    @Override
+    public InputStream getInputStream() throws IOException {
+      return this.part.getInputStream();
+    }
+
+    @Override
+    public void transferTo(File dest) throws IOException, IllegalStateException {
+      this.part.write(dest.getPath());
+      if (dest.isAbsolute() && !dest.exists()) {
+        // Servlet 3.0 Part.write is not guaranteed to support absolute file paths:
+        // may translate the given path to a relative location within a temp dir
+        // (e.g. on Jetty whereas Tomcat and Undertow detect absolute paths).
+        // At least we offloaded the file from memory storage; it'll get deleted
+        // from the temp dir eventually in any case. And for our user's purposes,
+        // we can manually copy it to the requested location as a fallback.
+        IOUtils.write(this.part.getInputStream(), Files.newOutputStream(dest.toPath()));
+      }
+    }
+
+    @Override
+    public void transferTo(Path dest) throws IOException, IllegalStateException {
+      IOUtils.write(this.part.getInputStream(), Files.newOutputStream(dest));
+    }
+  }
+}

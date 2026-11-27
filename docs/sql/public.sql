@@ -1,0 +1,801 @@
+/*
+ Navicat Premium Data Transfer
+
+ Source Server         : 127.0.0.1
+ Source Server Type    : PostgreSQL
+ Source Server Version : 170011 (170011)
+ Source Host           : 127.0.0.1:5432
+ Source Catalog        : scaffold
+ Source Schema         : public
+
+ Target Server Type    : PostgreSQL
+ Target Server Version : 170011 (170011)
+ File Encoding         : 65001
+
+ Date: 26/11/2026 00:37:35
+*/
+
+
+-- ----------------------------
+-- Table structure for sys_dict
+-- ----------------------------
+DROP TABLE IF EXISTS "public"."sys_dict";
+CREATE TABLE "public"."sys_dict" (
+  "id" varchar(32) COLLATE "pg_catalog"."default" NOT NULL,
+  "dict_name" varchar(50) COLLATE "pg_catalog"."default" NOT NULL,
+  "dict_code" varchar(64) COLLATE "pg_catalog"."default" NOT NULL,
+  "description" varchar(255) COLLATE "pg_catalog"."default",
+  "type" int2 DEFAULT 0,
+  "del_flag" int2 NOT NULL DEFAULT 0,
+  "create_by" varchar(32) COLLATE "pg_catalog"."default",
+  "create_time" timestamptz(6) NOT NULL DEFAULT now(),
+  "update_by" varchar(32) COLLATE "pg_catalog"."default",
+  "update_time" timestamptz(6)
+)
+;
+
+-- ----------------------------
+-- Records of sys_dict
+-- ----------------------------
+INSERT INTO "public"."sys_dict" VALUES ('d01orgcategory00000000000000001', '机构类型', 'org_category', '根机构/医院/科室/病区', 0, 0, 'system', '2026-11-25 23:45:24.252107+08', NULL, NULL);
+INSERT INTO "public"."sys_dict" VALUES ('d02apptype000000000000000000001', '应用端类型', 'app_type', '多端授权', 0, 0, 'system', '2026-11-25 23:45:24.252107+08', NULL, NULL);
+INSERT INTO "public"."sys_dict" VALUES ('d03userstatus000000000000000001', '用户状态', 'user_status', NULL, 0, 0, 'system', '2026-11-25 23:45:24.252107+08', NULL, NULL);
+INSERT INTO "public"."sys_dict" VALUES ('d04menutype00000000000000000001', '菜单类型', 'menu_type', NULL, 0, 0, 'system', '2026-11-25 23:45:24.252107+08', NULL, NULL);
+INSERT INTO "public"."sys_dict" VALUES ('d05sex0000000000000000000000001', '性别', 'sex', NULL, 0, 0, 'system', '2026-11-25 23:45:24.252107+08', NULL, NULL);
+INSERT INTO "public"."sys_dict" VALUES ('d06enablestatus0000000000000001', '启用状态', 'enable_status', NULL, 0, 0, 'system', '2026-11-25 23:45:24.252107+08', NULL, NULL);
+INSERT INTO "public"."sys_dict" VALUES ('d07usertype00000000000000000001', '用户类型', 'user_type', '如医生/治疗师/护士', 0, 0, 'system', '2026-11-25 23:45:24.252107+08', NULL, NULL);
+
+-- ----------------------------
+-- Table structure for sys_dict_item
+-- ----------------------------
+DROP TABLE IF EXISTS "public"."sys_dict_item";
+CREATE TABLE "public"."sys_dict_item" (
+  "id" varchar(32) COLLATE "pg_catalog"."default" NOT NULL,
+  "dict_id" varchar(32) COLLATE "pg_catalog"."default" NOT NULL,
+  "item_text" varchar(100) COLLATE "pg_catalog"."default" NOT NULL,
+  "item_value" varchar(100) COLLATE "pg_catalog"."default" NOT NULL,
+  "description" varchar(255) COLLATE "pg_catalog"."default",
+  "sort_order" int4 DEFAULT 0,
+  "status" int2 NOT NULL DEFAULT 1,
+  "org_id" varchar(32) COLLATE "pg_catalog"."default",
+  "del_flag" int2 NOT NULL DEFAULT 0,
+  "create_by" varchar(32) COLLATE "pg_catalog"."default",
+  "create_time" timestamptz(6) NOT NULL DEFAULT now(),
+  "update_by" varchar(32) COLLATE "pg_catalog"."default",
+  "update_time" timestamptz(6)
+)
+;
+
+-- ----------------------------
+-- Records of sys_dict_item
+-- ----------------------------
+INSERT INTO "public"."sys_dict_item" VALUES ('di00root000000000000000000000001', 'd01orgcategory00000000000000001', '根机构', 'root', NULL, 0, 1, NULL, 0, 'system', '2026-11-25 23:45:24.252107+08', NULL, NULL);
+INSERT INTO "public"."sys_dict_item" VALUES ('di01hospital0000000000000000001', 'd01orgcategory00000000000000001', '医院', 'hospital', NULL, 1, 1, NULL, 0, 'system', '2026-11-25 23:45:24.252107+08', NULL, NULL);
+INSERT INTO "public"."sys_dict_item" VALUES ('di02department00000000000000001', 'd01orgcategory00000000000000001', '科室', 'department', NULL, 2, 1, NULL, 0, 'system', '2026-11-25 23:45:24.252107+08', NULL, NULL);
+INSERT INTO "public"."sys_dict_item" VALUES ('di03ward00000000000000000000001', 'd01orgcategory00000000000000001', '病区', 'ward', NULL, 3, 1, NULL, 0, 'system', '2026-11-25 23:45:24.252107+08', NULL, NULL);
+INSERT INTO "public"."sys_dict_item" VALUES ('di04webadmin0000000000000000001', 'd02apptype000000000000000000001', '管理后台', 'web_admin', NULL, 1, 1, NULL, 0, 'system', '2026-11-25 23:45:24.252107+08', NULL, NULL);
+INSERT INTO "public"."sys_dict_item" VALUES ('di05status100000000000000000001', 'd03userstatus000000000000000001', '正常', '1', NULL, 1, 1, NULL, 0, 'system', '2026-11-25 23:45:24.252107+08', NULL, NULL);
+INSERT INTO "public"."sys_dict_item" VALUES ('di06status200000000000000000001', 'd03userstatus000000000000000001', '冻结', '2', NULL, 2, 1, NULL, 0, 'system', '2026-11-25 23:45:24.252107+08', NULL, NULL);
+INSERT INTO "public"."sys_dict_item" VALUES ('di07menu00000000000000000000001', 'd04menutype00000000000000000001', '一级菜单', '0', NULL, 1, 1, NULL, 0, 'system', '2026-11-25 23:45:24.252107+08', NULL, NULL);
+INSERT INTO "public"."sys_dict_item" VALUES ('di08menu10000000000000000000001', 'd04menutype00000000000000000001', '子菜单', '1', NULL, 2, 1, NULL, 0, 'system', '2026-11-25 23:45:24.252107+08', NULL, NULL);
+INSERT INTO "public"."sys_dict_item" VALUES ('di09menu20000000000000000000001', 'd04menutype00000000000000000001', '按钮', '2', NULL, 3, 1, NULL, 0, 'system', '2026-11-25 23:45:24.252107+08', NULL, NULL);
+INSERT INTO "public"."sys_dict_item" VALUES ('di10menu30000000000000000000001', 'd04menutype00000000000000000001', 'Tab', '3', NULL, 4, 1, NULL, 0, 'system', '2026-11-25 23:45:24.252107+08', NULL, NULL);
+INSERT INTO "public"."sys_dict_item" VALUES ('di11menu100m0000000000000000001', 'd04menutype00000000000000000001', '分组', '100', NULL, 5, 1, NULL, 0, 'system', '2026-11-25 23:45:24.252107+08', NULL, NULL);
+INSERT INTO "public"."sys_dict_item" VALUES ('di12sex100000000000000000000001', 'd05sex0000000000000000000000001', '男', '1', NULL, 1, 1, NULL, 0, 'system', '2026-11-25 23:45:24.252107+08', NULL, NULL);
+INSERT INTO "public"."sys_dict_item" VALUES ('di13sex200000000000000000000001', 'd05sex0000000000000000000000001', '女', '2', NULL, 2, 1, NULL, 0, 'system', '2026-11-25 23:45:24.252107+08', NULL, NULL);
+INSERT INTO "public"."sys_dict_item" VALUES ('di14enable100000000000000000001', 'd06enablestatus0000000000000001', '启用', '1', NULL, 1, 1, NULL, 0, 'system', '2026-11-25 23:45:24.252107+08', NULL, NULL);
+INSERT INTO "public"."sys_dict_item" VALUES ('di15enable000000000000000000001', 'd06enablestatus0000000000000001', '停用', '0', NULL, 2, 1, NULL, 0, 'system', '2026-11-25 23:45:24.252107+08', NULL, NULL);
+INSERT INTO "public"."sys_dict_item" VALUES ('di16doctor000000000000000000001', 'd07usertype00000000000000000001', '医生', 'doctor', NULL, 1, 1, NULL, 0, 'system', '2026-11-25 23:45:24.252107+08', NULL, NULL);
+INSERT INTO "public"."sys_dict_item" VALUES ('di17therapist000000000000000001', 'd07usertype00000000000000000001', '治疗师', 'therapist', NULL, 2, 1, NULL, 0, 'system', '2026-11-25 23:45:24.252107+08', NULL, NULL);
+INSERT INTO "public"."sys_dict_item" VALUES ('di18nurse0000000000000000000001', 'd07usertype00000000000000000001', '护士', 'nurse', NULL, 3, 1, NULL, 0, 'system', '2026-11-25 23:45:24.252107+08', NULL, NULL);
+INSERT INTO "public"."sys_dict_item" VALUES ('di19admin0000000000000000000001', 'd07usertype00000000000000000001', '管理员', 'admin', NULL, 4, 1, NULL, 0, 'system', '2026-11-25 23:45:24.252107+08', NULL, NULL);
+
+-- ----------------------------
+-- Table structure for sys_org
+-- ----------------------------
+DROP TABLE IF EXISTS "public"."sys_org";
+CREATE TABLE "public"."sys_org" (
+  "id" varchar(32) COLLATE "pg_catalog"."default" NOT NULL,
+  "parent_id" varchar(32) COLLATE "pg_catalog"."default",
+  "org_name" varchar(100) COLLATE "pg_catalog"."default" NOT NULL,
+  "org_name_abbr" varchar(50) COLLATE "pg_catalog"."default",
+  "org_category" varchar(50) COLLATE "pg_catalog"."default" NOT NULL,
+  "org_code" varchar(64) COLLATE "pg_catalog"."default",
+  "code" varchar(64) COLLATE "pg_catalog"."default",
+  "sort_order" int4 DEFAULT 0,
+  "address" varchar(255) COLLATE "pg_catalog"."default",
+  "mobile" varchar(20) COLLATE "pg_catalog"."default",
+  "memo" varchar(255) COLLATE "pg_catalog"."default",
+  "icon" varchar(255) COLLATE "pg_catalog"."default",
+  "status" int2 NOT NULL DEFAULT 1,
+  "del_flag" int2 NOT NULL DEFAULT 0,
+  "create_by" varchar(32) COLLATE "pg_catalog"."default",
+  "create_time" timestamptz(6) NOT NULL DEFAULT now(),
+  "update_by" varchar(32) COLLATE "pg_catalog"."default",
+  "update_time" timestamptz(6)
+)
+;
+
+-- ----------------------------
+-- Records of sys_org
+-- ----------------------------
+INSERT INTO "public"."sys_org" VALUES ('o01platform00000000000000000001', '0', '平台根机构', NULL, 'root', 'A001', NULL, 1, NULL, NULL, NULL, 'TeamOutlined', 1, 0, 'system', '2026-11-25 23:45:24.252107+08', NULL, NULL);
+INSERT INTO "public"."sys_org" VALUES ('33cea9dc5b6c44888b221d29dbddff36', 'o01platform00000000000000000001', '北京301医院', NULL, 'hospital', NULL, NULL, 0, NULL, NULL, NULL, 'MedicineBoxOutlined', 1, 0, 'system', '2026-11-25 23:45:24.252107+08', NULL, NULL);
+INSERT INTO "public"."sys_org" VALUES ('7602aadd5f8a4f5fa64bb99c41f87611', '33cea9dc5b6c44888b221d29dbddff36', '呼吸科', NULL, 'department', NULL, NULL, 0, NULL, NULL, NULL, 'ApartmentOutlined', 1, 0, 'system', '2026-11-25 23:45:24.252107+08', NULL, NULL);
+INSERT INTO "public"."sys_org" VALUES ('48c19cecb2f54126852fb6ccbb50e1e2', '7602aadd5f8a4f5fa64bb99c41f87611', '病区1', NULL, 'ward', NULL, NULL, 0, NULL, NULL, NULL, 'ApartmentOutlined', 1, 0, 'system', '2026-11-25 23:45:24.252107+08', NULL, NULL);
+INSERT INTO "public"."sys_org" VALUES ('ef5b17dbb7fe4d1a97403d520e82221d', 'o01platform00000000000000000001', '北京协和医院', '', 'hospital', 'B001', NULL, 0, '', '', '', 'MedicineBoxOutlined', 1, 0, 'admin', '2026-11-25 23:58:20.069387+08', 'admin', '2026-11-25 23:58:20.069387+08');
+INSERT INTO "public"."sys_org" VALUES ('77439bd165fc4bdd9b0bafe11f138e60', 'ef5b17dbb7fe4d1a97403d520e82221d', '呼吸科', '', 'department', '', NULL, 0, '', '', '', 'ApartmentOutlined', 1, 0, 'admin', '2026-11-25 23:59:01.830012+08', 'admin', '2026-11-25 23:59:01.830012+08');
+
+-- ----------------------------
+-- Table structure for sys_org_permission
+-- ----------------------------
+DROP TABLE IF EXISTS "public"."sys_org_permission";
+CREATE TABLE "public"."sys_org_permission" (
+  "id" varchar(32) COLLATE "pg_catalog"."default" NOT NULL,
+  "org_id" varchar(32) COLLATE "pg_catalog"."default" NOT NULL,
+  "permission_id" varchar(32) COLLATE "pg_catalog"."default" NOT NULL,
+  "data_rule_ids" varchar(500) COLLATE "pg_catalog"."default",
+  "create_by" varchar(32) COLLATE "pg_catalog"."default",
+  "create_time" timestamptz(6) NOT NULL DEFAULT now(),
+  "update_by" varchar(32) COLLATE "pg_catalog"."default",
+  "update_time" timestamptz(6)
+)
+;
+
+-- ----------------------------
+-- Records of sys_org_permission
+-- ----------------------------
+
+-- ----------------------------
+-- Table structure for sys_org_role
+-- ----------------------------
+DROP TABLE IF EXISTS "public"."sys_org_role";
+CREATE TABLE "public"."sys_org_role" (
+  "id" varchar(32) COLLATE "pg_catalog"."default" NOT NULL,
+  "org_id" varchar(32) COLLATE "pg_catalog"."default" NOT NULL,
+  "role_name" varchar(50) COLLATE "pg_catalog"."default" NOT NULL,
+  "role_code" varchar(64) COLLATE "pg_catalog"."default" NOT NULL,
+  "description" varchar(255) COLLATE "pg_catalog"."default",
+  "del_flag" int2 NOT NULL DEFAULT 0,
+  "create_by" varchar(32) COLLATE "pg_catalog"."default",
+  "create_time" timestamptz(6) NOT NULL DEFAULT now(),
+  "update_by" varchar(32) COLLATE "pg_catalog"."default",
+  "update_time" timestamptz(6)
+)
+;
+
+-- ----------------------------
+-- Records of sys_org_role
+-- ----------------------------
+
+-- ----------------------------
+-- Table structure for sys_org_role_permission
+-- ----------------------------
+DROP TABLE IF EXISTS "public"."sys_org_role_permission";
+CREATE TABLE "public"."sys_org_role_permission" (
+  "id" varchar(32) COLLATE "pg_catalog"."default" NOT NULL,
+  "org_id" varchar(32) COLLATE "pg_catalog"."default" NOT NULL,
+  "org_role_id" varchar(32) COLLATE "pg_catalog"."default" NOT NULL,
+  "permission_id" varchar(32) COLLATE "pg_catalog"."default" NOT NULL,
+  "data_rule_ids" varchar(500) COLLATE "pg_catalog"."default",
+  "operate_date" timestamptz(6),
+  "operate_ip" varchar(64) COLLATE "pg_catalog"."default",
+  "create_by" varchar(32) COLLATE "pg_catalog"."default",
+  "create_time" timestamptz(6) NOT NULL DEFAULT now(),
+  "update_by" varchar(32) COLLATE "pg_catalog"."default",
+  "update_time" timestamptz(6)
+)
+;
+
+-- ----------------------------
+-- Records of sys_org_role_permission
+-- ----------------------------
+
+-- ----------------------------
+-- Table structure for sys_org_role_user
+-- ----------------------------
+DROP TABLE IF EXISTS "public"."sys_org_role_user";
+CREATE TABLE "public"."sys_org_role_user" (
+  "id" varchar(32) COLLATE "pg_catalog"."default" NOT NULL,
+  "user_id" varchar(32) COLLATE "pg_catalog"."default" NOT NULL,
+  "org_role_id" varchar(32) COLLATE "pg_catalog"."default" NOT NULL,
+  "create_by" varchar(32) COLLATE "pg_catalog"."default",
+  "create_time" timestamptz(6) NOT NULL DEFAULT now(),
+  "update_by" varchar(32) COLLATE "pg_catalog"."default",
+  "update_time" timestamptz(6)
+)
+;
+
+-- ----------------------------
+-- Records of sys_org_role_user
+-- ----------------------------
+
+-- ----------------------------
+-- Table structure for sys_permission
+-- ----------------------------
+DROP TABLE IF EXISTS "public"."sys_permission";
+CREATE TABLE "public"."sys_permission" (
+  "id" varchar(32) COLLATE "pg_catalog"."default" NOT NULL,
+  "parent_id" varchar(32) COLLATE "pg_catalog"."default",
+  "name" varchar(50) COLLATE "pg_catalog"."default" NOT NULL,
+  "perms" varchar(255) COLLATE "pg_catalog"."default",
+  "perms_type" varchar(5) COLLATE "pg_catalog"."default",
+  "icon" varchar(255) COLLATE "pg_catalog"."default",
+  "component" varchar(200) COLLATE "pg_catalog"."default",
+  "component_name" varchar(100) COLLATE "pg_catalog"."default",
+  "url" varchar(255) COLLATE "pg_catalog"."default",
+  "redirect" varchar(255) COLLATE "pg_catalog"."default",
+  "sort_no" numeric(10,2) DEFAULT 0,
+  "menu_type" int2 NOT NULL,
+  "is_leaf" bool DEFAULT false,
+  "is_route" bool DEFAULT true,
+  "keep_alive" bool DEFAULT true,
+  "hidden" bool DEFAULT false,
+  "hide_tab" bool DEFAULT false,
+  "always_show" bool DEFAULT true,
+  "internal_or_external" bool DEFAULT false,
+  "description" varchar(255) COLLATE "pg_catalog"."default",
+  "rule_flag" int2 DEFAULT 0,
+  "status" int2 DEFAULT 1,
+  "del_flag" int2 NOT NULL DEFAULT 0,
+  "create_by" varchar(32) COLLATE "pg_catalog"."default",
+  "create_time" timestamptz(6) NOT NULL DEFAULT now(),
+  "update_by" varchar(32) COLLATE "pg_catalog"."default",
+  "update_time" timestamptz(6)
+)
+;
+
+-- ----------------------------
+-- Records of sys_permission
+-- ----------------------------
+INSERT INTO "public"."sys_permission" VALUES ('p01system0000000000000000000001', NULL, '系统管理', NULL, NULL, 'setting', 'layouts/RouteView', NULL, '/system', NULL, 1.00, 0, 'f', 't', 't', 'f', 'f', 't', 'f', NULL, 0, 1, 0, 'system', '2026-11-25 23:45:24.252107+08', NULL, NULL);
+INSERT INTO "public"."sys_permission" VALUES ('p02org0000000000000000000000001', 'p01system0000000000000000000001', '机构管理', NULL, NULL, 'cluster', 'system/OrgList', NULL, '/system/org', NULL, 1.00, 1, 't', 't', 't', 'f', 'f', 't', 'f', NULL, 0, 1, 0, 'system', '2026-11-25 23:45:24.252107+08', NULL, NULL);
+INSERT INTO "public"."sys_permission" VALUES ('p03user000000000000000000000001', 'p01system0000000000000000000001', '用户管理', NULL, NULL, 'user', 'system/UserList', NULL, '/system/user', NULL, 2.00, 1, 't', 't', 't', 'f', 'f', 't', 'f', NULL, 0, 1, 0, 'system', '2026-11-25 23:45:24.252107+08', NULL, NULL);
+INSERT INTO "public"."sys_permission" VALUES ('p04role000000000000000000000001', 'p01system0000000000000000000001', '角色管理', NULL, NULL, 'team', 'system/RoleList', NULL, '/system/role', NULL, 3.00, 1, 't', 't', 't', 'f', 'f', 't', 'f', NULL, 0, 1, 0, 'system', '2026-11-25 23:45:24.252107+08', NULL, NULL);
+INSERT INTO "public"."sys_permission" VALUES ('p05menu000000000000000000000001', 'p01system0000000000000000000001', '菜单管理', NULL, NULL, 'menu', 'system/PermissionList', NULL, '/system/permission', NULL, 4.00, 1, 't', 't', 't', 'f', 'f', 't', 'f', NULL, 0, 1, 0, 'system', '2026-11-25 23:45:24.252107+08', NULL, NULL);
+INSERT INTO "public"."sys_permission" VALUES ('p06dict000000000000000000000001', 'p01system0000000000000000000001', '字典管理', NULL, NULL, 'book', 'system/DictList', NULL, '/system/dict', NULL, 5.00, 1, 't', 't', 't', 'f', 'f', 't', 'f', NULL, 0, 1, 0, 'system', '2026-11-25 23:45:24.252107+08', NULL, NULL);
+INSERT INTO "public"."sys_permission" VALUES ('p08job0000000000000000000000001', 'p01system0000000000000000000001', '调度任务', NULL, NULL, 'schedule', 'system/JobList', NULL, '/system/job', NULL, 6.00, 1, 't', 't', 't', 'f', 'f', 't', 'f', NULL, 0, 1, 0, 'system', '2026-11-25 23:45:24.252107+08', NULL, NULL);
+INSERT INTO "public"."sys_permission" VALUES ('p07recycle000000000000000000001', 'p01system0000000000000000000001', '数据回收站', NULL, NULL, 'delete', 'system/RecycleList', NULL, '/system/recycle', NULL, 100.00, 1, 't', 't', 't', 'f', 'f', 't', 'f', NULL, 0, 1, 0, 'system', '2026-11-25 23:45:24.252107+08', NULL, NULL);
+INSERT INTO "public"."sys_permission" VALUES ('p03useradd000000000000000000001', 'p03user000000000000000000000001', '新增用户', 'sys:user:add', NULL, NULL, NULL, NULL, NULL, NULL, 0.00, 2, 't', 'f', 't', 'f', 'f', 't', 'f', NULL, 0, 1, 0, 'system', '2026-11-25 23:45:24.252107+08', NULL, NULL);
+INSERT INTO "public"."sys_permission" VALUES ('p03useredit00000000000000000001', 'p03user000000000000000000000001', '编辑用户', 'sys:user:edit', NULL, NULL, NULL, NULL, NULL, NULL, 0.00, 2, 't', 'f', 't', 'f', 'f', 't', 'f', NULL, 0, 1, 0, 'system', '2026-11-25 23:45:24.252107+08', NULL, NULL);
+INSERT INTO "public"."sys_permission" VALUES ('p03userdel000000000000000000001', 'p03user000000000000000000000001', '删除用户', 'sys:user:delete', NULL, NULL, NULL, NULL, NULL, NULL, 0.00, 2, 't', 'f', 't', 'f', 'f', 't', 'f', NULL, 0, 1, 0, 'system', '2026-11-25 23:45:24.252107+08', NULL, NULL);
+INSERT INTO "public"."sys_permission" VALUES ('p04roleauth00000000000000000001', 'p04role000000000000000000000001', '角色授权', 'sys:role:auth', NULL, NULL, NULL, NULL, NULL, NULL, 0.00, 2, 't', 'f', 't', 'f', 'f', 't', 'f', NULL, 0, 1, 0, 'system', '2026-11-25 23:45:24.252107+08', NULL, NULL);
+INSERT INTO "public"."sys_permission" VALUES ('p06dictadd000000000000000000001', 'p06dict000000000000000000000001', '新增字典', 'sys:dict:add', NULL, NULL, NULL, NULL, NULL, NULL, 0.00, 2, 't', 'f', 't', 'f', 'f', 't', 'f', NULL, 0, 1, 0, 'system', '2026-11-25 23:45:24.252107+08', NULL, NULL);
+INSERT INTO "public"."sys_permission" VALUES ('p06dictedit00000000000000000001', 'p06dict000000000000000000000001', '编辑字典', 'sys:dict:edit', NULL, NULL, NULL, NULL, NULL, NULL, 0.00, 2, 't', 'f', 't', 'f', 'f', 't', 'f', NULL, 0, 1, 0, 'system', '2026-11-25 23:45:24.252107+08', NULL, NULL);
+INSERT INTO "public"."sys_permission" VALUES ('p06dictdel000000000000000000001', 'p06dict000000000000000000000001', '删除字典', 'sys:dict:delete', NULL, NULL, NULL, NULL, NULL, NULL, 0.00, 2, 't', 'f', 't', 'f', 'f', 't', 'f', NULL, 0, 1, 0, 'system', '2026-11-25 23:45:24.252107+08', NULL, NULL);
+INSERT INTO "public"."sys_permission" VALUES ('p07restore000000000000000000001', 'p07recycle000000000000000000001', '还原数据', 'sys:recycle:restore', NULL, NULL, NULL, NULL, NULL, NULL, 0.00, 2, 't', 'f', 't', 'f', 'f', 't', 'f', NULL, 0, 1, 0, 'system', '2026-11-25 23:45:24.252107+08', NULL, NULL);
+INSERT INTO "public"."sys_permission" VALUES ('p08jobadd0000000000000000000001', 'p08job0000000000000000000000001', '新增任务', 'sys:job:add', NULL, NULL, NULL, NULL, NULL, NULL, 0.00, 2, 't', 'f', 't', 'f', 'f', 't', 'f', NULL, 0, 1, 0, 'system', '2026-11-25 23:45:24.252107+08', NULL, NULL);
+INSERT INTO "public"."sys_permission" VALUES ('p08jobedit000000000000000000001', 'p08job0000000000000000000000001', '编辑任务', 'sys:job:edit', NULL, NULL, NULL, NULL, NULL, NULL, 0.00, 2, 't', 'f', 't', 'f', 'f', 't', 'f', NULL, 0, 1, 0, 'system', '2026-11-25 23:45:24.252107+08', NULL, NULL);
+INSERT INTO "public"."sys_permission" VALUES ('p08jobdel0000000000000000000001', 'p08job0000000000000000000000001', '删除任务', 'sys:job:delete', NULL, NULL, NULL, NULL, NULL, NULL, 0.00, 2, 't', 'f', 't', 'f', 'f', 't', 'f', NULL, 0, 1, 0, 'system', '2026-11-25 23:45:24.252107+08', NULL, NULL);
+INSERT INTO "public"."sys_permission" VALUES ('p08jobrun0000000000000000000001', 'p08job0000000000000000000000001', '执行一次', 'sys:job:run', NULL, NULL, NULL, NULL, NULL, NULL, 0.00, 2, 't', 'f', 't', 'f', 'f', 't', 'f', NULL, 0, 1, 0, 'system', '2026-11-25 23:45:24.252107+08', NULL, NULL);
+INSERT INTO "public"."sys_permission" VALUES ('p08jobpause00000000000000000001', 'p08job0000000000000000000000001', '启停任务', 'sys:job:status', NULL, NULL, NULL, NULL, NULL, NULL, 0.00, 2, 't', 'f', 't', 'f', 'f', 't', 'f', NULL, 0, 1, 0, 'system', '2026-11-25 23:45:24.252107+08', NULL, NULL);
+
+-- ----------------------------
+-- Table structure for sys_permission_data_rule
+-- ----------------------------
+DROP TABLE IF EXISTS "public"."sys_permission_data_rule";
+CREATE TABLE "public"."sys_permission_data_rule" (
+  "id" varchar(32) COLLATE "pg_catalog"."default" NOT NULL,
+  "permission_id" varchar(32) COLLATE "pg_catalog"."default" NOT NULL,
+  "rule_name" varchar(50) COLLATE "pg_catalog"."default" NOT NULL,
+  "rule_column" varchar(64) COLLATE "pg_catalog"."default",
+  "rule_conditions" varchar(32) COLLATE "pg_catalog"."default",
+  "rule_value" varchar(500) COLLATE "pg_catalog"."default",
+  "status" int2 NOT NULL DEFAULT 1,
+  "del_flag" int2 NOT NULL DEFAULT 0,
+  "create_by" varchar(32) COLLATE "pg_catalog"."default",
+  "create_time" timestamptz(6) NOT NULL DEFAULT now(),
+  "update_by" varchar(32) COLLATE "pg_catalog"."default",
+  "update_time" timestamptz(6)
+)
+;
+
+-- ----------------------------
+-- Records of sys_permission_data_rule
+-- ----------------------------
+
+-- ----------------------------
+-- Table structure for sys_quartz_job
+-- ----------------------------
+DROP TABLE IF EXISTS "public"."sys_quartz_job";
+CREATE TABLE "public"."sys_quartz_job" (
+  "id" varchar(32) COLLATE "pg_catalog"."default" NOT NULL,
+  "job_name" varchar(100) COLLATE "pg_catalog"."default" NOT NULL,
+  "job_group" varchar(64) COLLATE "pg_catalog"."default" NOT NULL DEFAULT 'DEFAULT'::character varying,
+  "invoke_target" varchar(500) COLLATE "pg_catalog"."default" NOT NULL,
+  "cron_expression" varchar(100) COLLATE "pg_catalog"."default" NOT NULL,
+  "misfire_policy" int2 NOT NULL DEFAULT 0,
+  "concurrent" int2 NOT NULL DEFAULT 1,
+  "status" int2 NOT NULL DEFAULT 0,
+  "parameter" varchar(500) COLLATE "pg_catalog"."default",
+  "description" varchar(255) COLLATE "pg_catalog"."default",
+  "del_flag" int2 NOT NULL DEFAULT 0,
+  "create_by" varchar(32) COLLATE "pg_catalog"."default",
+  "create_time" timestamptz(6) NOT NULL DEFAULT now(),
+  "update_by" varchar(32) COLLATE "pg_catalog"."default",
+  "update_time" timestamptz(6)
+)
+;
+
+-- ----------------------------
+-- Records of sys_quartz_job
+-- ----------------------------
+INSERT INTO "public"."sys_quartz_job" VALUES ('998a1e8670a244faad003254a7810d0b', 'heartbeat', 'DEFAULT', 'sampleQuartzTask.heartbeat', '0/5 * * * * ?', 0, 1, 0, '', '', 1, 'admin', '2026-11-25 23:49:42.78177+08', 'admin', '2026-11-25 23:49:42.78177+08');
+INSERT INTO "public"."sys_quartz_job" VALUES ('j01sample00000000000000000000001', '示例心跳任务', 'DEFAULT', 'sampleQuartzTask.heartbeat', '0/5 * * * * ?', 0, 1, -1, NULL, '每10分钟打印一条日志，默认暂停', 0, 'system', '2026-11-25 23:45:24+08', 'admin', '2026-11-25 23:50:03.719756+08');
+
+-- ----------------------------
+-- Table structure for sys_quartz_job_log
+-- ----------------------------
+DROP TABLE IF EXISTS "public"."sys_quartz_job_log";
+CREATE TABLE "public"."sys_quartz_job_log" (
+  "id" varchar(32) COLLATE "pg_catalog"."default" NOT NULL,
+  "job_id" varchar(32) COLLATE "pg_catalog"."default" NOT NULL,
+  "job_name" varchar(100) COLLATE "pg_catalog"."default" NOT NULL,
+  "job_group" varchar(64) COLLATE "pg_catalog"."default" NOT NULL DEFAULT 'DEFAULT'::character varying,
+  "invoke_target" varchar(500) COLLATE "pg_catalog"."default" NOT NULL,
+  "job_message" varchar(500) COLLATE "pg_catalog"."default",
+  "status" int2 NOT NULL DEFAULT 0,
+  "exception_info" text COLLATE "pg_catalog"."default",
+  "start_time" timestamptz(6) NOT NULL,
+  "end_time" timestamptz(6),
+  "create_time" timestamptz(6) NOT NULL DEFAULT now()
+)
+;
+
+-- ----------------------------
+-- Records of sys_quartz_job_log
+-- ----------------------------
+INSERT INTO "public"."sys_quartz_job_log" VALUES ('26e8f0d080514a1eaf62ca24721c7af3', '998a1e8670a244faad003254a7810d0b', 'heartbeat', 'DEFAULT', 'sampleQuartzTask.heartbeat', 'heartbeat 执行成功，耗时 2 ms', 0, NULL, '2026-11-25 23:49:45.039302+08', '2026-11-25 23:49:45.041302+08', '2026-11-25 23:49:45.041302+08');
+INSERT INTO "public"."sys_quartz_job_log" VALUES ('c90c0e3b977546e49ccca96e2675d554', 'j01sample00000000000000000000001', '示例心跳任务', 'DEFAULT', 'sampleQuartzTask.heartbeat', '示例心跳任务 执行成功，耗时 0 ms', 0, NULL, '2026-11-25 23:50:06.036066+08', '2026-11-25 23:50:06.036066+08', '2026-11-25 23:50:06.036066+08');
+INSERT INTO "public"."sys_quartz_job_log" VALUES ('816efc34f0994004ac506d6775ee5ef8', 'j01sample00000000000000000000001', '示例心跳任务', 'DEFAULT', 'sampleQuartzTask.heartbeat', '示例心跳任务 执行成功，耗时 0 ms', 0, NULL, '2026-11-25 23:50:10.011795+08', '2026-11-25 23:50:10.011795+08', '2026-11-25 23:50:10.011795+08');
+INSERT INTO "public"."sys_quartz_job_log" VALUES ('22a35f4585884f688d3bf647e9f143b4', 'j01sample00000000000000000000001', '示例心跳任务', 'DEFAULT', 'sampleQuartzTask.heartbeat', '示例心跳任务 执行成功，耗时 0 ms', 0, NULL, '2026-11-25 23:50:15.000917+08', '2026-11-25 23:50:15.001914+08', '2026-11-25 23:50:15.001914+08');
+INSERT INTO "public"."sys_quartz_job_log" VALUES ('256d16f8efac4d29900591d1f5e1db7f', 'j01sample00000000000000000000001', '示例心跳任务', 'DEFAULT', 'sampleQuartzTask.heartbeat', '示例心跳任务 执行成功，耗时 0 ms', 0, NULL, '2026-11-25 23:50:20.001852+08', '2026-11-25 23:50:20.001852+08', '2026-11-25 23:50:20.001852+08');
+INSERT INTO "public"."sys_quartz_job_log" VALUES ('99bc38e123504107bbd46bf746a166be', 'j01sample00000000000000000000001', '示例心跳任务', 'DEFAULT', 'sampleQuartzTask.heartbeat', '示例心跳任务 执行成功，耗时 0 ms', 0, NULL, '2026-11-25 23:50:25.001626+08', '2026-11-25 23:50:25.001626+08', '2026-11-25 23:50:25.001626+08');
+INSERT INTO "public"."sys_quartz_job_log" VALUES ('d09159bb000a45a49b7705bb5b9b965d', 'j01sample00000000000000000000001', '示例心跳任务', 'DEFAULT', 'sampleQuartzTask.heartbeat', '示例心跳任务 执行成功，耗时 0 ms', 0, NULL, '2026-11-25 23:50:30.001293+08', '2026-11-25 23:50:30.001293+08', '2026-11-25 23:50:30.001293+08');
+INSERT INTO "public"."sys_quartz_job_log" VALUES ('71da1efcb437461da24a999b0a0604ce', 'j01sample00000000000000000000001', '示例心跳任务', 'DEFAULT', 'sampleQuartzTask.heartbeat', '示例心跳任务 执行成功，耗时 0 ms', 0, NULL, '2026-11-25 23:50:35.000869+08', '2026-11-25 23:50:35.000869+08', '2026-11-25 23:50:35.000869+08');
+INSERT INTO "public"."sys_quartz_job_log" VALUES ('114a475fadd1480fae86e3b470adaf1a', 'j01sample00000000000000000000001', '示例心跳任务', 'DEFAULT', 'sampleQuartzTask.heartbeat', '示例心跳任务 执行成功，耗时 2 ms', 0, NULL, '2026-11-25 23:51:10.009173+08', '2026-11-25 23:51:10.011173+08', '2026-11-25 23:51:10.011173+08');
+INSERT INTO "public"."sys_quartz_job_log" VALUES ('8bdd5f052d2f44baa5457a4288f581de', 'j01sample00000000000000000000001', '示例心跳任务', 'DEFAULT', 'sampleQuartzTask.heartbeat', '示例心跳任务 执行成功，耗时 0 ms', 0, NULL, '2026-11-25 23:51:15.00205+08', '2026-11-25 23:51:15.00205+08', '2026-11-25 23:51:15.00205+08');
+INSERT INTO "public"."sys_quartz_job_log" VALUES ('698445e536e0462bbc48fe80d29aa3fc', 'j01sample00000000000000000000001', '示例心跳任务', 'DEFAULT', 'sampleQuartzTask.heartbeat', '示例心跳任务 执行成功，耗时 6 ms', 0, NULL, '2026-11-25 23:51:20.004343+08', '2026-11-25 23:51:20.010344+08', '2026-11-25 23:51:20.010344+08');
+INSERT INTO "public"."sys_quartz_job_log" VALUES ('7f113bd143124bb4b5758a2e1c64a4cb', 'j01sample00000000000000000000001', '示例心跳任务', 'DEFAULT', 'sampleQuartzTask.heartbeat', '示例心跳任务 执行成功，耗时 1 ms', 0, NULL, '2026-11-25 23:51:25.018113+08', '2026-11-25 23:51:25.019123+08', '2026-11-25 23:51:25.019123+08');
+INSERT INTO "public"."sys_quartz_job_log" VALUES ('b01077e0a0504aa29c302263bd0f051d', 'j01sample00000000000000000000001', '示例心跳任务', 'DEFAULT', 'sampleQuartzTask.heartbeat', '示例心跳任务 执行成功，耗时 0 ms', 0, NULL, '2026-11-25 23:51:30.011234+08', '2026-11-25 23:51:30.011234+08', '2026-11-25 23:51:30.011234+08');
+INSERT INTO "public"."sys_quartz_job_log" VALUES ('b815c9dd794d42f0b3eec653f78e3bb8', 'j01sample00000000000000000000001', '示例心跳任务', 'DEFAULT', 'sampleQuartzTask.heartbeat', '示例心跳任务 执行成功，耗时 0 ms', 0, NULL, '2026-11-25 23:51:35.017236+08', '2026-11-25 23:51:35.018236+08', '2026-11-25 23:51:35.018236+08');
+INSERT INTO "public"."sys_quartz_job_log" VALUES ('287129de566246b891cd17e0d901cfe1', 'j01sample00000000000000000000001', '示例心跳任务', 'DEFAULT', 'sampleQuartzTask.heartbeat', '示例心跳任务 执行成功，耗时 0 ms', 0, NULL, '2026-11-25 23:51:40.005161+08', '2026-11-25 23:51:40.005161+08', '2026-11-25 23:51:40.006408+08');
+INSERT INTO "public"."sys_quartz_job_log" VALUES ('0207b9b1bc714fc39a9dc619b799d2e9', 'j01sample00000000000000000000001', '示例心跳任务', 'DEFAULT', 'sampleQuartzTask.heartbeat', '示例心跳任务 执行成功，耗时 0 ms', 0, NULL, '2026-11-25 23:51:45.019581+08', '2026-11-25 23:51:45.019581+08', '2026-11-25 23:51:45.019581+08');
+INSERT INTO "public"."sys_quartz_job_log" VALUES ('b322a28b96e547adae073bfb45424d43', 'j01sample00000000000000000000001', '示例心跳任务', 'DEFAULT', 'sampleQuartzTask.heartbeat', '示例心跳任务 执行成功，耗时 0 ms', 0, NULL, '2026-11-25 23:51:50.008154+08', '2026-11-25 23:51:50.009109+08', '2026-11-25 23:51:50.009109+08');
+INSERT INTO "public"."sys_quartz_job_log" VALUES ('3512eaaa665644e080e7ba33461f945d', 'j01sample00000000000000000000001', '示例心跳任务', 'DEFAULT', 'sampleQuartzTask.heartbeat', '示例心跳任务 执行成功，耗时 1 ms', 0, NULL, '2026-11-25 23:51:55.003633+08', '2026-11-25 23:51:55.004922+08', '2026-11-25 23:51:55.004922+08');
+INSERT INTO "public"."sys_quartz_job_log" VALUES ('ff86eca3d9c34f3ca3b9998615b37c80', 'j01sample00000000000000000000001', '示例心跳任务', 'DEFAULT', 'sampleQuartzTask.heartbeat', '示例心跳任务 执行成功，耗时 0 ms', 0, NULL, '2026-11-25 23:52:00.007243+08', '2026-11-25 23:52:00.007243+08', '2026-11-25 23:52:00.007243+08');
+INSERT INTO "public"."sys_quartz_job_log" VALUES ('bab6c10f83c94fbab5c67de50318e8de', 'j01sample00000000000000000000001', '示例心跳任务', 'DEFAULT', 'sampleQuartzTask.heartbeat', '示例心跳任务 执行成功，耗时 1 ms', 0, NULL, '2026-11-25 23:52:05.013412+08', '2026-11-25 23:52:05.014413+08', '2026-11-25 23:52:05.014413+08');
+INSERT INTO "public"."sys_quartz_job_log" VALUES ('e13f8e8355a541cb8b152a817a1d5990', 'j01sample00000000000000000000001', '示例心跳任务', 'DEFAULT', 'sampleQuartzTask.heartbeat', '示例心跳任务 执行成功，耗时 0 ms', 0, NULL, '2026-11-25 23:52:10.001271+08', '2026-11-25 23:52:10.001271+08', '2026-11-25 23:52:10.001271+08');
+INSERT INTO "public"."sys_quartz_job_log" VALUES ('47ec88d2896a489cb94dc3ec4a9dbaa1', 'j01sample00000000000000000000001', '示例心跳任务', 'DEFAULT', 'sampleQuartzTask.heartbeat', '示例心跳任务 执行成功，耗时 1 ms', 0, NULL, '2026-11-25 23:52:15.000581+08', '2026-11-25 23:52:15.001583+08', '2026-11-25 23:52:15.001583+08');
+INSERT INTO "public"."sys_quartz_job_log" VALUES ('e007961b16984e9c8f5e2172ffb20cef', 'j01sample00000000000000000000001', '示例心跳任务', 'DEFAULT', 'sampleQuartzTask.heartbeat', '示例心跳任务 执行成功，耗时 0 ms', 0, NULL, '2026-11-25 23:52:20.001128+08', '2026-11-25 23:52:20.001128+08', '2026-11-25 23:52:20.001128+08');
+INSERT INTO "public"."sys_quartz_job_log" VALUES ('e31fdb539e4342f2b1240190d3d12b1a', 'j01sample00000000000000000000001', '示例心跳任务', 'DEFAULT', 'sampleQuartzTask.heartbeat', '示例心跳任务 执行成功，耗时 0 ms', 0, NULL, '2026-11-25 23:52:25.000304+08', '2026-11-25 23:52:25.000304+08', '2026-11-25 23:52:25.000304+08');
+INSERT INTO "public"."sys_quartz_job_log" VALUES ('dd1cb78ca04e4049aa6292d1461fd2fb', 'j01sample00000000000000000000001', '示例心跳任务', 'DEFAULT', 'sampleQuartzTask.heartbeat', '示例心跳任务 执行成功，耗时 1 ms', 0, NULL, '2026-11-25 23:52:30.010366+08', '2026-11-25 23:52:30.011373+08', '2026-11-25 23:52:30.011373+08');
+INSERT INTO "public"."sys_quartz_job_log" VALUES ('00c5ba74681e4745a7732083dd9ff548', 'j01sample00000000000000000000001', '示例心跳任务', 'DEFAULT', 'sampleQuartzTask.heartbeat', '示例心跳任务 执行成功，耗时 0 ms', 0, NULL, '2026-11-25 23:52:35.009189+08', '2026-11-25 23:52:35.009189+08', '2026-11-25 23:52:35.009189+08');
+INSERT INTO "public"."sys_quartz_job_log" VALUES ('e38e529aae9d4bbc96389ec4810e59fb', 'j01sample00000000000000000000001', '示例心跳任务', 'DEFAULT', 'sampleQuartzTask.heartbeat', '示例心跳任务 执行成功，耗时 0 ms', 0, NULL, '2026-11-25 23:52:40.00077+08', '2026-11-25 23:52:40.00077+08', '2026-11-25 23:52:40.00077+08');
+INSERT INTO "public"."sys_quartz_job_log" VALUES ('4ed5425ee62b4fcd8855697cba3a1c97', 'j01sample00000000000000000000001', '示例心跳任务', 'DEFAULT', 'sampleQuartzTask.heartbeat', '示例心跳任务 执行成功，耗时 0 ms', 0, NULL, '2026-11-25 23:52:45.004263+08', '2026-11-25 23:52:45.004263+08', '2026-11-25 23:52:45.004263+08');
+INSERT INTO "public"."sys_quartz_job_log" VALUES ('81e65b5f765e44f8b1463bcce2e4fbf3', 'j01sample00000000000000000000001', '示例心跳任务', 'DEFAULT', 'sampleQuartzTask.heartbeat', '示例心跳任务 执行成功，耗时 0 ms', 0, NULL, '2026-11-25 23:52:50.001207+08', '2026-11-25 23:52:50.001207+08', '2026-11-25 23:52:50.001207+08');
+INSERT INTO "public"."sys_quartz_job_log" VALUES ('1391bea1c34e436aa6d6841db0e155f8', 'j01sample00000000000000000000001', '示例心跳任务', 'DEFAULT', 'sampleQuartzTask.heartbeat', '示例心跳任务 执行成功，耗时 0 ms', 0, NULL, '2026-11-25 23:52:55.000226+08', '2026-11-25 23:52:55.000226+08', '2026-11-25 23:52:55.000226+08');
+INSERT INTO "public"."sys_quartz_job_log" VALUES ('98a6a4c735594905ab2ba5c1ad60c61c', 'j01sample00000000000000000000001', '示例心跳任务', 'DEFAULT', 'sampleQuartzTask.heartbeat', '示例心跳任务 执行成功，耗时 0 ms', 0, NULL, '2026-11-25 23:53:00.014721+08', '2026-11-25 23:53:00.014721+08', '2026-11-25 23:53:00.014721+08');
+INSERT INTO "public"."sys_quartz_job_log" VALUES ('70635efefef04bf49d97aee714d9c1a1', 'j01sample00000000000000000000001', '示例心跳任务', 'DEFAULT', 'sampleQuartzTask.heartbeat', '示例心跳任务 执行成功，耗时 0 ms', 0, NULL, '2026-11-25 23:53:05.001579+08', '2026-11-25 23:53:05.001579+08', '2026-11-25 23:53:05.001579+08');
+INSERT INTO "public"."sys_quartz_job_log" VALUES ('071c6c29509944c6b58125147028f806', 'j01sample00000000000000000000001', '示例心跳任务', 'DEFAULT', 'sampleQuartzTask.heartbeat', '示例心跳任务 执行成功，耗时 0 ms', 0, NULL, '2026-11-25 23:53:10.000678+08', '2026-11-25 23:53:10.000678+08', '2026-11-25 23:53:10.000678+08');
+INSERT INTO "public"."sys_quartz_job_log" VALUES ('ffc2286e2e3a42a388081f58bd47c070', 'j01sample00000000000000000000001', '示例心跳任务', 'DEFAULT', 'sampleQuartzTask.heartbeat', '示例心跳任务 执行成功，耗时 0 ms', 0, NULL, '2026-11-25 23:53:15.006524+08', '2026-11-25 23:53:15.006524+08', '2026-11-25 23:53:15.006524+08');
+INSERT INTO "public"."sys_quartz_job_log" VALUES ('e18758d6feeb43e8aa3e6306325edfa0', 'j01sample00000000000000000000001', '示例心跳任务', 'DEFAULT', 'sampleQuartzTask.heartbeat', '示例心跳任务 执行成功，耗时 0 ms', 0, NULL, '2026-11-25 23:53:20.001015+08', '2026-11-25 23:53:20.001015+08', '2026-11-25 23:53:20.001015+08');
+INSERT INTO "public"."sys_quartz_job_log" VALUES ('2e946c08d4154783be90c1c9be4c0a46', 'j01sample00000000000000000000001', '示例心跳任务', 'DEFAULT', 'sampleQuartzTask.heartbeat', '示例心跳任务 执行成功，耗时 0 ms', 0, NULL, '2026-11-25 23:53:25.000796+08', '2026-11-25 23:53:25.000796+08', '2026-11-25 23:53:25.000796+08');
+INSERT INTO "public"."sys_quartz_job_log" VALUES ('94ca646fc3d3460b80c07d7e11d84bd6', 'j01sample00000000000000000000001', '示例心跳任务', 'DEFAULT', 'sampleQuartzTask.heartbeat', '示例心跳任务 执行成功，耗时 1 ms', 0, NULL, '2026-11-25 23:53:30.009606+08', '2026-11-25 23:53:30.010617+08', '2026-11-25 23:53:30.010617+08');
+INSERT INTO "public"."sys_quartz_job_log" VALUES ('02a912caaa6548fdafa3819b7237a91a', 'j01sample00000000000000000000001', '示例心跳任务', 'DEFAULT', 'sampleQuartzTask.heartbeat', '示例心跳任务 执行成功，耗时 0 ms', 0, NULL, '2026-11-25 23:53:35.001577+08', '2026-11-25 23:53:35.001577+08', '2026-11-25 23:53:35.001577+08');
+INSERT INTO "public"."sys_quartz_job_log" VALUES ('2cffacf35c5541789c359ecc926cd704', 'j01sample00000000000000000000001', '示例心跳任务', 'DEFAULT', 'sampleQuartzTask.heartbeat', '示例心跳任务 执行成功，耗时 0 ms', 0, NULL, '2026-11-25 23:53:40.001767+08', '2026-11-25 23:53:40.001767+08', '2026-11-25 23:53:40.001767+08');
+INSERT INTO "public"."sys_quartz_job_log" VALUES ('1a525f3cad6b4369818d7dbd5f619f78', 'j01sample00000000000000000000001', '示例心跳任务', 'DEFAULT', 'sampleQuartzTask.heartbeat', '示例心跳任务 执行成功，耗时 0 ms', 0, NULL, '2026-11-25 23:53:45.001634+08', '2026-11-25 23:53:45.001634+08', '2026-11-25 23:53:45.001634+08');
+INSERT INTO "public"."sys_quartz_job_log" VALUES ('3704214bcc93443daef719c2cfee6c4a', 'j01sample00000000000000000000001', '示例心跳任务', 'DEFAULT', 'sampleQuartzTask.heartbeat', '示例心跳任务 执行成功，耗时 0 ms', 0, NULL, '2026-11-25 23:53:50.001641+08', '2026-11-25 23:53:50.001641+08', '2026-11-25 23:53:50.001641+08');
+INSERT INTO "public"."sys_quartz_job_log" VALUES ('7600a937658849179a3972654512780d', 'j01sample00000000000000000000001', '示例心跳任务', 'DEFAULT', 'sampleQuartzTask.heartbeat', '示例心跳任务 执行成功，耗时 0 ms', 0, NULL, '2026-11-25 23:53:55.001779+08', '2026-11-25 23:53:55.001779+08', '2026-11-25 23:53:55.001779+08');
+INSERT INTO "public"."sys_quartz_job_log" VALUES ('b1d167383c594acea1e0b945be06cbcd', 'j01sample00000000000000000000001', '示例心跳任务', 'DEFAULT', 'sampleQuartzTask.heartbeat', '示例心跳任务 执行成功，耗时 0 ms', 0, NULL, '2026-11-25 23:54:00.002532+08', '2026-11-25 23:54:00.002532+08', '2026-11-25 23:54:00.002532+08');
+INSERT INTO "public"."sys_quartz_job_log" VALUES ('00de845f31604a3e9412794fefd2e16b', 'j01sample00000000000000000000001', '示例心跳任务', 'DEFAULT', 'sampleQuartzTask.heartbeat', '示例心跳任务 执行成功，耗时 0 ms', 0, NULL, '2026-11-25 23:54:05.000442+08', '2026-11-25 23:54:05.000442+08', '2026-11-25 23:54:05.000442+08');
+INSERT INTO "public"."sys_quartz_job_log" VALUES ('1abee46f8544457987d4fcba2ddd34be', 'j01sample00000000000000000000001', '示例心跳任务', 'DEFAULT', 'sampleQuartzTask.heartbeat', '示例心跳任务 执行成功，耗时 1 ms', 0, NULL, '2026-11-25 23:54:10.01278+08', '2026-11-25 23:54:10.013867+08', '2026-11-25 23:54:10.013867+08');
+
+-- ----------------------------
+-- Table structure for sys_recycle_archive
+-- ----------------------------
+DROP TABLE IF EXISTS "public"."sys_recycle_archive";
+CREATE TABLE "public"."sys_recycle_archive" (
+  "id" varchar(32) COLLATE "pg_catalog"."default" NOT NULL,
+  "recycle_bin_id" varchar(32) COLLATE "pg_catalog"."default",
+  "table_name" varchar(64) COLLATE "pg_catalog"."default" NOT NULL,
+  "record_id" varchar(32) COLLATE "pg_catalog"."default" NOT NULL,
+  "record_name" varchar(200) COLLATE "pg_catalog"."default",
+  "org_id" varchar(32) COLLATE "pg_catalog"."default",
+  "cascade_group" varchar(32) COLLATE "pg_catalog"."default",
+  "deleted_by" varchar(32) COLLATE "pg_catalog"."default" NOT NULL,
+  "deleted_by_name" varchar(50) COLLATE "pg_catalog"."default",
+  "deleted_at" timestamptz(6) NOT NULL,
+  "archived_at" timestamptz(6) NOT NULL DEFAULT now(),
+  "snapshot_json" jsonb NOT NULL,
+  "extra_json" jsonb,
+  "restored_at" timestamptz(6),
+  "restored_by" varchar(32) COLLATE "pg_catalog"."default"
+)
+;
+
+-- ----------------------------
+-- Records of sys_recycle_archive
+-- ----------------------------
+
+-- ----------------------------
+-- Table structure for sys_recycle_bin
+-- ----------------------------
+DROP TABLE IF EXISTS "public"."sys_recycle_bin";
+CREATE TABLE "public"."sys_recycle_bin" (
+  "id" varchar(32) COLLATE "pg_catalog"."default" NOT NULL,
+  "table_name" varchar(64) COLLATE "pg_catalog"."default" NOT NULL,
+  "record_id" varchar(32) COLLATE "pg_catalog"."default" NOT NULL,
+  "record_name" varchar(200) COLLATE "pg_catalog"."default",
+  "org_id" varchar(32) COLLATE "pg_catalog"."default",
+  "cascade_group" varchar(32) COLLATE "pg_catalog"."default",
+  "deleted_by" varchar(32) COLLATE "pg_catalog"."default" NOT NULL,
+  "deleted_by_name" varchar(50) COLLATE "pg_catalog"."default",
+  "deleted_at" timestamptz(6) NOT NULL DEFAULT now(),
+  "expire_at" timestamptz(6) NOT NULL,
+  "status" int2 NOT NULL DEFAULT 0,
+  "snapshot_json" jsonb NOT NULL,
+  "extra_json" jsonb,
+  "create_time" timestamptz(6) NOT NULL DEFAULT now()
+)
+;
+
+-- ----------------------------
+-- Records of sys_recycle_bin
+-- ----------------------------
+INSERT INTO "public"."sys_recycle_bin" VALUES ('622526417a0c432d8d508c8502e50247', 'sys_quartz_job', '998a1e8670a244faad003254a7810d0b', 'heartbeat', NULL, '9ef7384d832044d8a8575c5df8b22d73', 'u01admin00000000000000000000001', 'admin', '2026-11-25 23:49:48.395675+08', '2027-01-24 23:49:48.395675+08', 0, '{"id": "998a1e8670a244faad003254a7810d0b", "status": 0, "delFlag": 0, "jobName": "heartbeat", "createBy": "admin", "jobGroup": "DEFAULT", "updateBy": "admin", "parameter": "", "concurrent": 1, "createTime": "2026-11-25 23:49:42", "updateTime": "2026-11-25 23:49:42", "description": "", "invokeTarget": "sampleQuartzTask.heartbeat", "misfirePolicy": 0, "cronExpression": "0/5 * * * * ?"}', NULL, '2026-11-25 23:49:48.395675+08');
+
+-- ----------------------------
+-- Table structure for sys_role
+-- ----------------------------
+DROP TABLE IF EXISTS "public"."sys_role";
+CREATE TABLE "public"."sys_role" (
+  "id" varchar(32) COLLATE "pg_catalog"."default" NOT NULL,
+  "role_name" varchar(50) COLLATE "pg_catalog"."default" NOT NULL,
+  "role_code" varchar(64) COLLATE "pg_catalog"."default" NOT NULL,
+  "description" varchar(255) COLLATE "pg_catalog"."default",
+  "org_id" varchar(32) COLLATE "pg_catalog"."default",
+  "scope_type" int2 NOT NULL DEFAULT 1,
+  "del_flag" int2 NOT NULL DEFAULT 0,
+  "create_by" varchar(32) COLLATE "pg_catalog"."default",
+  "create_time" timestamptz(6) NOT NULL DEFAULT now(),
+  "update_by" varchar(32) COLLATE "pg_catalog"."default",
+  "update_time" timestamptz(6)
+)
+;
+
+-- ----------------------------
+-- Records of sys_role
+-- ----------------------------
+INSERT INTO "public"."sys_role" VALUES ('r01admin00000000000000000000001', '超级管理员', 'ROLE_ADMIN', '平台超级管理员角色', NULL, 0, 0, 'system', '2026-11-25 23:45:24.252107+08', NULL, NULL);
+
+-- ----------------------------
+-- Table structure for sys_role_permission
+-- ----------------------------
+DROP TABLE IF EXISTS "public"."sys_role_permission";
+CREATE TABLE "public"."sys_role_permission" (
+  "id" varchar(32) COLLATE "pg_catalog"."default" NOT NULL,
+  "role_id" varchar(32) COLLATE "pg_catalog"."default" NOT NULL,
+  "permission_id" varchar(32) COLLATE "pg_catalog"."default" NOT NULL,
+  "data_rule_ids" varchar(500) COLLATE "pg_catalog"."default",
+  "target_app" varchar(64) COLLATE "pg_catalog"."default",
+  "operate_date" timestamptz(6),
+  "operate_ip" varchar(64) COLLATE "pg_catalog"."default",
+  "create_by" varchar(32) COLLATE "pg_catalog"."default",
+  "create_time" timestamptz(6) NOT NULL DEFAULT now(),
+  "update_by" varchar(32) COLLATE "pg_catalog"."default",
+  "update_time" timestamptz(6)
+)
+;
+
+-- ----------------------------
+-- Records of sys_role_permission
+-- ----------------------------
+INSERT INTO "public"."sys_role_permission" VALUES ('39b5226a76d8cebd8fc7713a39cef361', 'r01admin00000000000000000000001', 'p01system0000000000000000000001', NULL, NULL, NULL, NULL, 'system', '2026-11-25 23:45:24.252107+08', NULL, NULL);
+INSERT INTO "public"."sys_role_permission" VALUES ('fb78059c737f66bc20a253ba72a62f02', 'r01admin00000000000000000000001', 'p02org0000000000000000000000001', NULL, NULL, NULL, NULL, 'system', '2026-11-25 23:45:24.252107+08', NULL, NULL);
+INSERT INTO "public"."sys_role_permission" VALUES ('fbbc70b9da1292fed9430f3272c15b2c', 'r01admin00000000000000000000001', 'p03user000000000000000000000001', NULL, NULL, NULL, NULL, 'system', '2026-11-25 23:45:24.252107+08', NULL, NULL);
+INSERT INTO "public"."sys_role_permission" VALUES ('6e560ab264e41136a1431103b3ed9550', 'r01admin00000000000000000000001', 'p04role000000000000000000000001', NULL, NULL, NULL, NULL, 'system', '2026-11-25 23:45:24.252107+08', NULL, NULL);
+INSERT INTO "public"."sys_role_permission" VALUES ('ab1f89ad5fb06dfbf1008317b68105fd', 'r01admin00000000000000000000001', 'p05menu000000000000000000000001', NULL, NULL, NULL, NULL, 'system', '2026-11-25 23:45:24.252107+08', NULL, NULL);
+INSERT INTO "public"."sys_role_permission" VALUES ('fbef62bcd54c8058e2686ae8e42d258b', 'r01admin00000000000000000000001', 'p06dict000000000000000000000001', NULL, NULL, NULL, NULL, 'system', '2026-11-25 23:45:24.252107+08', NULL, NULL);
+INSERT INTO "public"."sys_role_permission" VALUES ('388f9ac6ca47eba05e15fc16977af93c', 'r01admin00000000000000000000001', 'p08job0000000000000000000000001', NULL, NULL, NULL, NULL, 'system', '2026-11-25 23:45:24.252107+08', NULL, NULL);
+INSERT INTO "public"."sys_role_permission" VALUES ('698e283372781e46f1ca156ce5bc926d', 'r01admin00000000000000000000001', 'p07recycle000000000000000000001', NULL, NULL, NULL, NULL, 'system', '2026-11-25 23:45:24.252107+08', NULL, NULL);
+INSERT INTO "public"."sys_role_permission" VALUES ('b9c7ba69310400f65e549eb2055231a7', 'r01admin00000000000000000000001', 'p03useradd000000000000000000001', NULL, NULL, NULL, NULL, 'system', '2026-11-25 23:45:24.252107+08', NULL, NULL);
+INSERT INTO "public"."sys_role_permission" VALUES ('32260cb4eb661325a2746bb7c1a0b0fa', 'r01admin00000000000000000000001', 'p03useredit00000000000000000001', NULL, NULL, NULL, NULL, 'system', '2026-11-25 23:45:24.252107+08', NULL, NULL);
+INSERT INTO "public"."sys_role_permission" VALUES ('18f628afafa936bc9a51e4f2b5686d4b', 'r01admin00000000000000000000001', 'p03userdel000000000000000000001', NULL, NULL, NULL, NULL, 'system', '2026-11-25 23:45:24.252107+08', NULL, NULL);
+INSERT INTO "public"."sys_role_permission" VALUES ('fb4337a9ade294a8e6c49f69a3b26170', 'r01admin00000000000000000000001', 'p04roleauth00000000000000000001', NULL, NULL, NULL, NULL, 'system', '2026-11-25 23:45:24.252107+08', NULL, NULL);
+INSERT INTO "public"."sys_role_permission" VALUES ('b931517fc7246b2fc20ed4473914035b', 'r01admin00000000000000000000001', 'p06dictadd000000000000000000001', NULL, NULL, NULL, NULL, 'system', '2026-11-25 23:45:24.252107+08', NULL, NULL);
+INSERT INTO "public"."sys_role_permission" VALUES ('9f53ea99bf969363e88332de0ec55f81', 'r01admin00000000000000000000001', 'p06dictedit00000000000000000001', NULL, NULL, NULL, NULL, 'system', '2026-11-25 23:45:24.252107+08', NULL, NULL);
+INSERT INTO "public"."sys_role_permission" VALUES ('160fdd0e952d2031e6cbbe2924deee38', 'r01admin00000000000000000000001', 'p06dictdel000000000000000000001', NULL, NULL, NULL, NULL, 'system', '2026-11-25 23:45:24.252107+08', NULL, NULL);
+INSERT INTO "public"."sys_role_permission" VALUES ('7188e3fa1014ff48ac6bf4875b449dee', 'r01admin00000000000000000000001', 'p07restore000000000000000000001', NULL, NULL, NULL, NULL, 'system', '2026-11-25 23:45:24.252107+08', NULL, NULL);
+INSERT INTO "public"."sys_role_permission" VALUES ('3171342b1291560d2e0fbf2e01b690a4', 'r01admin00000000000000000000001', 'p08jobadd0000000000000000000001', NULL, NULL, NULL, NULL, 'system', '2026-11-25 23:45:24.252107+08', NULL, NULL);
+INSERT INTO "public"."sys_role_permission" VALUES ('9c2792ed40ac2b527103db64a4d35d70', 'r01admin00000000000000000000001', 'p08jobedit000000000000000000001', NULL, NULL, NULL, NULL, 'system', '2026-11-25 23:45:24.252107+08', NULL, NULL);
+INSERT INTO "public"."sys_role_permission" VALUES ('0cfd262940651514ff44e000ef867de7', 'r01admin00000000000000000000001', 'p08jobdel0000000000000000000001', NULL, NULL, NULL, NULL, 'system', '2026-11-25 23:45:24.252107+08', NULL, NULL);
+INSERT INTO "public"."sys_role_permission" VALUES ('37e5994428bc14cdc6bafd2c0a52cd48', 'r01admin00000000000000000000001', 'p08jobrun0000000000000000000001', NULL, NULL, NULL, NULL, 'system', '2026-11-25 23:45:24.252107+08', NULL, NULL);
+INSERT INTO "public"."sys_role_permission" VALUES ('886962637f37507b6f068230e43c1a3d', 'r01admin00000000000000000000001', 'p08jobpause00000000000000000001', NULL, NULL, NULL, NULL, 'system', '2026-11-25 23:45:24.252107+08', NULL, NULL);
+
+-- ----------------------------
+-- Table structure for sys_user
+-- ----------------------------
+DROP TABLE IF EXISTS "public"."sys_user";
+CREATE TABLE "public"."sys_user" (
+  "id" varchar(32) COLLATE "pg_catalog"."default" NOT NULL,
+  "username" varchar(50) COLLATE "pg_catalog"."default" NOT NULL,
+  "realname" varchar(50) COLLATE "pg_catalog"."default" NOT NULL,
+  "password" varchar(128) COLLATE "pg_catalog"."default" NOT NULL,
+  "salt" varchar(50) COLLATE "pg_catalog"."default",
+  "avatar" text COLLATE "pg_catalog"."default",
+  "birthday" date,
+  "sex" int2,
+  "email" varchar(80) COLLATE "pg_catalog"."default",
+  "phone" varchar(20) COLLATE "pg_catalog"."default",
+  "org_id" varchar(32) COLLATE "pg_catalog"."default",
+  "status" int2 NOT NULL DEFAULT 1,
+  "del_flag" int2 NOT NULL DEFAULT 0,
+  "user_type" varchar(30) COLLATE "pg_catalog"."default",
+  "work_no" varchar(32) COLLATE "pg_catalog"."default",
+  "post" varchar(50) COLLATE "pg_catalog"."default",
+  "user_identity" int2 DEFAULT 1,
+  "fail_times" int4 DEFAULT 0,
+  "create_by" varchar(32) COLLATE "pg_catalog"."default",
+  "create_time" timestamptz(6) NOT NULL DEFAULT now(),
+  "update_by" varchar(32) COLLATE "pg_catalog"."default",
+  "update_time" timestamptz(6)
+)
+;
+
+-- ----------------------------
+-- Records of sys_user
+-- ----------------------------
+INSERT INTO "public"."sys_user" VALUES ('u01admin00000000000000000000001', 'admin', '超级管理员', '$2b$10$43BHO48RVwfCb.F8Fbcgk.ZnMjUsbSqMFYhDHqahjaZowgvKWVXpe', NULL, '', '2026-01-01', 1, '', '', 'o01platform00000000000000000001', 1, 0, 'admin', '', '', 1, 0, 'system', '2026-11-25 23:45:24.252107+08', 'admin', '2026-11-26 00:09:12.060979+08');
+
+-- ----------------------------
+-- Table structure for sys_user_org
+-- ----------------------------
+DROP TABLE IF EXISTS "public"."sys_user_org";
+CREATE TABLE "public"."sys_user_org" (
+  "id" varchar(32) COLLATE "pg_catalog"."default" NOT NULL,
+  "user_id" varchar(32) COLLATE "pg_catalog"."default" NOT NULL,
+  "org_id" varchar(32) COLLATE "pg_catalog"."default" NOT NULL,
+  "active" int2 NOT NULL DEFAULT 0,
+  "create_by" varchar(32) COLLATE "pg_catalog"."default",
+  "create_time" timestamptz(6) NOT NULL DEFAULT now(),
+  "update_by" varchar(32) COLLATE "pg_catalog"."default",
+  "update_time" timestamptz(6)
+)
+;
+
+-- ----------------------------
+-- Records of sys_user_org
+-- ----------------------------
+INSERT INTO "public"."sys_user_org" VALUES ('3ff8eaacc86748bfaeca310c74dc0a19', 'u01admin00000000000000000000001', 'o01platform00000000000000000001', 1, 'admin', '2026-11-26 00:09:12.067128+08', 'admin', '2026-11-26 00:09:12.067128+08');
+
+-- ----------------------------
+-- Table structure for sys_user_role
+-- ----------------------------
+DROP TABLE IF EXISTS "public"."sys_user_role";
+CREATE TABLE "public"."sys_user_role" (
+  "id" varchar(32) COLLATE "pg_catalog"."default" NOT NULL,
+  "user_id" varchar(32) COLLATE "pg_catalog"."default" NOT NULL,
+  "role_id" varchar(32) COLLATE "pg_catalog"."default" NOT NULL,
+  "create_by" varchar(32) COLLATE "pg_catalog"."default",
+  "create_time" timestamptz(6) NOT NULL DEFAULT now(),
+  "update_by" varchar(32) COLLATE "pg_catalog"."default",
+  "update_time" timestamptz(6)
+)
+;
+
+-- ----------------------------
+-- Records of sys_user_role
+-- ----------------------------
+INSERT INTO "public"."sys_user_role" VALUES ('f83c2bca4d0c463ab935378ae604c5d9', 'u01admin00000000000000000000001', 'r01admin00000000000000000000001', 'admin', '2026-11-26 00:09:12.064685+08', 'admin', '2026-11-26 00:09:12.064685+08');
+
+-- ----------------------------
+-- Uniques structure for table sys_dict
+-- ----------------------------
+ALTER TABLE "public"."sys_dict" ADD CONSTRAINT "uk_sys_dict_code" UNIQUE ("dict_code");
+
+-- ----------------------------
+-- Primary Key structure for table sys_dict
+-- ----------------------------
+ALTER TABLE "public"."sys_dict" ADD CONSTRAINT "sys_dict_pkey" PRIMARY KEY ("id");
+
+-- ----------------------------
+-- Indexes structure for table sys_dict_item
+-- ----------------------------
+CREATE UNIQUE INDEX "uk_sys_dict_item" ON "public"."sys_dict_item" USING btree (
+  "dict_id" COLLATE "pg_catalog"."default" "pg_catalog"."text_ops" ASC NULLS LAST,
+  "item_value" COLLATE "pg_catalog"."default" "pg_catalog"."text_ops" ASC NULLS LAST,
+  COALESCE(org_id, ''::character varying) COLLATE "pg_catalog"."default" "pg_catalog"."text_ops" ASC NULLS LAST
+);
+
+-- ----------------------------
+-- Primary Key structure for table sys_dict_item
+-- ----------------------------
+ALTER TABLE "public"."sys_dict_item" ADD CONSTRAINT "sys_dict_item_pkey" PRIMARY KEY ("id");
+
+-- ----------------------------
+-- Indexes structure for table sys_org
+-- ----------------------------
+CREATE INDEX "idx_sys_org_code" ON "public"."sys_org" USING btree (
+  "org_code" COLLATE "pg_catalog"."default" "pg_catalog"."text_ops" ASC NULLS LAST
+);
+CREATE INDEX "idx_sys_org_parent" ON "public"."sys_org" USING btree (
+  "parent_id" COLLATE "pg_catalog"."default" "pg_catalog"."text_ops" ASC NULLS LAST
+);
+
+-- ----------------------------
+-- Primary Key structure for table sys_org
+-- ----------------------------
+ALTER TABLE "public"."sys_org" ADD CONSTRAINT "sys_org_pkey" PRIMARY KEY ("id");
+
+-- ----------------------------
+-- Uniques structure for table sys_org_permission
+-- ----------------------------
+ALTER TABLE "public"."sys_org_permission" ADD CONSTRAINT "uk_sys_org_permission" UNIQUE ("org_id", "permission_id");
+
+-- ----------------------------
+-- Primary Key structure for table sys_org_permission
+-- ----------------------------
+ALTER TABLE "public"."sys_org_permission" ADD CONSTRAINT "sys_org_permission_pkey" PRIMARY KEY ("id");
+
+-- ----------------------------
+-- Uniques structure for table sys_org_role
+-- ----------------------------
+ALTER TABLE "public"."sys_org_role" ADD CONSTRAINT "uk_sys_org_role" UNIQUE ("org_id", "role_code");
+
+-- ----------------------------
+-- Primary Key structure for table sys_org_role
+-- ----------------------------
+ALTER TABLE "public"."sys_org_role" ADD CONSTRAINT "sys_org_role_pkey" PRIMARY KEY ("id");
+
+-- ----------------------------
+-- Indexes structure for table sys_org_role_permission
+-- ----------------------------
+CREATE UNIQUE INDEX "uk_sys_org_role_perm" ON "public"."sys_org_role_permission" USING btree (
+  "org_role_id" COLLATE "pg_catalog"."default" "pg_catalog"."text_ops" ASC NULLS LAST,
+  "permission_id" COLLATE "pg_catalog"."default" "pg_catalog"."text_ops" ASC NULLS LAST
+);
+
+-- ----------------------------
+-- Primary Key structure for table sys_org_role_permission
+-- ----------------------------
+ALTER TABLE "public"."sys_org_role_permission" ADD CONSTRAINT "sys_org_role_permission_pkey" PRIMARY KEY ("id");
+
+-- ----------------------------
+-- Uniques structure for table sys_org_role_user
+-- ----------------------------
+ALTER TABLE "public"."sys_org_role_user" ADD CONSTRAINT "uk_sys_org_role_user" UNIQUE ("user_id", "org_role_id");
+
+-- ----------------------------
+-- Primary Key structure for table sys_org_role_user
+-- ----------------------------
+ALTER TABLE "public"."sys_org_role_user" ADD CONSTRAINT "sys_org_role_user_pkey" PRIMARY KEY ("id");
+
+-- ----------------------------
+-- Indexes structure for table sys_permission
+-- ----------------------------
+CREATE INDEX "idx_sys_permission_parent" ON "public"."sys_permission" USING btree (
+  "parent_id" COLLATE "pg_catalog"."default" "pg_catalog"."text_ops" ASC NULLS LAST
+);
+
+-- ----------------------------
+-- Primary Key structure for table sys_permission
+-- ----------------------------
+ALTER TABLE "public"."sys_permission" ADD CONSTRAINT "sys_permission_pkey" PRIMARY KEY ("id");
+
+-- ----------------------------
+-- Primary Key structure for table sys_permission_data_rule
+-- ----------------------------
+ALTER TABLE "public"."sys_permission_data_rule" ADD CONSTRAINT "sys_permission_data_rule_pkey" PRIMARY KEY ("id");
+
+-- ----------------------------
+-- Indexes structure for table sys_quartz_job
+-- ----------------------------
+CREATE UNIQUE INDEX "uk_sys_quartz_job_name" ON "public"."sys_quartz_job" USING btree (
+  "job_name" COLLATE "pg_catalog"."default" "pg_catalog"."text_ops" ASC NULLS LAST,
+  "job_group" COLLATE "pg_catalog"."default" "pg_catalog"."text_ops" ASC NULLS LAST
+) WHERE del_flag = 0;
+
+-- ----------------------------
+-- Primary Key structure for table sys_quartz_job
+-- ----------------------------
+ALTER TABLE "public"."sys_quartz_job" ADD CONSTRAINT "sys_quartz_job_pkey" PRIMARY KEY ("id");
+
+-- ----------------------------
+-- Indexes structure for table sys_quartz_job_log
+-- ----------------------------
+CREATE INDEX "idx_sys_quartz_job_log_job" ON "public"."sys_quartz_job_log" USING btree (
+  "job_id" COLLATE "pg_catalog"."default" "pg_catalog"."text_ops" ASC NULLS LAST,
+  "create_time" "pg_catalog"."timestamptz_ops" DESC NULLS FIRST
+);
+
+-- ----------------------------
+-- Primary Key structure for table sys_quartz_job_log
+-- ----------------------------
+ALTER TABLE "public"."sys_quartz_job_log" ADD CONSTRAINT "sys_quartz_job_log_pkey" PRIMARY KEY ("id");
+
+-- ----------------------------
+-- Primary Key structure for table sys_recycle_archive
+-- ----------------------------
+ALTER TABLE "public"."sys_recycle_archive" ADD CONSTRAINT "sys_recycle_archive_pkey" PRIMARY KEY ("id");
+
+-- ----------------------------
+-- Indexes structure for table sys_recycle_bin
+-- ----------------------------
+CREATE INDEX "idx_recycle_bin_expire" ON "public"."sys_recycle_bin" USING btree (
+  "expire_at" "pg_catalog"."timestamptz_ops" ASC NULLS LAST,
+  "status" "pg_catalog"."int2_ops" ASC NULLS LAST
+);
+CREATE INDEX "idx_recycle_bin_table" ON "public"."sys_recycle_bin" USING btree (
+  "table_name" COLLATE "pg_catalog"."default" "pg_catalog"."text_ops" ASC NULLS LAST,
+  "status" "pg_catalog"."int2_ops" ASC NULLS LAST
+);
+
+-- ----------------------------
+-- Primary Key structure for table sys_recycle_bin
+-- ----------------------------
+ALTER TABLE "public"."sys_recycle_bin" ADD CONSTRAINT "sys_recycle_bin_pkey" PRIMARY KEY ("id");
+
+-- ----------------------------
+-- Indexes structure for table sys_role
+-- ----------------------------
+CREATE UNIQUE INDEX "uk_sys_role_code_org" ON "public"."sys_role" USING btree (
+  "role_code" COLLATE "pg_catalog"."default" "pg_catalog"."text_ops" ASC NULLS LAST,
+  COALESCE(org_id, ''::character varying) COLLATE "pg_catalog"."default" "pg_catalog"."text_ops" ASC NULLS LAST
+);
+
+-- ----------------------------
+-- Primary Key structure for table sys_role
+-- ----------------------------
+ALTER TABLE "public"."sys_role" ADD CONSTRAINT "sys_role_pkey" PRIMARY KEY ("id");
+
+-- ----------------------------
+-- Indexes structure for table sys_role_permission
+-- ----------------------------
+CREATE UNIQUE INDEX "uk_sys_role_perm_app" ON "public"."sys_role_permission" USING btree (
+  "role_id" COLLATE "pg_catalog"."default" "pg_catalog"."text_ops" ASC NULLS LAST,
+  "permission_id" COLLATE "pg_catalog"."default" "pg_catalog"."text_ops" ASC NULLS LAST,
+  COALESCE(target_app, ''::character varying) COLLATE "pg_catalog"."default" "pg_catalog"."text_ops" ASC NULLS LAST
+);
+
+-- ----------------------------
+-- Primary Key structure for table sys_role_permission
+-- ----------------------------
+ALTER TABLE "public"."sys_role_permission" ADD CONSTRAINT "sys_role_permission_pkey" PRIMARY KEY ("id");
+
+-- ----------------------------
+-- Indexes structure for table sys_user
+-- ----------------------------
+CREATE INDEX "idx_sys_user_org" ON "public"."sys_user" USING btree (
+  "org_id" COLLATE "pg_catalog"."default" "pg_catalog"."text_ops" ASC NULLS LAST
+);
+
+-- ----------------------------
+-- Uniques structure for table sys_user
+-- ----------------------------
+ALTER TABLE "public"."sys_user" ADD CONSTRAINT "uk_sys_user_username" UNIQUE ("username");
+
+-- ----------------------------
+-- Primary Key structure for table sys_user
+-- ----------------------------
+ALTER TABLE "public"."sys_user" ADD CONSTRAINT "sys_user_pkey" PRIMARY KEY ("id");
+
+-- ----------------------------
+-- Uniques structure for table sys_user_org
+-- ----------------------------
+ALTER TABLE "public"."sys_user_org" ADD CONSTRAINT "uk_sys_user_org" UNIQUE ("user_id", "org_id");
+
+-- ----------------------------
+-- Primary Key structure for table sys_user_org
+-- ----------------------------
+ALTER TABLE "public"."sys_user_org" ADD CONSTRAINT "sys_user_org_pkey" PRIMARY KEY ("id");
+
+-- ----------------------------
+-- Uniques structure for table sys_user_role
+-- ----------------------------
+ALTER TABLE "public"."sys_user_role" ADD CONSTRAINT "uk_sys_user_role" UNIQUE ("user_id", "role_id");
+
+-- ----------------------------
+-- Primary Key structure for table sys_user_role
+-- ----------------------------
+ALTER TABLE "public"."sys_user_role" ADD CONSTRAINT "sys_user_role_pkey" PRIMARY KEY ("id");

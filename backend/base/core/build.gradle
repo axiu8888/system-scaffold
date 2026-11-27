@@ -1,0 +1,76 @@
+plugins {
+    id 'java-library'
+}
+
+description = '基本的库'
+
+dependencies {
+    def libsDir = file('libs')
+    if (libsDir.exists()) {
+        api fileTree(dir: libsDir, include: ['*.jar'])
+    }
+
+    // 与根工程 / :app 统一：Spring Boot 3.2.5 BOM
+    compileOnly platform("org.springframework.boot:spring-boot-dependencies:${springBootVersion}")
+    annotationProcessor platform("org.springframework.boot:spring-boot-dependencies:${springBootVersion}")
+    testImplementation platform("org.springframework.boot:spring-boot-dependencies:${springBootVersion}")
+    testAnnotationProcessor platform("org.springframework.boot:spring-boot-dependencies:${springBootVersion}")
+
+    compileOnly 'org.projectlombok:lombok'
+    annotationProcessor 'org.projectlombok:lombok'
+    testCompileOnly 'org.projectlombok:lombok'
+    testAnnotationProcessor 'org.projectlombok:lombok'
+
+    compileOnly 'com.fasterxml.jackson.core:jackson-databind'
+    compileOnly 'com.fasterxml.jackson.core:jackson-annotations'
+    compileOnly 'com.fasterxml.jackson.dataformat:jackson-dataformat-xml'
+
+    compileOnly "com.google.guava:guava:${guavaVersion}"
+    compileOnly "io.netty:netty-all:${nettyAllVersion}"
+    compileOnly "com.google.zxing:core:${zxingVersion}"
+    compileOnly "com.google.zxing:javase:${zxingVersion}"
+    compileOnly 'com.google.code.findbugs:jsr305:3.0.2'
+    compileOnly 'org.jetbrains:annotations:24.1.0'
+    compileOnly 'org.slf4j:slf4j-api'
+    compileOnly 'jakarta.annotation:jakarta.annotation-api'
+
+    api "cglib:cglib:${cglibVersion}"
+    api "io.minio:minio:${minioVersion}"
+    api "org.apache.commons:commons-lang3:${commonsLang3Version}"
+    api "commons-io:commons-io:${commonsIoVersion}"
+    api "com.alibaba:fastjson:${fastjsonVersion}"
+    api 'com.fasterxml.jackson.core:jackson-databind'
+
+    // spring（Boot 3 / jakarta）
+    compileOnly 'org.aspectj:aspectjweaver'
+    compileOnly "org.springdoc:springdoc-openapi-starter-webmvc-ui:${springdocVersion}"
+    compileOnly 'org.springframework.boot:spring-boot-starter-web'
+    compileOnly 'org.springframework.boot:spring-boot-starter-websocket'
+    compileOnly 'org.springframework.boot:spring-boot-starter-integration'
+    compileOnly 'org.springframework.boot:spring-boot-starter-data-redis'
+    compileOnly 'org.springframework.boot:spring-boot-starter-security'
+    compileOnly "org.eclipse.paho:org.eclipse.paho.client.mqttv3:${pahoMqttVersion}"
+    compileOnly 'org.springframework.integration:spring-integration-stream'
+    compileOnly 'org.springframework.integration:spring-integration-mqtt'
+
+    // OkHttp + RxJava + Retrofit + Moshi
+    api "org.msgpack:msgpack-core:${msgpackVersion}"
+    api "io.reactivex.rxjava2:rxjava:${rxJavaVersion}"
+    api "com.squareup.okhttp3:okhttp:${okHttpVersion}"
+    api "com.squareup.okhttp3:logging-interceptor:${okHttpVersion}"
+    api "com.squareup.retrofit2:retrofit:${retrofitVersion}"
+    api "com.squareup.retrofit2:adapter-rxjava2:${retrofitVersion}"
+    api "com.squareup.retrofit2:converter-jackson:${retrofitVersion}"
+    api "com.squareup.retrofit2:converter-scalars:${retrofitVersion}"
+    api "com.squareup.retrofit2:converter-moshi:${retrofitVersion}"
+    api "com.squareup.moshi:moshi:${moshiVersion}"
+    api "com.squareup.moshi:moshi-adapters:${moshiVersion}"
+
+    testImplementation 'org.springframework.boot:spring-boot-starter-test'
+    testImplementation 'org.springframework.boot:spring-boot-starter-data-mongodb'
+    testImplementation "com.alibaba:easyexcel:${easyexcelVersion}"
+}
+
+tasks.named('jar') {
+    enabled = true
+}

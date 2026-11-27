@@ -1,0 +1,76 @@
+plugins {
+    id 'org.springframework.boot' version '3.2.5' apply false
+    id 'io.spring.dependency-management' version '1.1.5' apply false
+}
+
+group = 'com.hsrg.scaffold'
+version = '1.0.0-SNAPSHOT'
+description = '前后端管理系统 Backend'
+
+ext {
+    // Spring Boot（全工程统一）
+    springBootVersion = '3.2.5'
+
+    // 业务与工具库版本（子模块共用）
+    mybatisPlusVersion = '3.5.5'
+    jjwtVersion = '0.12.6'
+    hutoolVersion = '5.8.40'
+    guavaVersion = '33.0.0-jre'
+    nettyAllVersion = '4.1.125.Final'
+    rxJavaVersion = '2.2.21'
+    okHttpVersion = '4.12.0'
+    retrofitVersion = '2.11.0'
+    moshiVersion = '1.15.1'
+    commonsLang3Version = '3.18.0'
+    commonsIoVersion = '2.15.1'
+    minioVersion = '8.6.0'
+    msgpackVersion = '0.9.6'
+    pahoMqttVersion = '1.2.5'
+    springdocVersion = '2.3.0'
+    zxingVersion = '3.5.3'
+    cglibVersion = '3.3.0'
+    fastjsonVersion = '1.2.83'
+    easyexcelVersion = '3.3.4'
+}
+
+allprojects {
+    group = rootProject.group
+    version = rootProject.version
+
+    repositories {
+        mavenCentral()
+        maven { url("https://maven.aliyun.com/repository/public") }
+        maven { url("https://maven.aliyun.com/repository/jcenter") }
+        maven { url("https://maven.aliyun.com/repository/google") }
+        maven { url("https://maven.aliyun.com/repository/central") }
+        maven { url("https://maven.aliyun.com/repository/gradle-plugin") }
+    }
+}
+
+subprojects {
+    apply plugin: 'java'
+
+    java {
+        sourceCompatibility = JavaVersion.VERSION_21
+        targetCompatibility = JavaVersion.VERSION_21
+    }
+
+    configurations {
+        compileOnly {
+            extendsFrom annotationProcessor
+        }
+    }
+
+    tasks.withType(JavaCompile).configureEach {
+        options.encoding = 'UTF-8'
+        options.compilerArgs += ['-parameters']
+    }
+
+    tasks.withType(Javadoc).configureEach {
+        options.encoding = 'UTF-8'
+    }
+
+    tasks.named('test') {
+        useJUnitPlatform()
+    }
+}

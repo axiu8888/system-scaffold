@@ -1,0 +1,150 @@
+:root {
+  --app-primary: #2563eb;
+  --app-primary-soft: #eff6ff;
+  --app-ink: #1e293b;
+  --app-ink-strong: #0f172a;
+  --app-muted: #64748b;
+  --app-line: #e6ebf2;
+  --app-bg: #f3f5f9;
+  --app-surface: #ffffff;
+  --app-sider: #111827;
+  --app-radius: 10px;
+  --app-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 8px 24px rgba(15, 23, 42, 0.05);
+  --app-font: 'IBM Plex Sans', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+}
+
+html,
+body,
+#app {
+  height: 100%;
+  margin: 0;
+  font-family: var(--app-font);
+  color: var(--app-ink);
+  background: var(--app-bg);
+  -webkit-font-smoothing: antialiased;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+/* 滚动条 */
+*::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+*::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 8px;
+}
+*::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.boot-fallback {
+  min-height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--app-muted);
+  font-size: 14px;
+  background: var(--app-bg);
+}
+
+/* ---------- 列表页通用 ---------- */
+.page .toolbar {
+  margin-bottom: 16px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.page .toolbar-left {
+  flex: 1;
+  min-width: 0;
+}
+
+.page .toolbar-right {
+  flex-shrink: 0;
+  margin-left: auto;
+}
+
+.page .danger {
+  color: #dc2626;
+}
+
+.page .danger:hover {
+  color: #b91c1c;
+}
+
+.page .ant-table-wrapper .ant-table {
+  border-radius: var(--app-radius);
+}
+
+/* ---------- 弹窗表单通用排版 ---------- */
+/* 水平 label + 两列栅格 */
+.modal-form .ant-form-item {
+  margin-bottom: 16px;
+}
+
+.modal-form .ant-form-item-label > label {
+  font-weight: 500;
+  color: var(--app-ink);
+  height: auto;
+  min-height: 34px;
+  display: inline-flex;
+  align-items: center;
+}
+
+.modal-form .ant-form-item-explain {
+  font-size: 12px;
+}
+
+/* 表单分组小标题：跨整行 */
+.modal-section {
+  grid-column: 1 / -1;
+  margin: 2px 0 14px;
+  padding-left: 10px;
+  border-left: 3px solid var(--app-primary);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--app-ink-strong);
+  line-height: 1.4;
+}
+
+.modal-section:first-child {
+  margin-top: 0;
+}
+
+/* 字段下方灰色说明 */
+.field-hint {
+  margin-top: 4px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--app-muted);
+}
+
+/* 弹窗.header / body / footer 留白 */
+.ant-modal .ant-modal-header {
+  padding: 16px 24px;
+  border-bottom: 1px solid var(--app-line);
+}
+
+.ant-modal .ant-modal-title {
+  font-weight: 600;
+  color: var(--app-ink-strong);
+}
+
+.ant-modal .ant-modal-body {
+  padding: 24px;
+}
+
+.ant-modal .ant-modal-footer {
+  padding: 12px 24px;
+  border-top: 1px solid var(--app-line);
+}
