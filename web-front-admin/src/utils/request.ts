@@ -59,9 +59,13 @@ function handleUnauthorized() {
   if (redirecting) return
   redirecting = true
   removeToken()
-  const redirect = encodeURIComponent(window.location.pathname + window.location.search)
+  const base = import.meta.env.BASE_URL
+  const fullPath = window.location.pathname + window.location.search
+  // 记录去掉部署前缀后的应用内路径，避免登录页 router 跳转时重复前缀
+  const appPath = fullPath.startsWith(base) ? fullPath.slice(base.length - 1) : fullPath
+  const redirect = encodeURIComponent(appPath)
   // 用 hash 外的正常路由跳转，避免整页异常打断 Vue
-  window.location.replace(`/login?redirect=${redirect}`)
+  window.location.replace(`${base}login?redirect=${redirect}`)
   setTimeout(() => {
     redirecting = false
   }, 2000)

@@ -11,6 +11,9 @@ backend/.idea/
 web-front-admin/node_modules/
 web-front-admin/dist/
 web-front-admin/.vite/
+web-front/node_modules/
+web-front/dist/
+web-front/.vite/
 
 # IDE / OS
 .idea/
