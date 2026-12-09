@@ -348,6 +348,7 @@ public class PermissionServiceImpl implements PermissionService {
                 m.put("component", normalizeComponent(p.getComponent()));
             }
             m.put("redirect", p.getRedirect());
+            m.put("route", p.getIsRoute() == null || p.getIsRoute() ? "1" : "0");
             m.put("internalOrExternal", external);
             Map<String, Object> meta = new LinkedHashMap<>();
             meta.put("title", p.getName());

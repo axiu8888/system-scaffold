@@ -29,11 +29,10 @@ public class RedisMessageChannelConfiguration {
     // key 序列化
     template.setKeySerializer(new StringRedisSerializer());
 
-    Jackson2JsonRedisSerializer<Object> serializer = new Jackson2JsonRedisSerializer<>(Object.class);
     ObjectMapper om = new ObjectMapper();
     om.setVisibility(PropertyAccessor.ALL, JsonAutoDetect.Visibility.ANY);
-    om.enableDefaultTyping(ObjectMapper.DefaultTyping.NON_FINAL);
-    serializer.setObjectMapper(om);
+    om.activateDefaultTyping(om.getPolymorphicTypeValidator(), ObjectMapper.DefaultTyping.NON_FINAL);
+    Jackson2JsonRedisSerializer<Object> serializer = new Jackson2JsonRedisSerializer<>(om, Object.class);
     // value 序列化
     template.setValueSerializer(serializer);
     // hash value序列化

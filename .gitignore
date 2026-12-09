@@ -28,3 +28,8 @@ Thumbs.db
 
 # Temp
 docs/_gen_entities.py
+
+# file desk blocks
+data/filenodes/
+data/temp/
+data/thumbs/

@@ -21,6 +21,24 @@ export const constantRoutes: RouteRecordRaw[] = [
         component: () => import('@/views/dashboard/Workplace.vue'),
         meta: { title: '工作台' },
       },
+      {
+        path: 'video/:fileId',
+        name: 'FileVideo',
+        component: () => import('@/filedesk/views/VideoView.vue'),
+        meta: { title: '视频', hidden: true },
+      },
+      {
+        path: 'epub/:fileId',
+        name: 'FileEpub',
+        component: () => import('@/filedesk/views/EpubView.vue'),
+        meta: { title: 'EPUB', hidden: true },
+      },
+      {
+        path: 'pdf/:fileId',
+        name: 'FilePdf',
+        component: () => import('@/filedesk/views/PdfView.vue'),
+        meta: { title: 'PDF', hidden: true },
+      },
     ],
   },
   {

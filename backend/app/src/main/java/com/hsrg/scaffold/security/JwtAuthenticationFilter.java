@@ -64,6 +64,9 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         if (StringUtils.hasText(token) && token.regionMatches(true, 0, "Bearer ", 0, 7)) {
             token = token.substring(7).trim();
         }
+        if (!StringUtils.hasText(token)) {
+            token = request.getParameter("token");
+        }
         return token;
     }
 }

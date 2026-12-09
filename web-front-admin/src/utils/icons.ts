@@ -27,6 +27,7 @@ const SHORT_ALIASES: Record<string, string> = {
   bars: 'BarsOutlined',
   book: 'BookOutlined',
   file: 'FileOutlined',
+  folder: 'FolderOpenOutlined',
   form: 'FormOutlined',
   shop: 'ShopOutlined',
   medicine: 'MedicineBoxOutlined',

@@ -73,20 +73,21 @@ function buildRoute(node: MenuNode): RouteRecordRaw | null {
     String(node.name || Math.random())
 
   const hasChildren = Array.isArray(node.children) && node.children.length > 0
+  const layoutOnly = String(node.route ?? '') === '0' || node.component === 'RouteView'
   const componentName = frameSrc ? 'system/Iframe' : (node.component as string | undefined)
 
   const route = {
     path,
     name: routeName,
     meta: {
+      ...(node.meta || {}),
       title: node.meta?.title || (node as { title?: string }).title || node.name,
       icon: node.meta?.icon || (node as { icon?: string }).icon,
       keepAlive: node.meta?.keepAlive,
-      hidden: node.meta?.hidden || (node as { hidden?: boolean }).hidden,
-      ...(node.meta || {}),
+      hidden: layoutOnly || node.meta?.hidden || (node as { hidden?: boolean }).hidden,
       ...(frameSrc ? { frameSrc } : {}),
     },
-    component: resolveComponent(componentName),
+    component: layoutOnly && !frameSrc ? RouteView : resolveComponent(componentName),
   } as RouteRecordRaw
 
   if (node.redirect && !isHttpUrl(String(node.redirect))) {

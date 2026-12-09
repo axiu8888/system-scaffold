@@ -82,6 +82,7 @@ const displayName = computed(() => {
 
 const breadcrumbs = computed(() => {
   return route.matched
+    .filter((r) => !r.meta?.hidden)
     .map((r) => (r.meta?.title as string) || '')
     .filter(Boolean)
 })
@@ -98,22 +99,33 @@ function resolveMenuKey(node: MenuNode): string {
   return raw || String(node.id || '')
 }
 
+function isHiddenMenu(node: MenuNode): boolean {
+  return !!(node.meta?.hidden || (node as { hidden?: boolean }).hidden)
+}
+
 function toMenuItems(nodes: MenuNode[]): Array<Record<string, unknown>> {
-  return nodes
-    .filter((n) => !(n.meta?.hidden || (n as { hidden?: boolean }).hidden))
-    .map((node) => {
-      const key = resolveMenuKey(node)
-      const title = String(node.meta?.title || (node as { title?: string }).title || node.name || key)
-      const iconName = String(node.meta?.icon || (node as { icon?: string }).icon || '')
-      const children = node.children?.length ? toMenuItems(node.children) : undefined
-      return {
-        key: key || node.id || title,
-        label: title,
-        title,
-        icon: iconName ? renderIcon(iconName) : undefined,
-        children: children?.length ? children : undefined,
-      }
+  const items: Array<Record<string, unknown>> = []
+  for (const node of nodes) {
+    const type = String(node.meta?.elementType || '')
+    if (type === 'tab' || type === 'button') continue
+    const children = node.children?.length ? toMenuItems(node.children) : undefined
+    // 隐藏的一级目录（如系统管理）不出现在侧边栏，子菜单提升到当前层级
+    if (isHiddenMenu(node)) {
+      if (children?.length) items.push(...children)
+      continue
+    }
+    const key = resolveMenuKey(node)
+    const title = String(node.meta?.title || (node as { title?: string }).title || node.name || key)
+    const iconName = String(node.meta?.icon || (node as { icon?: string }).icon || '')
+    items.push({
+      key: key || node.id || title,
+      label: title,
+      title,
+      icon: iconName ? renderIcon(iconName) : undefined,
+      children: children?.length ? children : undefined,
     })
+  }
+  return items
 }
 
 const menuItems = computed(() => {

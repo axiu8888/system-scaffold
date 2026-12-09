@@ -12,9 +12,156 @@
  Target Server Version : 170011 (170011)
  File Encoding         : 65001
 
- Date: 26/11/2026 00:37:35
+ Date: 10/12/2026 00:46:46
 */
 
+
+-- ----------------------------
+-- Table structure for hs_download_key
+-- ----------------------------
+DROP TABLE IF EXISTS "public"."hs_download_key";
+CREATE TABLE "public"."hs_download_key" (
+  "download_key" varchar(128) COLLATE "pg_catalog"."default" NOT NULL,
+  "file_id" varchar(64) COLLATE "pg_catalog"."default" NOT NULL,
+  "created_at" timestamptz(6) NOT NULL DEFAULT now(),
+  "expire_at" timestamptz(6)
+)
+;
+
+-- ----------------------------
+-- Records of hs_download_key
+-- ----------------------------
+
+-- ----------------------------
+-- Table structure for hs_file
+-- ----------------------------
+DROP TABLE IF EXISTS "public"."hs_file";
+CREATE TABLE "public"."hs_file" (
+  "id" varchar(32) COLLATE "pg_catalog"."default" NOT NULL,
+  "org_id" varchar(32) COLLATE "pg_catalog"."default" NOT NULL,
+  "folder_id" varchar(32) COLLATE "pg_catalog"."default" NOT NULL,
+  "name" varchar(255) COLLATE "pg_catalog"."default" NOT NULL,
+  "size" int8 NOT NULL DEFAULT 0,
+  "storage_key" varchar(64) COLLATE "pg_catalog"."default" NOT NULL,
+  "del_flag" int2 NOT NULL DEFAULT 0,
+  "create_by" varchar(32) COLLATE "pg_catalog"."default",
+  "create_time" timestamptz(6) NOT NULL DEFAULT now(),
+  "update_by" varchar(32) COLLATE "pg_catalog"."default",
+  "update_time" timestamptz(6)
+)
+;
+
+-- ----------------------------
+-- Records of hs_file
+-- ----------------------------
+INSERT INTO "public"."hs_file" VALUES ('e2d5799b1cc54d4c982b5816e0b792f3', 'o01platform00000000000000000001', '51818e8ccbed49c5b37634cf89994938', '易经六十四卦解读.epub', 1261554, 'ef544184d181494b85cd44e0b798d3a3', 0, 'admin', '2026-12-09 22:01:59.426603+08', 'admin', '2026-12-09 22:01:59.426603+08');
+
+-- ----------------------------
+-- Table structure for hs_file_chain
+-- ----------------------------
+DROP TABLE IF EXISTS "public"."hs_file_chain";
+CREATE TABLE "public"."hs_file_chain" (
+  "chain_key" varchar(128) COLLATE "pg_catalog"."default" NOT NULL,
+  "file_id" varchar(64) COLLATE "pg_catalog"."default" NOT NULL,
+  "created_at" timestamptz(6) NOT NULL DEFAULT now(),
+  "expire_at" timestamptz(6)
+)
+;
+
+-- ----------------------------
+-- Records of hs_file_chain
+-- ----------------------------
+
+-- ----------------------------
+-- Table structure for hs_file_node
+-- ----------------------------
+DROP TABLE IF EXISTS "public"."hs_file_node";
+CREATE TABLE "public"."hs_file_node" (
+  "file_id" varchar(64) COLLATE "pg_catalog"."default" NOT NULL,
+  "file_name" varchar(512) COLLATE "pg_catalog"."default" NOT NULL,
+  "file_size" varchar(64) COLLATE "pg_catalog"."default" NOT NULL,
+  "file_parent_folder" varchar(64) COLLATE "pg_catalog"."default" NOT NULL,
+  "file_creation_date" varchar(32) COLLATE "pg_catalog"."default" NOT NULL,
+  "file_creator" varchar(128) COLLATE "pg_catalog"."default" NOT NULL,
+  "file_path" varchar(512) COLLATE "pg_catalog"."default" NOT NULL,
+  "org_id" varchar(32) COLLATE "pg_catalog"."default" NOT NULL
+)
+;
+
+-- ----------------------------
+-- Records of hs_file_node
+-- ----------------------------
+
+-- ----------------------------
+-- Table structure for hs_file_property
+-- ----------------------------
+DROP TABLE IF EXISTS "public"."hs_file_property";
+CREATE TABLE "public"."hs_file_property" (
+  "propertie_key" varchar(128) COLLATE "pg_catalog"."default" NOT NULL,
+  "propertie_value" text COLLATE "pg_catalog"."default"
+)
+;
+
+-- ----------------------------
+-- Records of hs_file_property
+-- ----------------------------
+
+-- ----------------------------
+-- Table structure for hs_folder
+-- ----------------------------
+DROP TABLE IF EXISTS "public"."hs_folder";
+CREATE TABLE "public"."hs_folder" (
+  "folder_id" varchar(64) COLLATE "pg_catalog"."default" NOT NULL,
+  "folder_name" varchar(255) COLLATE "pg_catalog"."default" NOT NULL,
+  "folder_creation_date" varchar(32) COLLATE "pg_catalog"."default" NOT NULL,
+  "folder_creator" varchar(128) COLLATE "pg_catalog"."default" NOT NULL,
+  "folder_parent" varchar(64) COLLATE "pg_catalog"."default",
+  "folder_constraint" int4 NOT NULL DEFAULT 0,
+  "org_id" varchar(32) COLLATE "pg_catalog"."default" NOT NULL
+)
+;
+
+-- ----------------------------
+-- Records of hs_folder
+-- ----------------------------
+INSERT INTO "public"."hs_folder" VALUES ('0f82d65c660542d99d52de55ef9c9908', '根目录', '2026-12-09 22:32:00', 'admin', NULL, 0, 'o01platform00000000000000000001');
+
+-- ----------------------------
+-- Table structure for hs_patient
+-- ----------------------------
+DROP TABLE IF EXISTS "public"."hs_patient";
+CREATE TABLE "public"."hs_patient" (
+  "id" varchar(32) COLLATE "pg_catalog"."default" NOT NULL,
+  "patient_type" varchar(20) COLLATE "pg_catalog"."default" NOT NULL,
+  "name" varchar(50) COLLATE "pg_catalog"."default" NOT NULL,
+  "gender" varchar(10) COLLATE "pg_catalog"."default",
+  "age" int2,
+  "medical_no" varchar(64) COLLATE "pg_catalog"."default",
+  "dept" varchar(100) COLLATE "pg_catalog"."default",
+  "bed" varchar(32) COLLATE "pg_catalog"."default",
+  "status" varchar(50) COLLATE "pg_catalog"."default",
+  "admit_date" date,
+  "remark" varchar(500) COLLATE "pg_catalog"."default",
+  "del_flag" int2 NOT NULL DEFAULT 0,
+  "create_by" varchar(32) COLLATE "pg_catalog"."default",
+  "create_time" timestamptz(6) NOT NULL DEFAULT now(),
+  "update_by" varchar(32) COLLATE "pg_catalog"."default",
+  "update_time" timestamptz(6)
+)
+;
+
+-- ----------------------------
+-- Records of hs_patient
+-- ----------------------------
+INSERT INTO "public"."hs_patient" VALUES ('p01zy2026110010000000000000001', 'inpatient', '张建国', '男', 68, 'ZY202611001', '呼吸内科', '301-1', '住院中', '2026-11-20', '', 0, 'system', '2026-11-27 00:00:00+08', NULL, NULL);
+INSERT INTO "public"."hs_patient" VALUES ('p02zy2026110020000000000000001', 'inpatient', '李秀兰', '女', 72, 'ZY202611002', '心内科', '305-2', '住院中', '2026-11-18', '', 0, 'system', '2026-11-27 00:00:00+08', NULL, NULL);
+INSERT INTO "public"."hs_patient" VALUES ('p03zy2026110030000000000000001', 'inpatient', '王志强', '男', 55, 'ZY202611003', '骨科', '402-3', '待手术', '2026-11-22', '', 0, 'system', '2026-11-27 00:00:00+08', NULL, NULL);
+INSERT INTO "public"."hs_patient" VALUES ('p04zy2026110040000000000000001', 'inpatient', '陈静', '女', 43, 'ZY202611004', '神经内科', '208-1', '住院中', '2026-11-15', '', 0, 'system', '2026-11-27 00:00:00+08', NULL, NULL);
+INSERT INTO "public"."hs_patient" VALUES ('p05zy2026100880000000000000001', 'outpatient', '刘芳', '女', 61, 'ZY202610088', '呼吸内科', '-', '已出院', '2026-10-28', '', 0, 'system', '2026-11-27 00:00:00+08', NULL, NULL);
+INSERT INTO "public"."hs_patient" VALUES ('p06zy2026100920000000000000001', 'outpatient', '赵明', '男', 49, 'ZY202610092', '普外科', '-', '已出院', '2026-10-30', '', 0, 'system', '2026-11-27 00:00:00+08', NULL, NULL);
+INSERT INTO "public"."hs_patient" VALUES ('p07zy2026110100000000000000001', 'outpatient', '孙丽', '女', 36, 'ZY202611010', '康复科', '-', '已出院', '2026-11-02', '', 0, 'system', '2026-11-27 00:00:00+08', NULL, NULL);
+INSERT INTO "public"."hs_patient" VALUES ('p08mz2026112010000000000000001', 'clinic', '周杰', '男', 29, 'MZ202611201', '门诊内科', '-', '已接诊', '2026-11-25', '', 0, 'system', '2026-11-27 00:00:00+08', NULL, NULL);
+INSERT INTO "public"."hs_patient" VALUES ('p09mz2026112050000000000000001', 'clinic', '吴婷', '女', 34, 'MZ202611205', '门诊外科', '-', '待接诊', '2026-11-26', '', 0, 'system', '2026-11-27 00:00:00+08', NULL, NULL);
 
 -- ----------------------------
 -- Table structure for sys_dict
@@ -226,8 +373,8 @@ CREATE TABLE "public"."sys_permission" (
   "url" varchar(255) COLLATE "pg_catalog"."default",
   "redirect" varchar(255) COLLATE "pg_catalog"."default",
   "sort_no" numeric(10,2) DEFAULT 0,
-  "menu_type" varchar(32) NOT NULL,
-  "target_app" varchar(32) COLLATE "pg_catalog"."default" DEFAULT 'all',
+  "menu_type" varchar(32) COLLATE "pg_catalog"."default" NOT NULL,
+  "target_app" varchar(32) COLLATE "pg_catalog"."default" DEFAULT 'all'::character varying,
   "is_leaf" bool DEFAULT false,
   "is_route" bool DEFAULT true,
   "keep_alive" bool DEFAULT true,
@@ -249,7 +396,6 @@ CREATE TABLE "public"."sys_permission" (
 -- ----------------------------
 -- Records of sys_permission
 -- ----------------------------
-INSERT INTO "public"."sys_permission" VALUES ('p01system0000000000000000000001', NULL, '系统管理', NULL, NULL, 'setting', 'layouts/RouteView', NULL, '/system', NULL, 1.00, 'catalog', 'web_admin', 'f', 't', 't', 'f', 'f', 't', 'f', NULL, 0, 1, 0, 'system', '2026-11-25 23:45:24.252107+08', NULL, NULL);
 INSERT INTO "public"."sys_permission" VALUES ('p02org0000000000000000000000001', 'p01system0000000000000000000001', '机构管理', NULL, NULL, 'cluster', 'system/OrgList', NULL, '/system/org', NULL, 1.00, 'menu', 'web_admin', 't', 't', 't', 'f', 'f', 't', 'f', NULL, 0, 1, 0, 'system', '2026-11-25 23:45:24.252107+08', NULL, NULL);
 INSERT INTO "public"."sys_permission" VALUES ('p03user000000000000000000000001', 'p01system0000000000000000000001', '用户管理', NULL, NULL, 'user', 'system/UserList', NULL, '/system/user', NULL, 2.00, 'menu', 'web_admin', 't', 't', 't', 'f', 'f', 't', 'f', NULL, 0, 1, 0, 'system', '2026-11-25 23:45:24.252107+08', NULL, NULL);
 INSERT INTO "public"."sys_permission" VALUES ('p04role000000000000000000000001', 'p01system0000000000000000000001', '角色管理', NULL, NULL, 'team', 'system/RoleList', NULL, '/system/role', NULL, 3.00, 'menu', 'web_admin', 't', 't', 't', 'f', 'f', 't', 'f', NULL, 0, 1, 0, 'system', '2026-11-25 23:45:24.252107+08', NULL, NULL);
@@ -270,6 +416,17 @@ INSERT INTO "public"."sys_permission" VALUES ('p08jobedit000000000000000000001',
 INSERT INTO "public"."sys_permission" VALUES ('p08jobdel0000000000000000000001', 'p08job0000000000000000000000001', '删除任务', 'sys:job:delete', NULL, NULL, NULL, NULL, NULL, NULL, 0.00, 'button', 'web_admin', 't', 'f', 't', 'f', 'f', 't', 'f', NULL, 0, 1, 0, 'system', '2026-11-25 23:45:24.252107+08', NULL, NULL);
 INSERT INTO "public"."sys_permission" VALUES ('p08jobrun0000000000000000000001', 'p08job0000000000000000000000001', '执行一次', 'sys:job:run', NULL, NULL, NULL, NULL, NULL, NULL, 0.00, 'button', 'web_admin', 't', 'f', 't', 'f', 'f', 't', 'f', NULL, 0, 1, 0, 'system', '2026-11-25 23:45:24.252107+08', NULL, NULL);
 INSERT INTO "public"."sys_permission" VALUES ('p08jobpause00000000000000000001', 'p08job0000000000000000000000001', '启停任务', 'sys:job:status', NULL, NULL, NULL, NULL, NULL, NULL, 0.00, 'button', 'web_admin', 't', 'f', 't', 'f', 'f', 't', 'f', NULL, 0, 1, 0, 'system', '2026-11-25 23:45:24.252107+08', NULL, NULL);
+INSERT INTO "public"."sys_permission" VALUES ('w00frontsys000000000000000000000', NULL, '前端系统', NULL, NULL, 'appstore', 'RouteView', NULL, '/web', NULL, 0.00, 'catalog', 'web', 'f', 'f', 't', 't', 'f', 't', 'f', NULL, 0, 1, 0, 'system', '2026-11-27 00:00:00+08', NULL, NULL);
+INSERT INTO "public"."sys_permission" VALUES ('w01home0000000000000000000000000', 'w00frontsys000000000000000000000', '首页', NULL, NULL, 'home', 'home/Home', NULL, '/', NULL, 1.00, 'menu', 'web', 't', 't', 't', 'f', 'f', 't', 'f', NULL, 0, 1, 0, 'system', '2026-11-27 00:00:00+08', NULL, NULL);
+INSERT INTO "public"."sys_permission" VALUES ('w02patient0000000000000000000000', 'w00frontsys000000000000000000000', '患者管理', NULL, NULL, 'user', 'patient/PatientList', NULL, '/patient', NULL, 2.00, 'menu', 'web', 't', 't', 't', 'f', 'f', 't', 'f', NULL, 0, 1, 0, 'system', '2026-11-27 00:00:00+08', NULL, NULL);
+INSERT INTO "public"."sys_permission" VALUES ('w02patabin0000000000000000000000', 'w02patient0000000000000000000000', '住院患者Tab', 'sys:patient:tab:inpatient', NULL, NULL, NULL, NULL, NULL, NULL, 0.00, 'tab', 'web', 't', 'f', 't', 'f', 'f', 't', 'f', NULL, 0, 1, 0, 'system', '2026-11-27 00:00:00+08', NULL, NULL);
+INSERT INTO "public"."sys_permission" VALUES ('w02patabot0000000000000000000000', 'w02patient0000000000000000000000', '出院患者Tab', 'sys:patient:tab:outpatient', NULL, NULL, NULL, NULL, NULL, NULL, 0.00, 'tab', 'web', 't', 'f', 't', 'f', 'f', 't', 'f', NULL, 0, 1, 0, 'system', '2026-11-27 00:00:00+08', NULL, NULL);
+INSERT INTO "public"."sys_permission" VALUES ('w02patabcl0000000000000000000000', 'w02patient0000000000000000000000', '门诊患者Tab', 'sys:patient:tab:clinic', NULL, NULL, NULL, NULL, NULL, NULL, 0.00, 'tab', 'web', 't', 'f', 't', 'f', 'f', 't', 'f', NULL, 0, 1, 0, 'system', '2026-11-27 00:00:00+08', NULL, NULL);
+INSERT INTO "public"."sys_permission" VALUES ('w02patadd00000000000000000000000', 'w02patient0000000000000000000000', '新增患者', 'sys:patient:add', NULL, NULL, NULL, NULL, NULL, NULL, 0.00, 'button', 'web', 't', 'f', 't', 'f', 'f', 't', 'f', NULL, 0, 1, 0, 'system', '2026-11-27 00:00:00+08', NULL, NULL);
+INSERT INTO "public"."sys_permission" VALUES ('w02patedt00000000000000000000000', 'w02patient0000000000000000000000', '编辑患者', 'sys:patient:edit', NULL, NULL, NULL, NULL, NULL, NULL, 0.00, 'button', 'web', 't', 'f', 't', 'f', 'f', 't', 'f', NULL, 0, 1, 0, 'system', '2026-11-27 00:00:00+08', NULL, NULL);
+INSERT INTO "public"."sys_permission" VALUES ('w02patdel00000000000000000000000', 'w02patient0000000000000000000000', '删除患者', 'sys:patient:delete', NULL, NULL, NULL, NULL, NULL, NULL, 0.00, 'button', 'web', 't', 'f', 't', 'f', 'f', 't', 'f', NULL, 0, 1, 0, 'system', '2026-11-27 00:00:00+08', NULL, NULL);
+INSERT INTO "public"."sys_permission" VALUES ('p01system0000000000000000000001', NULL, '系统管理', NULL, NULL, 'setting', 'RouteView', NULL, '/system', NULL, 1.00, 'catalog', 'web_admin', 'f', 'f', 't', 't', 'f', 't', 'f', NULL, 0, 1, 0, 'system', '2026-11-25 23:45:24.252107+08', NULL, NULL);
+INSERT INTO "public"."sys_permission" VALUES ('p09file0000000000000000000000001', 'p01system0000000000000000000001', '文件管理', NULL, NULL, 'folder', 'file/FileManager', NULL, '/file', NULL, 7.00, 'menu', 'web_admin', 't', 't', 't', 'f', 'f', 't', 'f', NULL, 0, 1, 0, 'system', '2026-12-10 00:00:00+08', NULL, NULL);
 
 -- ----------------------------
 -- Table structure for sys_permission_data_rule
@@ -513,6 +670,15 @@ INSERT INTO "public"."sys_role_permission" VALUES ('9c2792ed40ac2b527103db64a4d3
 INSERT INTO "public"."sys_role_permission" VALUES ('0cfd262940651514ff44e000ef867de7', 'r01admin00000000000000000000001', 'p08jobdel0000000000000000000001', NULL, NULL, NULL, NULL, 'system', '2026-11-25 23:45:24.252107+08', NULL, NULL);
 INSERT INTO "public"."sys_role_permission" VALUES ('37e5994428bc14cdc6bafd2c0a52cd48', 'r01admin00000000000000000000001', 'p08jobrun0000000000000000000001', NULL, NULL, NULL, NULL, 'system', '2026-11-25 23:45:24.252107+08', NULL, NULL);
 INSERT INTO "public"."sys_role_permission" VALUES ('886962637f37507b6f068230e43c1a3d', 'r01admin00000000000000000000001', 'p08jobpause00000000000000000001', NULL, NULL, NULL, NULL, 'system', '2026-11-25 23:45:24.252107+08', NULL, NULL);
+INSERT INTO "public"."sys_role_permission" VALUES ('bca2c4948cd37a4a077db8fb04b32e01', 'r01admin00000000000000000000001', 'w00frontsys000000000000000000000', NULL, 'web', NULL, NULL, 'system', '2026-11-27 00:00:00+08', NULL, NULL);
+INSERT INTO "public"."sys_role_permission" VALUES ('a84a9cd0e1fe93af341da8a90c7db613', 'r01admin00000000000000000000001', 'w01home0000000000000000000000000', NULL, 'web', NULL, NULL, 'system', '2026-11-27 00:00:00+08', NULL, NULL);
+INSERT INTO "public"."sys_role_permission" VALUES ('fdf1143f34acec6016b78dd032ead6d4', 'r01admin00000000000000000000001', 'w02patient0000000000000000000000', NULL, 'web', NULL, NULL, 'system', '2026-11-27 00:00:00+08', NULL, NULL);
+INSERT INTO "public"."sys_role_permission" VALUES ('aab9ca065412a92af69559018527d602', 'r01admin00000000000000000000001', 'w02patadd00000000000000000000000', NULL, 'web', NULL, NULL, 'system', '2026-11-27 00:00:00+08', NULL, NULL);
+INSERT INTO "public"."sys_role_permission" VALUES ('ec92f020e63d2d8350e02c1d56a95b6f', 'r01admin00000000000000000000001', 'w02patedt00000000000000000000000', NULL, 'web', NULL, NULL, 'system', '2026-11-27 00:00:00+08', NULL, NULL);
+INSERT INTO "public"."sys_role_permission" VALUES ('63c5606991ca634e98c3fd5fc273cc28', 'r01admin00000000000000000000001', 'w02patdel00000000000000000000000', NULL, 'web', NULL, NULL, 'system', '2026-11-27 00:00:00+08', NULL, NULL);
+INSERT INTO "public"."sys_role_permission" VALUES ('f050d832527d7ad34daa641f4dc45b12', 'r01admin00000000000000000000001', 'w02patabin0000000000000000000000', NULL, 'web', NULL, NULL, 'system', '2026-11-27 00:00:00+08', NULL, NULL);
+INSERT INTO "public"."sys_role_permission" VALUES ('2fdffd03ac5344075f25fe9039bbb40b', 'r01admin00000000000000000000001', 'w02patabot0000000000000000000000', NULL, 'web', NULL, NULL, 'system', '2026-11-27 00:00:00+08', NULL, NULL);
+INSERT INTO "public"."sys_role_permission" VALUES ('72d834a5b5f18f3b7cb1afecb9e91455', 'r01admin00000000000000000000001', 'w02patabcl0000000000000000000000', NULL, 'web', NULL, NULL, 'system', '2026-11-27 00:00:00+08', NULL, NULL);
 
 -- ----------------------------
 -- Table structure for sys_user
@@ -589,6 +755,91 @@ CREATE TABLE "public"."sys_user_role" (
 -- Records of sys_user_role
 -- ----------------------------
 INSERT INTO "public"."sys_user_role" VALUES ('f83c2bca4d0c463ab935378ae604c5d9', 'u01admin00000000000000000000001', 'r01admin00000000000000000000001', 'admin', '2026-11-26 00:09:12.064685+08', 'admin', '2026-11-26 00:09:12.064685+08');
+
+-- ----------------------------
+-- Primary Key structure for table hs_download_key
+-- ----------------------------
+ALTER TABLE "public"."hs_download_key" ADD CONSTRAINT "hs_download_key_pkey" PRIMARY KEY ("download_key");
+
+-- ----------------------------
+-- Indexes structure for table hs_file
+-- ----------------------------
+CREATE INDEX "idx_hs_file_org_folder" ON "public"."hs_file" USING btree (
+  "org_id" COLLATE "pg_catalog"."default" "pg_catalog"."text_ops" ASC NULLS LAST,
+  "folder_id" COLLATE "pg_catalog"."default" "pg_catalog"."text_ops" ASC NULLS LAST
+);
+CREATE UNIQUE INDEX "uk_hs_file_folder_name" ON "public"."hs_file" USING btree (
+  "org_id" COLLATE "pg_catalog"."default" "pg_catalog"."text_ops" ASC NULLS LAST,
+  "folder_id" COLLATE "pg_catalog"."default" "pg_catalog"."text_ops" ASC NULLS LAST,
+  "name" COLLATE "pg_catalog"."default" "pg_catalog"."text_ops" ASC NULLS LAST
+) WHERE del_flag = 0;
+
+-- ----------------------------
+-- Primary Key structure for table hs_file
+-- ----------------------------
+ALTER TABLE "public"."hs_file" ADD CONSTRAINT "hs_file_pkey" PRIMARY KEY ("id");
+
+-- ----------------------------
+-- Primary Key structure for table hs_file_chain
+-- ----------------------------
+ALTER TABLE "public"."hs_file_chain" ADD CONSTRAINT "hs_file_chain_pkey" PRIMARY KEY ("chain_key");
+
+-- ----------------------------
+-- Indexes structure for table hs_file_node
+-- ----------------------------
+CREATE INDEX "idx_hs_file_name" ON "public"."hs_file_node" USING btree (
+  "file_name" COLLATE "pg_catalog"."default" "pg_catalog"."text_ops" ASC NULLS LAST
+);
+CREATE INDEX "idx_hs_file_org" ON "public"."hs_file_node" USING btree (
+  "org_id" COLLATE "pg_catalog"."default" "pg_catalog"."text_ops" ASC NULLS LAST
+);
+CREATE INDEX "idx_hs_file_parent" ON "public"."hs_file_node" USING btree (
+  "file_parent_folder" COLLATE "pg_catalog"."default" "pg_catalog"."text_ops" ASC NULLS LAST
+);
+
+-- ----------------------------
+-- Primary Key structure for table hs_file_node
+-- ----------------------------
+ALTER TABLE "public"."hs_file_node" ADD CONSTRAINT "hs_file_node_pkey" PRIMARY KEY ("file_id");
+
+-- ----------------------------
+-- Primary Key structure for table hs_file_property
+-- ----------------------------
+ALTER TABLE "public"."hs_file_property" ADD CONSTRAINT "hs_file_property_pkey" PRIMARY KEY ("propertie_key");
+
+-- ----------------------------
+-- Indexes structure for table hs_folder
+-- ----------------------------
+CREATE INDEX "idx_hs_folder_org" ON "public"."hs_folder" USING btree (
+  "org_id" COLLATE "pg_catalog"."default" "pg_catalog"."text_ops" ASC NULLS LAST
+);
+CREATE UNIQUE INDEX "uk_hs_folder_org_root" ON "public"."hs_folder" USING btree (
+  "org_id" COLLATE "pg_catalog"."default" "pg_catalog"."text_ops" ASC NULLS LAST
+) WHERE folder_parent IS NULL;
+CREATE UNIQUE INDEX "uk_hs_folder_parent_name" ON "public"."hs_folder" USING btree (
+  "folder_parent" COLLATE "pg_catalog"."default" "pg_catalog"."text_ops" ASC NULLS LAST,
+  "folder_name" COLLATE "pg_catalog"."default" "pg_catalog"."text_ops" ASC NULLS LAST
+);
+
+-- ----------------------------
+-- Primary Key structure for table hs_folder
+-- ----------------------------
+ALTER TABLE "public"."hs_folder" ADD CONSTRAINT "hs_folder_pkey" PRIMARY KEY ("folder_id");
+
+-- ----------------------------
+-- Indexes structure for table hs_patient
+-- ----------------------------
+CREATE INDEX "idx_hs_patient_medical_no" ON "public"."hs_patient" USING btree (
+  "medical_no" COLLATE "pg_catalog"."default" "pg_catalog"."text_ops" ASC NULLS LAST
+);
+CREATE INDEX "idx_hs_patient_type" ON "public"."hs_patient" USING btree (
+  "patient_type" COLLATE "pg_catalog"."default" "pg_catalog"."text_ops" ASC NULLS LAST
+);
+
+-- ----------------------------
+-- Primary Key structure for table hs_patient
+-- ----------------------------
+ALTER TABLE "public"."hs_patient" ADD CONSTRAINT "hs_patient_pkey" PRIMARY KEY ("id");
 
 -- ----------------------------
 -- Uniques structure for table sys_dict
@@ -800,85 +1051,3 @@ ALTER TABLE "public"."sys_user_role" ADD CONSTRAINT "uk_sys_user_role" UNIQUE ("
 -- Primary Key structure for table sys_user_role
 -- ----------------------------
 ALTER TABLE "public"."sys_user_role" ADD CONSTRAINT "sys_user_role_pkey" PRIMARY KEY ("id");
-
--- ----------------------------
--- Table structure for hs_patient
--- ----------------------------
-DROP TABLE IF EXISTS "public"."hs_patient";
-CREATE TABLE "public"."hs_patient" (
-  "id" varchar(32) COLLATE "pg_catalog"."default" NOT NULL,
-  "patient_type" varchar(20) COLLATE "pg_catalog"."default" NOT NULL,
-  "name" varchar(50) COLLATE "pg_catalog"."default" NOT NULL,
-  "gender" varchar(10) COLLATE "pg_catalog"."default",
-  "age" int2,
-  "medical_no" varchar(64) COLLATE "pg_catalog"."default",
-  "dept" varchar(100) COLLATE "pg_catalog"."default",
-  "bed" varchar(32) COLLATE "pg_catalog"."default",
-  "status" varchar(50) COLLATE "pg_catalog"."default",
-  "admit_date" date,
-  "remark" varchar(500) COLLATE "pg_catalog"."default",
-  "del_flag" int2 NOT NULL DEFAULT 0,
-  "create_by" varchar(32) COLLATE "pg_catalog"."default",
-  "create_time" timestamptz(6) NOT NULL DEFAULT now(),
-  "update_by" varchar(32) COLLATE "pg_catalog"."default",
-  "update_time" timestamptz(6)
-)
-;
-
--- ----------------------------
--- Records of hs_patient
--- ----------------------------
-INSERT INTO "public"."hs_patient" VALUES ('p01zy2026110010000000000000001', 'inpatient', '张建国', '男', 68, 'ZY202611001', '呼吸内科', '301-1', '住院中', '2026-11-20', '', 0, 'system', '2026-11-27 00:00:00+08', NULL, NULL);
-INSERT INTO "public"."hs_patient" VALUES ('p02zy2026110020000000000000001', 'inpatient', '李秀兰', '女', 72, 'ZY202611002', '心内科', '305-2', '住院中', '2026-11-18', '', 0, 'system', '2026-11-27 00:00:00+08', NULL, NULL);
-INSERT INTO "public"."hs_patient" VALUES ('p03zy2026110030000000000000001', 'inpatient', '王志强', '男', 55, 'ZY202611003', '骨科', '402-3', '待手术', '2026-11-22', '', 0, 'system', '2026-11-27 00:00:00+08', NULL, NULL);
-INSERT INTO "public"."hs_patient" VALUES ('p04zy2026110040000000000000001', 'inpatient', '陈静', '女', 43, 'ZY202611004', '神经内科', '208-1', '住院中', '2026-11-15', '', 0, 'system', '2026-11-27 00:00:00+08', NULL, NULL);
-INSERT INTO "public"."hs_patient" VALUES ('p05zy2026100880000000000000001', 'outpatient', '刘芳', '女', 61, 'ZY202610088', '呼吸内科', '-', '已出院', '2026-10-28', '', 0, 'system', '2026-11-27 00:00:00+08', NULL, NULL);
-INSERT INTO "public"."hs_patient" VALUES ('p06zy2026100920000000000000001', 'outpatient', '赵明', '男', 49, 'ZY202610092', '普外科', '-', '已出院', '2026-10-30', '', 0, 'system', '2026-11-27 00:00:00+08', NULL, NULL);
-INSERT INTO "public"."hs_patient" VALUES ('p07zy2026110100000000000000001', 'outpatient', '孙丽', '女', 36, 'ZY202611010', '康复科', '-', '已出院', '2026-11-02', '', 0, 'system', '2026-11-27 00:00:00+08', NULL, NULL);
-INSERT INTO "public"."hs_patient" VALUES ('p08mz2026112010000000000000001', 'clinic', '周杰', '男', 29, 'MZ202611201', '门诊内科', '-', '已接诊', '2026-11-25', '', 0, 'system', '2026-11-27 00:00:00+08', NULL, NULL);
-INSERT INTO "public"."hs_patient" VALUES ('p09mz2026112050000000000000001', 'clinic', '吴婷', '女', 34, 'MZ202611205', '门诊外科', '-', '待接诊', '2026-11-26', '', 0, 'system', '2026-11-27 00:00:00+08', NULL, NULL);
-
--- ----------------------------
--- Indexes structure for table hs_patient
--- ----------------------------
-CREATE INDEX "idx_hs_patient_type" ON "public"."hs_patient" USING btree ("patient_type");
-CREATE INDEX "idx_hs_patient_medical_no" ON "public"."hs_patient" USING btree ("medical_no");
-
--- ----------------------------
--- Primary Key structure for table hs_patient
--- ----------------------------
-ALTER TABLE "public"."hs_patient" ADD CONSTRAINT "hs_patient_pkey" PRIMARY KEY ("id");
-
--- ----------------------------
--- Records of sys_permission (web-front menus)
--- ----------------------------
-INSERT INTO "public"."sys_permission" ("id", "parent_id", "name", "icon", "component", "url", "sort_no", "menu_type", "is_leaf", "is_route", "hidden", "target_app", "status", "del_flag", "create_by", "create_time") VALUES ('w00frontsys000000000000000000000', NULL, '前端系统', 'appstore', 'RouteView', '/web', 0, 'catalog', false, false, true, 'web', 1, 0, 'system', '2026-11-27 00:00:00+08');
-INSERT INTO "public"."sys_permission" ("id", "parent_id", "name", "icon", "component", "url", "sort_no", "menu_type", "is_leaf", "is_route", "hidden", "target_app", "status", "del_flag", "create_by", "create_time") VALUES ('w01home0000000000000000000000000', 'w00frontsys000000000000000000000', '首页', 'home', 'home/Home', '/', 1, 'menu', true, true, false, 'web', 1, 0, 'system', '2026-11-27 00:00:00+08');
-INSERT INTO "public"."sys_permission" ("id", "parent_id", "name", "icon", "component", "url", "sort_no", "menu_type", "is_leaf", "is_route", "hidden", "target_app", "status", "del_flag", "create_by", "create_time") VALUES ('w02patient0000000000000000000000', 'w00frontsys000000000000000000000', '患者管理', 'user', 'patient/PatientList', '/patient', 2, 'menu', true, true, false, 'web', 1, 0, 'system', '2026-11-27 00:00:00+08');
-INSERT INTO "public"."sys_permission" ("id", "parent_id", "name", "perms", "menu_type", "is_leaf", "is_route", "hidden", "target_app", "status", "del_flag", "create_by", "create_time") VALUES ('w02patabin0000000000000000000000', 'w02patient0000000000000000000000', '住院患者Tab', 'sys:patient:tab:inpatient', 'tab', true, false, false, 'web', 1, 0, 'system', '2026-11-27 00:00:00+08');
-INSERT INTO "public"."sys_permission" ("id", "parent_id", "name", "perms", "menu_type", "is_leaf", "is_route", "hidden", "target_app", "status", "del_flag", "create_by", "create_time") VALUES ('w02patabot0000000000000000000000', 'w02patient0000000000000000000000', '出院患者Tab', 'sys:patient:tab:outpatient', 'tab', true, false, false, 'web', 1, 0, 'system', '2026-11-27 00:00:00+08');
-INSERT INTO "public"."sys_permission" ("id", "parent_id", "name", "perms", "menu_type", "is_leaf", "is_route", "hidden", "target_app", "status", "del_flag", "create_by", "create_time") VALUES ('w02patabcl0000000000000000000000', 'w02patient0000000000000000000000', '门诊患者Tab', 'sys:patient:tab:clinic', 'tab', true, false, false, 'web', 1, 0, 'system', '2026-11-27 00:00:00+08');
-INSERT INTO "public"."sys_permission" ("id", "parent_id", "name", "perms", "menu_type", "is_leaf", "is_route", "status", "del_flag", "create_by", "create_time") VALUES ('w02patadd00000000000000000000000', 'w02patient0000000000000000000000', '新增患者', 'sys:patient:add', 'button', true, false, 1, 0, 'system', '2026-11-27 00:00:00+08');
-INSERT INTO "public"."sys_permission" ("id", "parent_id", "name", "perms", "menu_type", "is_leaf", "is_route", "status", "del_flag", "create_by", "create_time") VALUES ('w02patedt00000000000000000000000', 'w02patient0000000000000000000000', '编辑患者', 'sys:patient:edit', 'button', true, false, 1, 0, 'system', '2026-11-27 00:00:00+08');
-INSERT INTO "public"."sys_permission" ("id", "parent_id", "name", "perms", "menu_type", "is_leaf", "is_route", "status", "del_flag", "create_by", "create_time") VALUES ('w02patdel00000000000000000000000', 'w02patient0000000000000000000000', '删除患者', 'sys:patient:delete', 'button', true, false, 1, 0, 'system', '2026-11-27 00:00:00+08');
-
--- ----------------------------
--- Records of sys_role_permission (web-front, target_app=web)
--- ----------------------------
-INSERT INTO "public"."sys_role_permission" ("id", "role_id", "permission_id", "target_app", "create_by", "create_time") VALUES (substr(md5('w00frontsys000000000000000000000' || 'r01admin-web'), 1, 32), 'r01admin00000000000000000000001', 'w00frontsys000000000000000000000', 'web', 'system', '2026-11-27 00:00:00+08');
-INSERT INTO "public"."sys_role_permission" ("id", "role_id", "permission_id", "target_app", "create_by", "create_time") VALUES (substr(md5('w01home0000000000000000000000000' || 'r01admin-web'), 1, 32), 'r01admin00000000000000000000001', 'w01home0000000000000000000000000', 'web', 'system', '2026-11-27 00:00:00+08');
-INSERT INTO "public"."sys_role_permission" ("id", "role_id", "permission_id", "target_app", "create_by", "create_time") VALUES (substr(md5('w02patient0000000000000000000000' || 'r01admin-web'), 1, 32), 'r01admin00000000000000000000001', 'w02patient0000000000000000000000', 'web', 'system', '2026-11-27 00:00:00+08');
-INSERT INTO "public"."sys_role_permission" ("id", "role_id", "permission_id", "target_app", "create_by", "create_time") VALUES (substr(md5('w02patadd00000000000000000000000' || 'r01admin-web'), 1, 32), 'r01admin00000000000000000000001', 'w02patadd00000000000000000000000', 'web', 'system', '2026-11-27 00:00:00+08');
-INSERT INTO "public"."sys_role_permission" ("id", "role_id", "permission_id", "target_app", "create_by", "create_time") VALUES (substr(md5('w02patedt00000000000000000000000' || 'r01admin-web'), 1, 32), 'r01admin00000000000000000000001', 'w02patedt00000000000000000000000', 'web', 'system', '2026-11-27 00:00:00+08');
-INSERT INTO "public"."sys_role_permission" ("id", "role_id", "permission_id", "target_app", "create_by", "create_time") VALUES (substr(md5('w02patdel00000000000000000000000' || 'r01admin-web'), 1, 32), 'r01admin00000000000000000000001', 'w02patdel00000000000000000000000', 'web', 'system', '2026-11-27 00:00:00+08');
-INSERT INTO "public"."sys_role_permission" ("id", "role_id", "permission_id", "target_app", "create_by", "create_time") VALUES (substr(md5('w02patabin0000000000000000000000' || 'r01admin-web'), 1, 32), 'r01admin00000000000000000000001', 'w02patabin0000000000000000000000', 'web', 'system', '2026-11-27 00:00:00+08');
-INSERT INTO "public"."sys_role_permission" ("id", "role_id", "permission_id", "target_app", "create_by", "create_time") VALUES (substr(md5('w02patabot0000000000000000000000' || 'r01admin-web'), 1, 32), 'r01admin00000000000000000000001', 'w02patabot0000000000000000000000', 'web', 'system', '2026-11-27 00:00:00+08');
-INSERT INTO "public"."sys_role_permission" ("id", "role_id", "permission_id", "target_app", "create_by", "create_time") VALUES (substr(md5('w02patabcl0000000000000000000000' || 'r01admin-web'), 1, 32), 'r01admin00000000000000000000001', 'w02patabcl0000000000000000000000', 'web', 'system', '2026-11-27 00:00:00+08');
-
--- 归属端：未显式指定的权限项按 id 前缀补齐（w% = 前台 web，其余 = 后台 web_admin）
-UPDATE "public"."sys_permission" SET "target_app" = 'web' WHERE "id" LIKE 'w%' AND ("target_app" IS NULL OR "target_app" = 'all');
-UPDATE "public"."sys_permission" SET "target_app" = 'web_admin' WHERE "id" NOT LIKE 'w%' AND ("target_app" IS NULL OR "target_app" = 'all');
-
--- 旧库升级：移除已废弃的 web 隐藏父级「前端门户」（隔离已改由 target_app 字段承担）
-DELETE FROM "public"."sys_role_permission" WHERE "permission_id" = 'w00portal00000000000000000000000';
-DELETE FROM "public"."sys_permission" WHERE "id" = 'w00portal00000000000000000000000';

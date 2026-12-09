@@ -420,7 +420,7 @@ ON CONFLICT (id) DO NOTHING;
 
 -- ========== seed: menus ==========
 INSERT INTO sys_permission (id, parent_id, name, perms, icon, component, url, sort_no, menu_type, is_leaf, is_route, create_by) VALUES
-('p01system0000000000000000000001', NULL, '系统管理', NULL, 'setting', 'layouts/RouteView', '/system', 1, 'catalog', false, true, 'system'),
+('p01system0000000000000000000001', NULL, '系统管理', NULL, 'setting', 'RouteView', '/system', 1, 'catalog', false, false, 'system'),
 ('p02org0000000000000000000000001', 'p01system0000000000000000000001', '机构管理', NULL, 'cluster', 'system/OrgList', '/system/org', 1, 'menu', true, true, 'system'),
 ('p03user000000000000000000000001', 'p01system0000000000000000000001', '用户管理', NULL, 'user', 'system/UserList', '/system/user', 2, 'menu', true, true, 'system'),
 ('p04role000000000000000000000001', 'p01system0000000000000000000001', '角色管理', NULL, 'team', 'system/RoleList', '/system/role', 3, 'menu', true, true, 'system'),
@@ -485,6 +485,97 @@ ON CONFLICT (id) DO UPDATE SET
   target_app = EXCLUDED.target_app,
   hidden = EXCLUDED.hidden;
 
+-- ========== file desk (admin) ==========
+DO $$
+BEGIN
+  IF EXISTS (
+    SELECT 1 FROM information_schema.columns
+    WHERE table_schema = 'public' AND table_name = 'hs_folder' AND column_name = 'parent_id'
+  ) AND NOT EXISTS (
+    SELECT 1 FROM information_schema.columns
+    WHERE table_schema = 'public' AND table_name = 'hs_folder' AND column_name = 'folder_id'
+  ) THEN
+    DROP TABLE hs_folder;
+  END IF;
+END $$;
+
+CREATE TABLE IF NOT EXISTS hs_folder (
+  folder_id             varchar(64)  PRIMARY KEY,
+  folder_name           varchar(255) NOT NULL,
+  folder_creation_date  varchar(32)  NOT NULL,
+  folder_creator        varchar(128) NOT NULL,
+  folder_parent         varchar(64),
+  folder_constraint     integer      NOT NULL DEFAULT 0,
+  org_id                varchar(32)  NOT NULL
+);
+CREATE UNIQUE INDEX IF NOT EXISTS uk_hs_folder_parent_name ON hs_folder (folder_parent, folder_name);
+CREATE UNIQUE INDEX IF NOT EXISTS uk_hs_folder_org_root ON hs_folder (org_id) WHERE folder_parent IS NULL;
+CREATE INDEX IF NOT EXISTS idx_hs_folder_org ON hs_folder (org_id);
+
+CREATE TABLE IF NOT EXISTS hs_file_node (
+  file_id               varchar(64)  PRIMARY KEY,
+  file_name             varchar(512) NOT NULL,
+  file_size             varchar(64)  NOT NULL,
+  file_parent_folder    varchar(64)  NOT NULL,
+  file_creation_date    varchar(32)  NOT NULL,
+  file_creator          varchar(128) NOT NULL,
+  file_path             varchar(512) NOT NULL,
+  org_id                varchar(32)  NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_hs_file_parent ON hs_file_node (file_parent_folder);
+CREATE INDEX IF NOT EXISTS idx_hs_file_org ON hs_file_node (org_id);
+CREATE INDEX IF NOT EXISTS idx_hs_file_name ON hs_file_node (file_name);
+
+CREATE TABLE IF NOT EXISTS hs_file_chain (
+  chain_key   varchar(128) PRIMARY KEY,
+  file_id     varchar(64)  NOT NULL,
+  created_at  timestamptz  NOT NULL DEFAULT now(),
+  expire_at   timestamptz
+);
+
+CREATE TABLE IF NOT EXISTS hs_download_key (
+  download_key varchar(128) PRIMARY KEY,
+  file_id      varchar(64)  NOT NULL,
+  created_at   timestamptz  NOT NULL DEFAULT now(),
+  expire_at    timestamptz
+);
+
+CREATE TABLE IF NOT EXISTS hs_file_property (
+  propertie_key   varchar(128) PRIMARY KEY,
+  propertie_value text
+);
+
+INSERT INTO sys_permission (id, parent_id, name, icon, component, url, sort_no, menu_type, is_leaf, is_route, hidden, target_app, status, create_by) VALUES
+('p09file0000000000000000000000001', 'p01system0000000000000000000001', '文件管理', 'folder', 'file/FileManager', '/file', 7, 'menu', true, true, false, 'web_admin', 1, 'system')
+ON CONFLICT (id) DO UPDATE SET
+  parent_id = EXCLUDED.parent_id,
+  name = EXCLUDED.name,
+  icon = EXCLUDED.icon,
+  component = EXCLUDED.component,
+  url = EXCLUDED.url,
+  sort_no = EXCLUDED.sort_no,
+  menu_type = EXCLUDED.menu_type,
+  is_leaf = EXCLUDED.is_leaf,
+  is_route = EXCLUDED.is_route,
+  hidden = EXCLUDED.hidden,
+  target_app = EXCLUDED.target_app,
+  status = EXCLUDED.status;
+
+INSERT INTO sys_permission (id, parent_id, name, perms, menu_type, is_leaf, is_route, hidden, target_app, status, create_by) VALUES
+('p09fldadd00000000000000000000001', 'p09file0000000000000000000000001', '新建文件夹', 'file:folder:add', 'button', true, false, false, 'web_admin', 1, 'system'),
+('p09upload00000000000000000000001', 'p09file0000000000000000000000001', '上传文件', 'file:upload', 'button', true, false, false, 'web_admin', 1, 'system'),
+('p09rename00000000000000000000001', 'p09file0000000000000000000000001', '重命名', 'file:rename', 'button', true, false, false, 'web_admin', 1, 'system'),
+('p09delete00000000000000000000001', 'p09file0000000000000000000000001', '删除', 'file:delete', 'button', true, false, false, 'web_admin', 1, 'system'),
+('p09downld00000000000000000000001', 'p09file0000000000000000000000001', '下载', 'file:download', 'button', true, false, false, 'web_admin', 1, 'system'),
+('p09movecp00000000000000000000001', 'p09file0000000000000000000000001', '移动复制', 'file:move', 'button', true, false, false, 'web_admin', 1, 'system')
+ON CONFLICT (id) DO UPDATE SET
+  parent_id = EXCLUDED.parent_id,
+  name = EXCLUDED.name,
+  perms = EXCLUDED.perms,
+  menu_type = EXCLUDED.menu_type,
+  target_app = EXCLUDED.target_app,
+  status = EXCLUDED.status;
+
 -- 归属端：未显式指定的权限项按 id 前缀补齐（w% = 前台 web，其余 = 后台 web_admin）
 UPDATE sys_permission SET target_app = 'web'
 WHERE id LIKE 'w%' AND (target_app IS NULL OR target_app = 'all');
@@ -526,5 +617,10 @@ ON CONFLICT (id) DO NOTHING;
 -- 旧库升级：移除已废弃的 web 隐藏父级「前端门户」（隔离已改由 target_app 字段承担）
 DELETE FROM sys_role_permission WHERE permission_id = 'w00portal00000000000000000000000';
 DELETE FROM sys_permission WHERE id = 'w00portal00000000000000000000000';
+
+-- 系统管理与「前端系统」相同：隐藏的一级目录，只作为 RouteView，侧边栏只展示子菜单
+UPDATE sys_permission
+SET hidden = true, is_route = false, is_leaf = false, component = 'RouteView', menu_type = 'catalog'
+WHERE id = 'p01system0000000000000000000001';
 
 COMMIT;
