@@ -3,7 +3,7 @@ plugins {
     id 'io.spring.dependency-management'
 }
 
-description = '前后端管理系统 Spring Boot application'
+description = '前后端管理系统'
 
 bootJar {
     version = ''
