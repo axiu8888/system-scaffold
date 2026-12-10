@@ -3,6 +3,8 @@ import vue from '@vitejs/plugin-vue'
 import { fileURLToPath, URL } from 'node:url'
 
 const prefix = 'webAdmin'//前缀
+const apiHost = '127.0.0.1'//远程接口IP
+// const apiHost = '192.168.1.92'//远程接口IP
 
 export default defineConfig({
   plugins: [vue()],
@@ -20,8 +22,7 @@ export default defineConfig({
     // history 模式刷新深链时回退到 index.html（Vite 默认已支持，显式写明）
     proxy: {
       '/api': {
-        // target: 'http://192.168.1.92:80',
-        target: 'http://127.0.0.1:8080',
+        target: `http://${apiHost}:80`,
         changeOrigin: true,
       },
     },

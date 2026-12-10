@@ -4,6 +4,8 @@ import { fileURLToPath, URL } from 'node:url'
 
 
 const prefix = 'web'//前缀
+const apiHost = '127.0.0.1'//远程接口IP
+// const apiHost = '192.168.1.92'//远程接口IP
 
 export default defineConfig({
   plugins: [vue()],
@@ -20,8 +22,7 @@ export default defineConfig({
     port: 4001,
     proxy: {
       '/api': {
-        // target: 'http://192.168.1.92:80',
-        target: 'http://127.0.0.1:8080',
+        target: `http://${apiHost}:80`,
         changeOrigin: true,
       },
     },
