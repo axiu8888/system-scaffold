@@ -50,6 +50,15 @@ public class SysDictItemController {
         return R.ok("编辑成功", null);
     }
 
+    @Operation(summary = "启用/停用字典项", description = "停用后该项不再进入缓存，前端下拉不可选")
+    @PutMapping("/changeStatus")
+    public R<?> changeStatus(
+            @Parameter(description = "字典项 ID") @RequestParam String id,
+            @Parameter(description = "状态：1 启用，0 停用") @RequestParam Integer status) {
+        dictService.changeItemStatus(id, status);
+        return R.ok("操作成功", null);
+    }
+
     @Operation(summary = "删除字典项", description = "删除指定字典项")
     @DeleteMapping("/delete")
     public R<?> delete(

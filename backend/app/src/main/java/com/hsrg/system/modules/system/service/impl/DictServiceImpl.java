@@ -61,6 +61,9 @@ public class DictServiceImpl implements DictService {
             throw new BizException("字典编码已存在");
         }
         dict.setId(IdUtils.simpleUuid());
+        if (dict.getStatus() == null) {
+            dict.setStatus(1);
+        }
         if (dict.getDelFlag() == null) {
             dict.setDelFlag(0);
         }
@@ -70,6 +73,15 @@ public class DictServiceImpl implements DictService {
 
     @Override
     public void edit(SysDict dict) {
+        dictMapper.updateById(dict);
+        refreshCache();
+    }
+
+    @Override
+    public void changeDictStatus(String id, Integer status) {
+        SysDict dict = new SysDict();
+        dict.setId(id);
+        dict.setStatus(status);
         dictMapper.updateById(dict);
         refreshCache();
     }
@@ -114,7 +126,10 @@ public class DictServiceImpl implements DictService {
         if (cached != null) {
             return cached;
         }
-        List<SysDict> dicts = dictMapper.selectList(new LambdaQueryWrapper<>());
+        // 字典本身被停用（status=0）时，其下所有项都不进入缓存；
+        // 数据库旧数据 status 为 NULL 时按启用处理，避免升级脚本遗漏导致字典整体消失。
+        List<SysDict> dicts = dictMapper.selectList(new LambdaQueryWrapper<SysDict>()
+                .and(w -> w.isNull(SysDict::getStatus).or().eq(SysDict::getStatus, 1)));
         List<SysDictItem> items = dictItemMapper.selectList(new LambdaQueryWrapper<SysDictItem>()
                 .eq(SysDictItem::getStatus, 1)
                 .orderByAsc(SysDictItem::getSortOrder));
@@ -223,6 +238,15 @@ public class DictServiceImpl implements DictService {
         if (!dictItemCheck(item.getDictId(), item.getItemValue(), item.getId())) {
             throw new BizException("字典项值已存在");
         }
+        dictItemMapper.updateById(item);
+        refreshCache();
+    }
+
+    @Override
+    public void changeItemStatus(String id, Integer status) {
+        SysDictItem item = new SysDictItem();
+        item.setId(id);
+        item.setStatus(status);
         dictItemMapper.updateById(item);
         refreshCache();
     }

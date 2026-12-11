@@ -171,6 +171,8 @@ public class SysPermissionServiceImpl extends ServiceImpl<SysPermissionMapper, S
             meta.put("icon", p.getIcon());
             meta.put("keepAlive", p.getKeepAlive());
             meta.put("hidden", p.getHidden());
+            // alwaysShow：false 表示仅一个子菜单时自动隐藏父级；null 按 true 处理（维持现状）
+            meta.put("alwaysShow", p.getAlwaysShow() == null || p.getAlwaysShow());
             meta.put("elementType", p.getMenuType());
             meta.put("targetApp", p.getTargetApp());
             meta.put("perms", p.getPerms());

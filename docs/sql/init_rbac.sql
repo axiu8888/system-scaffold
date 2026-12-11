@@ -10,6 +10,7 @@ CREATE TABLE IF NOT EXISTS sys_dict (
   dict_code     varchar(64)  NOT NULL,
   description   varchar(255),
   type          smallint     DEFAULT 0,
+  status        smallint     NOT NULL DEFAULT 1,
   del_flag      smallint     NOT NULL DEFAULT 0,
   create_by     varchar(32),
   create_time   timestamptz  NOT NULL DEFAULT now(),

@@ -24,6 +24,10 @@ export function deleteDict(id: string) {
   return request.delete<ApiResult>('/sys/dict/delete', { params: { id } })
 }
 
+export function changeDictStatus(id: string, status: number) {
+  return request.put<ApiResult>('/sys/dict/changeStatus', null, { params: { id, status } })
+}
+
 export function listDictItems(params?: { dictId?: string; pageNo?: number; pageSize?: number }) {
   return request.get<ApiResult>('/sys/dictItem/list', { params })
 }
@@ -38,6 +42,10 @@ export function updateDictItem(data: Record<string, unknown>) {
 
 export function deleteDictItem(id: string) {
   return request.delete<ApiResult>('/sys/dictItem/delete', { params: { id } })
+}
+
+export function changeItemStatus(id: string, status: number) {
+  return request.put<ApiResult>('/sys/dictItem/changeStatus', null, { params: { id, status } })
 }
 
 export function getDictItems(dictCode: string) {

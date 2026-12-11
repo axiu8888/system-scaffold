@@ -108,10 +108,17 @@ function toMenuItems(nodes: MenuNode[]): Array<Record<string, unknown>> {
   for (const node of nodes) {
     const type = String(node.meta?.elementType || '')
     if (type === 'tab' || type === 'button') continue
+    // children 是过滤掉 button/tab/隐藏项后的可见子菜单，计数以它为准
     const children = node.children?.length ? toMenuItems(node.children) : undefined
     // 隐藏的一级目录（如系统管理）不出现在侧边栏，子菜单提升到当前层级
     if (isHiddenMenu(node)) {
       if (children?.length) items.push(...children)
+      continue
+    }
+    // alwaysShow === false 且只有一个可见子菜单时，自动隐藏父级、子项提升
+    // undefined / true 维持原样（显示父级），避免旧数据导致菜单结构突变
+    if (node.meta?.alwaysShow === false && children?.length === 1) {
+      items.push(...children)
       continue
     }
     const key = resolveMenuKey(node)

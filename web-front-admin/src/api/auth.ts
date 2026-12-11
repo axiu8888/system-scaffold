@@ -32,6 +32,7 @@ export interface MenuNode {
     icon?: string
     keepAlive?: boolean
     hidden?: boolean
+    alwaysShow?: boolean
     [key: string]: unknown
   }
   children?: MenuNode[]

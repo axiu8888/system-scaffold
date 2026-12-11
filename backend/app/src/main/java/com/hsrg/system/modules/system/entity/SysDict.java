@@ -23,4 +23,7 @@ public class SysDict extends BaseLogicEntity {
 
     @Schema(description = "字典类型：0 字符串，1 数字等")
     private Integer type;
+
+    @Schema(description = "状态：1 启用，0 停用；停用后该字典所有项不进入缓存")
+    private Integer status;
 }

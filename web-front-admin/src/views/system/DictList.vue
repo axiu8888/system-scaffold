@@ -39,6 +39,16 @@
             <template v-if="column.key === 'index'">
               {{ (dictPagination.current - 1) * dictPagination.pageSize + index + 1 }}
             </template>
+            <template v-else-if="column.key === 'status'">
+              <a-switch
+                :checked="record.status !== 0"
+                checked-children="启用"
+                un-checked-children="停用"
+                size="small"
+                @click.stop
+                @change="(checked: boolean) => toggleDictStatus(record, checked)"
+              />
+            </template>
             <template v-else-if="column.key === 'action'">
               <a-space>
                 <a @click.stop="openDictModal(record)">编辑</a>
@@ -72,6 +82,16 @@
             <template v-if="column.key === 'index'">
               {{ (itemPagination.current - 1) * itemPagination.pageSize + index + 1 }}
             </template>
+            <template v-else-if="column.key === 'status'">
+              <a-switch
+                :checked="record.status !== 0"
+                checked-children="启用"
+                un-checked-children="停用"
+                size="small"
+                @click.stop
+                @change="(checked: boolean) => toggleItemStatus(record, checked)"
+              />
+            </template>
             <template v-else-if="column.key === 'action'">
               <a-space>
                 <a @click="openItemModal(record)">编辑</a>
@@ -103,6 +123,14 @@
               <a-textarea v-model:value="dictForm.description" :rows="5" />
             </a-form-item>
           </a-col>
+          <a-col :span="24">
+            <a-form-item label="状态" name="status">
+              <a-radio-group v-model:value="dictForm.status">
+                <a-radio :value="1">启用</a-radio>
+                <a-radio :value="0">停用</a-radio>
+              </a-radio-group>
+            </a-form-item>
+          </a-col>
         </a-row>
       </a-form>
     </a-modal>
@@ -125,6 +153,14 @@
               <a-input-number v-model:value="itemForm.sortOrder" style="width: 100%" />
             </a-form-item>
           </a-col>
+          <a-col :span="24">
+            <a-form-item label="状态" name="status">
+              <a-radio-group v-model:value="itemForm.status">
+                <a-radio :value="1">启用</a-radio>
+                <a-radio :value="0">停用</a-radio>
+              </a-radio-group>
+            </a-form-item>
+          </a-col>
         </a-row>
       </a-form>
     </a-modal>
@@ -141,10 +177,12 @@ import {
   createDict,
   updateDict,
   deleteDict,
+  changeDictStatus,
   listDictItems,
   createDictItem,
   updateDictItem,
   deleteDictItem,
+  changeItemStatus,
 } from '@/api/dict'
 
 interface DictRow {
@@ -152,6 +190,7 @@ interface DictRow {
   dictName?: string
   dictCode?: string
   description?: string
+  status?: number
 }
 
 interface ItemRow {
@@ -160,6 +199,7 @@ interface ItemRow {
   itemText?: string
   itemValue?: string
   sortOrder?: number
+  status?: number
 }
 
 const dictLoading = ref(false)
@@ -194,6 +234,7 @@ const dictColumns: TableColumnsType = [
   { title: '序号', key: 'index', width: 64, align: 'center' },
   { title: '名称', dataIndex: 'dictName', key: 'dictName' },
   { title: '编码', dataIndex: 'dictCode', key: 'dictCode' },
+  { title: '状态', key: 'status', width: 88, align: 'center' },
   { title: '操作', key: 'action', width: 120 },
 ]
 
@@ -202,6 +243,7 @@ const itemColumns: TableColumnsType = [
   { title: '文本', dataIndex: 'itemText', key: 'itemText' },
   { title: '值', dataIndex: 'itemValue', key: 'itemValue' },
   { title: '排序', dataIndex: 'sortOrder', key: 'sortOrder', width: 80 },
+  { title: '状态', key: 'status', width: 88, align: 'center' },
   { title: '操作', key: 'action', width: 120 },
 ]
 
@@ -275,8 +317,15 @@ function selectDict(record: DictRow) {
 }
 
 function openDictModal(record?: DictRow) {
-  Object.assign(dictForm, { id: undefined, dictName: '', dictCode: '', description: '' }, record || {})
+  Object.assign(dictForm, { id: undefined, dictName: '', dictCode: '', description: '', status: 1 }, record || {})
   dictVisible.value = true
+}
+
+async function toggleDictStatus(record: DictRow, checked: boolean) {
+  if (!record.id) return
+  await changeDictStatus(record.id, checked ? 1 : 0)
+  record.status = checked ? 1 : 0
+  message.success(checked ? '已启用' : '已停用')
 }
 
 async function saveDict() {
@@ -306,10 +355,17 @@ async function removeDict(id?: string) {
 function openItemModal(record?: ItemRow) {
   Object.assign(
     itemForm,
-    { id: undefined, itemText: '', itemValue: '', sortOrder: 0, dictId: currentDict.value?.id },
+    { id: undefined, itemText: '', itemValue: '', sortOrder: 0, status: 1, dictId: currentDict.value?.id },
     record || {},
   )
   itemVisible.value = true
+}
+
+async function toggleItemStatus(record: ItemRow, checked: boolean) {
+  if (!record.id) return
+  await changeItemStatus(record.id, checked ? 1 : 0)
+  record.status = checked ? 1 : 0
+  message.success(checked ? '已启用' : '已停用')
 }
 
 async function saveItem() {

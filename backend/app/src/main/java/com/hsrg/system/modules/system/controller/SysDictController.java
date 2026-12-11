@@ -71,6 +71,15 @@ public class SysDictController {
         return R.ok("编辑成功", null);
     }
 
+    @Operation(summary = "启用/停用字典", description = "停用后该字典的所有项不再进入缓存，前端下拉不可用")
+    @PutMapping("/changeStatus")
+    public R<?> changeStatus(
+            @Parameter(description = "字典 ID") @RequestParam String id,
+            @Parameter(description = "状态：1 启用，0 停用") @RequestParam Integer status) {
+        dictService.changeDictStatus(id, status);
+        return R.ok("操作成功", null);
+    }
+
     @Operation(summary = "删除字典", description = "删除字典及其关联项（业务侧处理）")
     @DeleteMapping("/delete")
     public R<?> delete(

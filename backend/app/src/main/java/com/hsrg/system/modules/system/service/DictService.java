@@ -16,6 +16,9 @@ public interface DictService {
 
     void edit(SysDict dict);
 
+    /** 启用/停用字典，false 后该字典所有项不再进入缓存 */
+    void changeDictStatus(String id, Integer status);
+
     void delete(String id);
 
     void deleteBatch(List<String> ids);
@@ -33,6 +36,9 @@ public interface DictService {
     void addItem(SysDictItem item);
 
     void editItem(SysDictItem item);
+
+    /** 启用/停用字典项 */
+    void changeItemStatus(String id, Integer status);
 
     void deleteItem(String id);
 

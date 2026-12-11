@@ -192,6 +192,12 @@
                 <a-switch v-model:checked="form.hidden" />
               </a-form-item>
             </a-col>
+            <a-col :span="12">
+              <a-form-item label="单子菜单时隐藏父级">
+                <a-switch v-model:checked="autoHideOnlyChild" />
+                <span class="form-tip">开启后本菜单仅剩一个子菜单时，自动隐藏本菜单并把子项上提</span>
+              </a-form-item>
+            </a-col>
           </template>
 
           <a-col v-if="isButtonType(form.menuType)" :span="24">
@@ -240,6 +246,7 @@ interface PermRow {
   targetApp?: string
   isRoute?: boolean
   hidden?: boolean
+  alwaysShow?: boolean
   internalOrExternal?: boolean
   children?: PermRow[]
 }
@@ -271,8 +278,18 @@ const form = reactive<PermRow>({
   targetApp: 'all',
   isRoute: true,
   hidden: false,
+  alwaysShow: true,
   sortNo: 1,
   internalOrExternal: false,
+})
+
+// 表单开关语义：「单子菜单时隐藏父级」= alwaysShow 取反
+// 后端 alwaysShow 默认 true（始终显示父级），null 也归一为 true
+const autoHideOnlyChild = computed<boolean>({
+  get: () => form.alwaysShow === false,
+  set: (v: boolean) => {
+    form.alwaysShow = !v
+  },
 })
 
 const componentOptions = computed(() => {
@@ -501,6 +518,7 @@ function openModal(record?: PermRow, asChild = false) {
     targetApp: 'all',
     isRoute: true,
     hidden: false,
+    alwaysShow: true,
     internalOrExternal: false,
   })
   openMode.value = 'internal'
@@ -522,6 +540,7 @@ function openModal(record?: PermRow, asChild = false) {
       targetApp: record.targetApp || 'all',
       isRoute: record.isRoute !== false,
       hidden: !!record.hidden,
+      alwaysShow: record.alwaysShow !== false,
       internalOrExternal: !!record.internalOrExternal,
     })
     openMode.value = detectOpenMode(record)
@@ -630,5 +649,10 @@ onMounted(async () => {
   width: 16px;
   height: 16px;
   object-fit: contain;
+}
+.form-tip {
+  margin-left: 8px;
+  color: #8c8c8c;
+  font-size: 12px;
 }
 </style>
