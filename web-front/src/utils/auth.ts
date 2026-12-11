@@ -1,4 +1,4 @@
-const TOKEN_KEY = 'scaffold_token'
+const TOKEN_KEY = 'token'
 
 export function getToken(): string | null {
   return localStorage.getItem(TOKEN_KEY)

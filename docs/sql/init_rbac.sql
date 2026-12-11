@@ -342,6 +342,40 @@ CREATE TABLE IF NOT EXISTS sys_recycle_archive (
   restored_by     varchar(32)
 );
 
+-- ========== log ==========
+-- 审计日志：操作日志（log_type=oper）与登录日志（log_type=login）合并为一张表
+-- 操作日志只记写请求；登录日志记登录、登出与失败原因，用于排查暴力破解；异步落库，不做逻辑删除
+CREATE TABLE IF NOT EXISTS sys_audit_log (
+  id              varchar(32)  PRIMARY KEY,
+  log_type        varchar(16)  NOT NULL DEFAULT 'oper',
+  title           varchar(100) NOT NULL DEFAULT '',
+  business_type   varchar(20)  NOT NULL DEFAULT 'OTHER',
+  method          varchar(200),
+  request_method  varchar(10),
+  request_url     varchar(500),
+  request_param   text,
+  response_body   text,
+  status          smallint     NOT NULL DEFAULT 0,
+  error_msg       text,
+  cost_time       bigint,
+  user_id         varchar(32),
+  username        varchar(64),
+  real_name       varchar(64),
+  org_id          varchar(32),
+  ip              varchar(64),
+  location        varchar(100),
+  browser         varchar(64),
+  os              varchar(64),
+  user_agent      varchar(500),
+  msg             varchar(500),
+  trace_id        varchar(32),
+  create_time     timestamptz  NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS idx_sys_audit_log_time ON sys_audit_log(create_time DESC);
+CREATE INDEX IF NOT EXISTS idx_sys_audit_log_type_time ON sys_audit_log(log_type, create_time DESC);
+CREATE INDEX IF NOT EXISTS idx_sys_audit_log_org ON sys_audit_log(org_id, create_time DESC);
+CREATE INDEX IF NOT EXISTS idx_sys_audit_log_user ON sys_audit_log(username, create_time DESC);
+
 -- ========== seed: dict ==========
 INSERT INTO sys_dict (id, dict_name, dict_code, description, create_by) VALUES
 ('d01orgcategory00000000000000001', '机构类型', 'org_category', '根机构/医院/科室/病区', 'system'),
@@ -427,7 +461,8 @@ INSERT INTO sys_permission (id, parent_id, name, perms, icon, component, url, so
 ('p05menu000000000000000000000001', 'p01system0000000000000000000001', '菜单管理', NULL, 'menu', 'system/PermissionList', '/system/permission', 4, 'menu', true, true, 'system'),
 ('p06dict000000000000000000000001', 'p01system0000000000000000000001', '字典管理', NULL, 'book', 'system/DictList', '/system/dict', 5, 'menu', true, true, 'system'),
 ('p08job0000000000000000000000001', 'p01system0000000000000000000001', '调度任务', NULL, 'schedule', 'system/JobList', '/system/job', 6, 'menu', true, true, 'system'),
-('p07recycle000000000000000000001', 'p01system0000000000000000000001', '数据回收站', NULL, 'delete', 'system/RecycleList', '/system/recycle', 100, 'menu', true, true, 'system')
+('p07recycle000000000000000000001', 'p01system0000000000000000000001', '数据回收站', NULL, 'delete', 'system/RecycleList', '/system/recycle', 100, 'menu', true, true, 'system'),
+('p09auditlog000000000000000000000', 'p01system0000000000000000000001', '审计日志', NULL, 'file-search', 'system/AuditLogList', '/system/log', 7, 'menu', true, true, 'system')
 ON CONFLICT (id) DO NOTHING;
 
 -- buttons
@@ -444,7 +479,9 @@ INSERT INTO sys_permission (id, parent_id, name, perms, menu_type, is_leaf, is_r
 ('p08jobedit000000000000000000001', 'p08job0000000000000000000000001', '编辑任务', 'sys:job:edit', 'button', true, false, 1, 'system'),
 ('p08jobdel0000000000000000000001', 'p08job0000000000000000000000001', '删除任务', 'sys:job:delete', 'button', true, false, 1, 'system'),
 ('p08jobrun0000000000000000000001', 'p08job0000000000000000000000001', '执行一次', 'sys:job:run', 'button', true, false, 1, 'system'),
-('p08jobpause00000000000000000001', 'p08job0000000000000000000000001', '启停任务', 'sys:job:status', 'button', true, false, 1, 'system')
+('p08jobpause00000000000000000001', 'p08job0000000000000000000000001', '启停任务', 'sys:job:status', 'button', true, false, 1, 'system'),
+('p09auditdel000000000000000000000', 'p09auditlog000000000000000000000', '删除审计日志', 'sys:log:remove', 'button', true, false, 1, 'system'),
+('p09auditcln000000000000000000000', 'p09auditlog000000000000000000000', '清空审计日志', 'sys:log:clean', 'button', true, false, 1, 'system')
 ON CONFLICT (id) DO NOTHING;
 
 -- ========== seed: web-front menus (target_app = web) ==========

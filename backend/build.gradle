@@ -3,7 +3,7 @@ plugins {
     id 'io.spring.dependency-management' version '1.1.5' apply false
 }
 
-group = 'com.hsrg.scaffold'
+group = 'com.hsrg.system'
 version = '1.0.0-SNAPSHOT'
 description = '前后端管理系统 Backend'
 

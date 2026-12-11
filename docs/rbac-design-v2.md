@@ -55,7 +55,7 @@
 **判定来源是配置，不是写死在代码里的用户名。**
 
 ```yaml
-scaffold:
+system:
   security:
     # 超级管理员用户名列表（可配多个；改配置 + 重启或热刷新即生效）
     super-admins:
@@ -67,11 +67,11 @@ scaffold:
 
 | 项 | 约定 |
 |----|------|
-| 判定 | `SecurityUtils.isSuperAdmin()`：当前登录用户名 ∈ `scaffold.security.super-admins` |
+| 判定 | `SecurityUtils.isSuperAdmin()`：当前登录用户名 ∈ `system.security.super-admins` |
 | 能力 | 跨机构看全部数据；跳过机构权限池与数据规则；可操作回收站强制清理等 |
 | 种子数据 | 初始化 SQL **可选**插入用户 `admin`（方便开箱），但是否算超管 **只看配置** |
 | 角色 | 可保留平台角色 `ROLE_ADMIN` 便于菜单全量授权；**超管身份以配置为准**，避免仅靠角色码写死 |
-| 运维 | 新增/撤销超管 = 改配置，无需改代码；生产建议配合配置中心或环境变量 `SCAFFOLD_SECURITY_SUPER_ADMINS` |
+| 运维 | 新增/撤销超管 = 改配置，无需改代码；生产建议配合配置中心或环境变量 `SYSTEM_SECURITY_SUPER_ADMINS` |
 
 > 库里的 `ROLE_ADMIN` 与配置超管可同时存在：配置超管一定全能；仅有 `ROLE_ADMIN` 角色但未进配置的账号，按普通平台角色走菜单授权（仍建议生产只把真正超管写进配置）。
 
@@ -196,7 +196,7 @@ CREATE INDEX idx_recycle_archive_group ON sys_recycle_archive(cascade_group);
 ### 4.4 配置项
 
 ```yaml
-scaffold:
+system:
   recycle:
     retain-days: 60          # 逻辑删除后保留天数，可配置
     archive-enabled: true    # 超期是否归档并物理删业务行
@@ -376,7 +376,7 @@ CREATE TABLE sys_user_role (
 | 用户 | `admin` / 初始密码默认 `Admin@123`（可改） |
 | 角色 | `ROLE_ADMIN`，`scope_type=0`，`org_id` 空（便于挂全量菜单） |
 | 绑定 | admin ↔ ROLE_ADMIN |
-| 配置 | `scaffold.security.super-admins: [admin]` |
+| 配置 | `system.security.super-admins: [admin]` |
 
 ### 5.5 权限菜单 / 角色权限 / 数据规则
 
@@ -726,7 +726,7 @@ CREATE UNIQUE INDEX uk_sys_org_role_perm
 
 ## 8. 默认约定（未再反对则按此实现）
 
-1. 开箱用户 `admin` 初始密码 `Admin@123`；超管名单以配置 `scaffold.security.super-admins` 为准。  
+1. 开箱用户 `admin` 初始密码 `Admin@123`；超管名单以配置 `system.security.super-admins` 为准。  
 2. 删机构时，**仅属于该机构**的用户一并逻辑删除进回收站；还属于其他机构的只解绑。  
 3. 首次登录强制改密：本期不做（后续可加）。
 

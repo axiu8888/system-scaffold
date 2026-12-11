@@ -16,7 +16,7 @@
 backend/
 ├── settings.gradle          # include :app, :base:core
 ├── build.gradle             # 统一版本（Boot 3.2.5 等）
-├── app/                     # 业务与启动入口 com.hsrg.scaffold.ScaffoldApplication
+├── app/                     # 业务与启动入口 com.hsrg.system.Application
 └── base/core/               # 基础能力（@EnableSwaggerApi、@EnableHttpLoggingHandler 等）
 ```
 
@@ -35,9 +35,9 @@ gradle-local.bat :app:bootRun
 关键配置项：
 
 ```yaml
-scaffold.security.jwt.header: Authorization   # Bearer Token
-scaffold.security.super-admins: [admin]
-scaffold.recycle.retain-days: 60
+system.security.jwt.header: Authorization   # Bearer Token
+system.security.super-admins: [admin]
+system.recycle.retain-days: 60
 spring.aop.http-logging.print: true       # 请求日志
 ```
 
@@ -130,7 +130,7 @@ function resetQuery() {
 ## 包结构约定（后端业务）
 
 ```
-com.hsrg.scaffold.modules.<域>/
+com.hsrg.system.modules.<域>/
   controller/
   service/ + service/impl/
   mapper/

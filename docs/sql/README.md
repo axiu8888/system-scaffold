@@ -2,24 +2,38 @@
 
 | 脚本 | 用途 |
 |------|------|
-| [init_rbac.sql](init_rbac.sql) | **全新库**一键初始化：表结构 + 字典/菜单/超管种子 + Quartz 示例任务 |
-| [public.sql](public.sql) | 全量导出（含运行期数据），仅作对照；正式初始化请用 `init_rbac.sql` |
+| [public.sql](public.sql) | **唯一实际使用的脚本**：全量导出（表结构 + 索引约束 + 种子 + 运行期数据），新库、存量库都用它 |
+| [init_rbac.sql](init_rbac.sql) | 全新库一键初始化（`IF NOT EXISTS` / `ON CONFLICT` 幂等写法），与 `public.sql` 保持一致，作为精简版参考 |
+
+## 维护约定（改表必读）
+
+**任何表结构、索引、字典/菜单/按钮种子的改动，只维护两个文件，不要再新建增量/升级脚本：**
+
+1. `public.sql`（**主用**）—— 同步完整快照：
+   - 表结构放在文件前段（按表名字典序，`DROP TABLE IF EXISTS` + `CREATE TABLE "public"."xxx"`），并补齐 `-- Records of xxx` 段（无数据就留空占位）；
+   - 主键/索引/唯一约束放在文件后段对应的 `-- Primary Key structure` / `-- Indexes structure` 块里，同样按表名字典序；
+   - 种子数据（如新增菜单、按钮权限、角色授权）追加到对应 `Records of` 段的末尾；`ROLE_ADMIN` 的授权主键用 `substr(md5(权限ID || 'r01admin'), 1, 32)` 生成，与 `init_rbac.sql` 保持一致。
+2. `init_rbac.sql` —— 用 `IF NOT EXISTS` / `ON CONFLICT DO NOTHING` / `DO UPDATE` 写成可重复执行的形态，保证与 `public.sql` 的表、种子一致。
+
+> `public.sql` 由 Navicat 从实库导出，字段写成 `varchar(32) COLLATE "pg_catalog"."default"`、`int2`/`int8`、布尔用 `'t'`/`'f'`、时间用 `timestamptz(6)`。手改时请沿用这套写法，不要混入 `init_rbac.sql` 的简写风格，否则 diff 噪音很大，也容易漏掉约束块。
+>
+> 存量库升级也直接执行 `public.sql`（`DROP TABLE` + `CREATE` 为主，执行前确认数据可重建），不要再单独写 `xxx_upgrade.sql`。
 
 ## 全新环境
 
 ```bash
 createdb scaffold
-psql -h 127.0.0.1 -U postgres -d scaffold -f docs/sql/init_rbac.sql
+psql -h 127.0.0.1 -U postgres -d scaffold -f docs/sql/public.sql
 ```
 
-脚本使用 `IF NOT EXISTS` / `ON CONFLICT`，可重复执行。已有库升级时需重跑本脚本以补齐 `sys_permission.target_app` 列及归属端数据（脚本末尾的 `UPDATE ... WHERE target_app = 'all'` 是幂等的）。
+`public.sql` 以 `DROP TABLE IF EXISTS` + `CREATE TABLE` 为主，执行即得到与当前开发库一致的完整结构、种子和示例数据。若只想快速起一个干净库、不要运行期数据，可改用 `init_rbac.sql`（幂等、只建必要结构 + 种子）。
 
 ## 默认数据（RBAC）
 
 - 用户：`admin` / `Admin@123`
 - 角色：`ROLE_ADMIN`（种子菜单全量授权）
 - 根机构：`平台根机构`（`org_category=root`，`parent_id=0`）
-- 超管判定以配置 `scaffold.security.super-admins` 为准，不仅依赖角色码
+- 超管判定以配置 `system.security.super-admins` 为准，不仅依赖角色码
 
 ## 多端与 Tab 权限种子
 
@@ -30,3 +44,18 @@ psql -h 127.0.0.1 -U postgres -d scaffold -f docs/sql/init_rbac.sql
   - `sys:patient:tab:outpatient`（出院患者）
   - `sys:patient:tab:clinic`（门诊患者）
 - 上述 web 权限均以 `target_app='web'` 授权给 `ROLE_ADMIN`；后台授权排除了 `id LIKE 'w%'`。
+
+## 日志表
+
+| 表 | 说明 |
+|----|------|
+| `sys_audit_log` | 审计日志。操作日志与登录日志合并为一张表，`log_type` 区分类型 |
+
+- `log_type=oper`：`OperLogAspect` 切所有标注 `@AopWebPointCut` 的控制器，默认只记 POST/PUT/PATCH/DELETE，标题取 `@Operation(summary)`；异步落库，`trace_id` 可回查服务端文件日志。
+- `log_type=login`：登录成功、失败（含密码错误）、登出三类事件，`business_type=LOGIN/LOGOUT`，`status=0` 成功 / `1` 失败。登录是匿名接口，切面拿不到上下文，由 `LoginLogRecorder` 在 `LoginController` 中显式埋点。
+- 合并后两类记录共用 `create_time / ip / status / username / trace_id` 等基础字段，其余字段按类型留空（登录记录没有请求参数与耗时，操作记录没有失败原因）。
+- 表**不继承** `BaseLogicEntity`，没有 `del_flag`，按 `create_time` 物理清理；操作日志保留 `system.log.retention-days`（默认 90 天），登录日志保留 `system.log.login-retention-days`（默认 180 天，安全回溯需要），`LogCleanJob` 每天 03:30 执行。
+- 数据隔离：非超管的操作日志按 `org_id` 限定本机构，登录日志只能看本人 `username`。合并成一张表后两条规则写在同一个 OR 条件里（`LogServiceImpl#applyScope`），删除与清空同样套用。
+- 菜单只有一个「审计日志」（`p09auditlog...`，`/system/log`），按钮权限 `sys:log:remove`、`sys:log:clean`。
+- 表、索引、菜单与授权均已包含在 `public.sql` 中，执行该脚本即可（`init_rbac.sql` 同样已包含）。
+

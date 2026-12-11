@@ -165,6 +165,42 @@ INSERT INTO "public"."hs_patient" VALUES ('p08mz2026112010000000000000001', 'cli
 INSERT INTO "public"."hs_patient" VALUES ('p09mz2026112050000000000000001', 'clinic', '吴婷', '女', 34, 'MZ202611205', '门诊外科', '-', '待接诊', '2026-11-26', '', 0, 'system', '2026-11-27 00:00:00+08', NULL, NULL);
 
 -- ----------------------------
+-- Table structure for sys_audit_log
+-- ----------------------------
+DROP TABLE IF EXISTS "public"."sys_audit_log";
+CREATE TABLE "public"."sys_audit_log" (
+  "id" varchar(32) COLLATE "pg_catalog"."default" NOT NULL,
+  "log_type" varchar(16) COLLATE "pg_catalog"."default" NOT NULL DEFAULT 'oper'::character varying,
+  "title" varchar(100) COLLATE "pg_catalog"."default" NOT NULL DEFAULT ''::character varying,
+  "business_type" varchar(20) COLLATE "pg_catalog"."default" NOT NULL DEFAULT 'OTHER'::character varying,
+  "method" varchar(200) COLLATE "pg_catalog"."default",
+  "request_method" varchar(10) COLLATE "pg_catalog"."default",
+  "request_url" varchar(500) COLLATE "pg_catalog"."default",
+  "request_param" text COLLATE "pg_catalog"."default",
+  "response_body" text COLLATE "pg_catalog"."default",
+  "status" int2 NOT NULL DEFAULT 0,
+  "error_msg" text COLLATE "pg_catalog"."default",
+  "cost_time" int8,
+  "user_id" varchar(32) COLLATE "pg_catalog"."default",
+  "username" varchar(64) COLLATE "pg_catalog"."default",
+  "real_name" varchar(64) COLLATE "pg_catalog"."default",
+  "org_id" varchar(32) COLLATE "pg_catalog"."default",
+  "ip" varchar(64) COLLATE "pg_catalog"."default",
+  "location" varchar(100) COLLATE "pg_catalog"."default",
+  "browser" varchar(64) COLLATE "pg_catalog"."default",
+  "os" varchar(64) COLLATE "pg_catalog"."default",
+  "user_agent" varchar(500) COLLATE "pg_catalog"."default",
+  "msg" varchar(500) COLLATE "pg_catalog"."default",
+  "trace_id" varchar(32) COLLATE "pg_catalog"."default",
+  "create_time" timestamptz(6) NOT NULL DEFAULT now()
+)
+;
+
+-- ----------------------------
+-- Records of sys_audit_log
+-- ----------------------------
+
+-- ----------------------------
 -- Table structure for sys_dict
 -- ----------------------------
 DROP TABLE IF EXISTS "public"."sys_dict";
@@ -238,6 +274,7 @@ INSERT INTO "public"."sys_dict_item" VALUES ('di18nurse0000000000000000000001', 
 INSERT INTO "public"."sys_dict_item" VALUES ('di19admin0000000000000000000001', 'd07usertype00000000000000000001', '管理员', 'admin', NULL, 4, 1, NULL, 0, 'system', '2026-11-25 23:45:24.252107+08', NULL, NULL);
 INSERT INTO "public"."sys_dict_item" VALUES ('di04webadmin0000000000000000001', 'd02apptype000000000000000000001', '后台管理', 'web_admin', NULL, 1, 1, NULL, 0, 'system', '2026-11-25 23:45:24+08', 'admin', '2026-12-10 21:52:35.012859+08');
 INSERT INTO "public"."sys_dict_item" VALUES ('4433032623de4d6bbc7fb321bff0b03a', 'd02apptype000000000000000000001', '前台系统', 'web', NULL, 2, 1, NULL, 0, 'system', '2026-11-25 23:45:24+08', 'admin', '2026-12-10 21:52:51.654779+08');
+
 
 -- ----------------------------
 -- Table structure for sys_org
@@ -429,6 +466,10 @@ INSERT INTO "public"."sys_permission" VALUES ('w02patedt00000000000000000000000'
 INSERT INTO "public"."sys_permission" VALUES ('w02patdel00000000000000000000000', 'w02patient0000000000000000000000', '删除患者', 'sys:patient:delete', NULL, NULL, NULL, NULL, NULL, NULL, 0.00, 'button', 'web', 't', 'f', 't', 'f', 'f', 't', 'f', NULL, 0, 1, 0, 'system', '2026-11-27 00:00:00+08', NULL, NULL);
 INSERT INTO "public"."sys_permission" VALUES ('p01system0000000000000000000001', NULL, '系统管理', NULL, NULL, 'setting', 'RouteView', NULL, '/system', NULL, 1.00, 'catalog', 'web_admin', 'f', 'f', 't', 't', 'f', 't', 'f', NULL, 0, 1, 0, 'system', '2026-11-25 23:45:24.252107+08', NULL, NULL);
 INSERT INTO "public"."sys_permission" VALUES ('p09file0000000000000000000000001', 'p01system0000000000000000000001', '文件管理', NULL, NULL, 'folder', 'file/FileManager', NULL, '/file', NULL, 7.00, 'menu', 'web_admin', 't', 't', 't', 'f', 'f', 't', 'f', NULL, 0, 1, 0, 'system', '2026-12-10 00:00:00+08', NULL, NULL);
+-- 审计日志：操作日志与登录日志合并为一张表，菜单只保留一个入口
+INSERT INTO "public"."sys_permission" VALUES ('p09auditlog000000000000000000000', 'p01system0000000000000000000001', '审计日志', NULL, NULL, 'file-search', 'system/AuditLogList', NULL, '/system/log', NULL, 8.00, 'menu', 'web_admin', 't', 't', 't', 'f', 'f', 't', 'f', NULL, 0, 1, 0, 'system', '2026-12-11 00:00:00+08', NULL, NULL);
+INSERT INTO "public"."sys_permission" VALUES ('p09auditdel000000000000000000000', 'p09auditlog000000000000000000000', '删除审计日志', 'sys:log:remove', NULL, NULL, NULL, NULL, NULL, NULL, 0.00, 'button', 'web_admin', 't', 'f', 't', 'f', 'f', 't', 'f', NULL, 0, 1, 0, 'system', '2026-12-11 00:00:00+08', NULL, NULL);
+INSERT INTO "public"."sys_permission" VALUES ('p09auditcln000000000000000000000', 'p09auditlog000000000000000000000', '清空审计日志', 'sys:log:clean', NULL, NULL, NULL, NULL, NULL, NULL, 0.00, 'button', 'web_admin', 't', 'f', 't', 'f', 'f', 't', 'f', NULL, 0, 1, 0, 'system', '2026-12-11 00:00:00+08', NULL, NULL);
 
 -- ----------------------------
 -- Table structure for sys_permission_data_rule
@@ -692,6 +733,9 @@ INSERT INTO "public"."sys_role_permission" VALUES ('4e8a2f22abd64159b0df431bce42
 INSERT INTO "public"."sys_role_permission" VALUES ('84d8f21aadae4d058ce51592722b4dbb', 'e3ff123c48ae43b9a8f19e01cbcc0a3d', 'w02patabcl0000000000000000000000', NULL, NULL, NULL, NULL, 'admin', '2026-12-10 22:01:21.678074+08', 'admin', '2026-12-10 22:01:21.678074+08');
 INSERT INTO "public"."sys_role_permission" VALUES ('ac0ac3be29804ca49acaf89e4ef7dae5', 'e3ff123c48ae43b9a8f19e01cbcc0a3d', 'w02patabot0000000000000000000000', NULL, NULL, NULL, NULL, 'admin', '2026-12-10 22:01:21.679083+08', 'admin', '2026-12-10 22:01:21.679083+08');
 INSERT INTO "public"."sys_role_permission" VALUES ('acfeaa812ad94c52af262a26b6f4d9ca', 'e3ff123c48ae43b9a8f19e01cbcc0a3d', 'w02patabin0000000000000000000000', NULL, NULL, NULL, NULL, 'admin', '2026-12-10 22:01:21.680079+08', 'admin', '2026-12-10 22:01:21.680079+08');
+INSERT INTO "public"."sys_role_permission" VALUES ('76ca7d2d7a84fc923d4a2ab9bf9b212d', 'r01admin00000000000000000000001', 'p09auditlog000000000000000000000', NULL, NULL, NULL, NULL, 'system', '2026-12-11 00:00:00+08', NULL, NULL);
+INSERT INTO "public"."sys_role_permission" VALUES ('c0540069b9fcd13fcd9a63c513315865', 'r01admin00000000000000000000001', 'p09auditdel000000000000000000000', NULL, NULL, NULL, NULL, 'system', '2026-12-11 00:00:00+08', NULL, NULL);
+INSERT INTO "public"."sys_role_permission" VALUES ('deaf8437cdd0f39d0ef7a85c3d27160f', 'r01admin00000000000000000000001', 'p09auditcln000000000000000000000', NULL, NULL, NULL, NULL, 'system', '2026-12-11 00:00:00+08', NULL, NULL);
 
 -- ----------------------------
 -- Table structure for sys_user
@@ -853,6 +897,30 @@ CREATE INDEX "idx_hs_patient_type" ON "public"."hs_patient" USING btree (
 -- Primary Key structure for table hs_patient
 -- ----------------------------
 ALTER TABLE "public"."hs_patient" ADD CONSTRAINT "hs_patient_pkey" PRIMARY KEY ("id");
+
+-- ----------------------------
+-- Indexes structure for table sys_audit_log
+-- ----------------------------
+CREATE INDEX "idx_sys_audit_log_time" ON "public"."sys_audit_log" USING btree (
+  "create_time" "pg_catalog"."timestamptz_ops" DESC NULLS FIRST
+);
+CREATE INDEX "idx_sys_audit_log_type_time" ON "public"."sys_audit_log" USING btree (
+  "log_type" COLLATE "pg_catalog"."default" "pg_catalog"."text_ops" ASC NULLS LAST,
+  "create_time" "pg_catalog"."timestamptz_ops" DESC NULLS FIRST
+);
+CREATE INDEX "idx_sys_audit_log_org" ON "public"."sys_audit_log" USING btree (
+  "org_id" COLLATE "pg_catalog"."default" "pg_catalog"."text_ops" ASC NULLS LAST,
+  "create_time" "pg_catalog"."timestamptz_ops" DESC NULLS FIRST
+);
+CREATE INDEX "idx_sys_audit_log_user" ON "public"."sys_audit_log" USING btree (
+  "username" COLLATE "pg_catalog"."default" "pg_catalog"."text_ops" ASC NULLS LAST,
+  "create_time" "pg_catalog"."timestamptz_ops" DESC NULLS FIRST
+);
+
+-- ----------------------------
+-- Primary Key structure for table sys_audit_log
+-- ----------------------------
+ALTER TABLE "public"."sys_audit_log" ADD CONSTRAINT "sys_audit_log_pkey" PRIMARY KEY ("id");
 
 -- ----------------------------
 -- Uniques structure for table sys_dict

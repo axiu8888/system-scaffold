@@ -4,7 +4,7 @@ server:
     context-path: /api
 spring:
   application:
-    name: scaffold-backend
+    name: system-scaffold
   profiles:
     # 引号避免 YAML 把 :dev 当成映射；可用环境变量覆盖
     active: "${SPRING_PROFILES_ACTIVE:dev}"
@@ -40,7 +40,7 @@ spring:
     job-store-type: memory
     overwrite-existing-jobs: true
     properties:
-      org.quartz.scheduler.instanceName: ScaffoldScheduler
+      org.quartz.scheduler.instanceName: SystemScheduler
       org.quartz.threadPool.threadCount: 20
 mybatis-plus:
   mapper-locations: classpath*:/mapper/**/*.xml
@@ -70,7 +70,18 @@ swagger:
 logging:
   level:
     HttpLogging: INFO
-scaffold:
+system:
+  log:
+    # 审计日志：操作日志记写请求，登录日志记认证行为，异步落库
+    enabled: true
+    include-query: false
+    record-result: false
+    max-content-length: 4000
+    # 操作日志保留天数，超期由定时任务物理删除
+    retention-days: 90
+    # 登录日志保留天数，安全回溯要留更久
+    login-retention-days: 180
+    clean-cron: "0 30 3 * * ?"
   security:
     super-admins:
       - admin

@@ -11,7 +11,7 @@ pluginManagement {
     }
 }
 
-rootProject.name = 'scaffold-backend'
+rootProject.name = 'system-scaffold'
 
 include(
         ':base:core'

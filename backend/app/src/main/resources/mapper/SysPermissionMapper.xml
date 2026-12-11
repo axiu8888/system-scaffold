@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="com.hsrg.scaffold.modules.system.mapper.SysPermissionMapper">
+<mapper namespace="com.hsrg.system.modules.system.mapper.SysPermissionMapper">
 
-    <select id="queryByUser" resultType="com.hsrg.scaffold.modules.system.entity.SysPermission">
+    <select id="queryByUser" resultType="com.hsrg.system.modules.system.entity.SysPermission">
         SELECT DISTINCT p.*
         FROM sys_permission p
         WHERE p.del_flag = 0

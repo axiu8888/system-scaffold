@@ -31,8 +31,10 @@ Java 21 · Spring Boot 3.2 · PostgreSQL · Redis · MyBatis-Plus
 
 ```bash
 createdb scaffold
-psql -d scaffold -f docs/sql/init_rbac.sql
+psql -d scaffold -f docs/sql/public.sql
 ```
+
+`public.sql` 是完整快照（表结构 + 种子 + 示例数据），新库和存量库都用它；`docs/sql/init_rbac.sql` 是仅含必要结构与种子的幂等版本，供快速起干净库。
 
 默认账号：`admin` / `Admin@123`
 
@@ -78,6 +80,7 @@ npm run dev
 - 多端权限隔离（前台 web / 后台 web_admin / 手机端预留）与元素类型（菜单 / 按钮 / 页面内 Tab）
 - 患者管理（住院 / 出院 / 门诊三类，前端页面 + 后端接口 + `hs_patient` 业务表）
 - 调度任务（Quartz：启停、执行一次、日志）
+- 日志管理（审计日志：操作日志与登录日志同表，`log_type` 区分；切面自动采集、异步落库、失败原因、traceId 关联、超期自动清理）
 - 逻辑删除 → 回收站 → 超期归档
 - SpringDoc 接口文档、AOP HTTP 请求日志
 - 两个前端的列表查询均为「双向绑定 + 输入即查询」（300ms 防抖，无需点击查询按钮），实现约定见 [docs/guide-dev.md](docs/guide-dev.md)
@@ -85,7 +88,7 @@ npm run dev
 超管用户名配置（改配置即可）：
 
 ```yaml
-scaffold:
+system:
   security:
     super-admins:
       - admin
