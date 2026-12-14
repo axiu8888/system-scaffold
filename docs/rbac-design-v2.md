@@ -591,8 +591,8 @@ CREATE UNIQUE INDEX uk_sys_org_role_perm
 | DELETE | `/sys/user/delete` | 逻辑删除→回收站 |
 | DELETE | `/sys/user/deleteBatch` | 批量逻辑删除 |
 | PUT | `/sys/user/frozenBatch` | 冻结/解冻 |
-| PUT | `/sys/user/changePassword` | 管理员改密 |
-| PUT | `/sys/user/updatePassword` | 本人改密 |
+| PUT | `/sys/user/changePassword` | 管理员改密码 |
+| PUT | `/sys/user/updatePassword` | 本人改密码 |
 | GET | `/sys/user/checkOnlyUser` | 用户名唯一 |
 | GET | `/sys/user/queryUserRole` | 已绑角色 |
 | GET | `/sys/user/userOrgList` | 所属机构 |
@@ -720,7 +720,7 @@ CREATE UNIQUE INDEX uk_sys_org_role_perm
 | 机构角色 | 机构下角色 + 池内授权 + 用户分配 |
 | **字典管理** | 字典 + 字典项 CRUD；刷新缓存 |
 | **数据回收站** | 按表/人/时间筛选；还原；归档库找回 |
-| 个人中心 | 改密、切机构 |
+| 个人中心 | 改密码、切机构 |
 
 ---
 
@@ -728,6 +728,6 @@ CREATE UNIQUE INDEX uk_sys_org_role_perm
 
 1. 开箱用户 `admin` 初始密码 `Admin@123`；超管名单以配置 `system.security.super-admins` 为准。  
 2. 删机构时，**仅属于该机构**的用户一并逻辑删除进回收站；还属于其他机构的只解绑。  
-3. 首次登录强制改密：本期不做（后续可加）。
+3. 首次登录强制改密码：本期不做（后续可加）。
 
 设计已可进入实现：`init_rbac.sql` + `backend/` + `web-front-admin/` 骨架。

@@ -483,8 +483,8 @@ CREATE INDEX idx_sys_biz_perm_target ON sys_business_permission(target_type, tar
 | DELETE | `/sys/user/delete` | 软删 |
 | DELETE | `/sys/user/deleteBatch` | 批量软删 |
 | PUT | `/sys/user/frozenBatch` | 冻结/解冻 |
-| PUT | `/sys/user/changePassword` | 管理员改密 |
-| PUT | `/sys/user/updatePassword` | 本人改密 |
+| PUT | `/sys/user/changePassword` | 管理员改密码 |
+| PUT | `/sys/user/updatePassword` | 本人改密码 |
 | GET | `/sys/user/checkOnlyUser` | 用户名唯一 |
 | GET | `/sys/user/queryUserRole` | 用户已绑角色 id 列表 |
 | GET | `/sys/user/userOrgList` | 用户所属机构 |

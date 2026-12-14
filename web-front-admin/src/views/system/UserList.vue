@@ -36,7 +36,7 @@
         <template v-if="column.key === 'action'">
           <a-space>
             <a @click="openModal(record)">编辑</a>
-            <a @click="openPwd(record)">改密</a>
+            <a @click="openPwd(record)">改密码</a>
             <a @click="toggleFreeze(record)">{{ Number(record.status) === 1 ? '冻结' : '解冻' }}</a>
             <a-popconfirm title="确认删除该用户？" @confirm="handleDelete(record.id)">
               <a class="danger">删除</a>
