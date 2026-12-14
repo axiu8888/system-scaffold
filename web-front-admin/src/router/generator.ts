@@ -112,3 +112,41 @@ export function generateRoutes(menus: MenuNode[]): RouteRecordRaw[] {
   }
   return routes
 }
+
+/**
+ * 取"第一个可访问菜单"的路径，用于登录后默认落地。
+ * 规则与侧边栏 toMenuItems 对齐：跳过按钮/Tab 与隐藏项；目录（含被提升的隐藏目录）
+ * 继续下钻到第一个有实际组件的子项；跳过外链；iframe 取 /iframe/ 路由。
+ * 找不到时返回空串，调用方需自行兜底。
+ */
+export function resolveFirstMenuPath(menus: MenuNode[]): string {
+  for (const node of menus) {
+    const meta = node.meta || {}
+    const type = String(meta.elementType || '')
+    if (type === 'tab' || type === 'button') continue
+
+    const hidden = !!(meta.hidden || (node as { hidden?: boolean }).hidden)
+    const children = Array.isArray(node.children) ? node.children : []
+    const raw = String(node.path || (node as { url?: string }).url || '')
+    const external = !!(node.internalOrExternal || meta.internalOrExternal || meta.link)
+
+    // 外链不作为落地页
+    if (external && isHttpUrl(String(meta.link || raw))) continue
+
+    // 目录 / 布局节点 / 隐藏节点：下钻到第一个真正可渲染的子项
+    const hasChildren = children.length > 0
+    const isLayout = String(node.route ?? '') === '0' || node.component === 'RouteView'
+    if (hasChildren && (isLayout || hidden || !raw)) {
+      const child = resolveFirstMenuPath(children)
+      if (child) return child
+      continue
+    }
+
+    // 自身可渲染：http 地址按 iframe 处理，其余取 path
+    if (isHttpUrl(raw)) {
+      return node.id ? `/iframe/${node.id}` : raw
+    }
+    if (raw) return raw
+  }
+  return ''
+}

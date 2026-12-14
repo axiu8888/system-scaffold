@@ -1,4 +1,4 @@
-const TOKEN_KEY = 'token'
+const TOKEN_KEY = 'web_token'
 
 export function getToken(): string | null {
   return localStorage.getItem(TOKEN_KEY)

@@ -23,8 +23,8 @@ export const READER_BG_THEMES: ReaderBgTheme[] = [
 export const READER_FONT_SIZES = [14, 16, 18, 20, 22, 26, 30] as const
 export type ReaderFontSize = (typeof READER_FONT_SIZES)[number]
 
-const FONT_KEY = 'kiftd.reader.fontSize'
-const BG_KEY = 'kiftd.reader.bg'
+const FONT_KEY = 'admin_filedesk.reader.fontSize'
+const BG_KEY = 'admin_filedesk.reader.bg'
 
 export function getReaderBgTheme(id: ReaderBgId): ReaderBgTheme {
   return READER_BG_THEMES.find((t) => t.id === id) || READER_BG_THEMES[0]
@@ -113,7 +113,7 @@ export function applyEpubReaderTheme(rendition: any, fontPx: number, theme: Read
     /* ignore */
   }
   try {
-    rendition.themes.register('kiftd-reader', {
+    rendition.themes.register('filedesk-reader', {
       html: {
         background: `${theme.bg} !important`,
       },
@@ -129,7 +129,7 @@ export function applyEpubReaderTheme(rendition: any, fontPx: number, theme: Read
       li: { color: `${theme.fg} !important` },
       a: { color: `${theme.link} !important` },
     })
-    rendition.themes.select('kiftd-reader')
+    rendition.themes.select('filedesk-reader')
   } catch {
     try {
       rendition.themes.override('color', theme.fg)

@@ -13,14 +13,7 @@ export const constantRoutes: RouteRecordRaw[] = [
     path: '/',
     name: 'Root',
     component: BasicLayout,
-    redirect: '/dashboard/workplace',
     children: [
-      {
-        path: 'dashboard/workplace',
-        name: 'Workplace',
-        component: () => import('@/views/dashboard/Workplace.vue'),
-        meta: { title: '工作台' },
-      },
       {
         path: 'video/:fileId',
         name: 'FileVideo',

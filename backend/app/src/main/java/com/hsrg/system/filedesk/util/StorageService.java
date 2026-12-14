@@ -1,6 +1,6 @@
 package com.hsrg.system.filedesk.util;
 
-import com.hsrg.system.filedesk.config.KiftdProperties;
+import com.hsrg.system.filedesk.config.FiledeskProperties;
 import jakarta.annotation.PostConstruct;
 import org.springframework.stereotype.Component;
 
@@ -19,7 +19,7 @@ public class StorageService {
     private final Path temp;
     private final Path thumbs;
 
-    public StorageService(KiftdProperties props) {
+    public StorageService(FiledeskProperties props) {
         this.root = Path.of(props.storage().root()).toAbsolutePath().normalize();
         this.temp = Path.of(props.storage().temp()).toAbsolutePath().normalize();
         Path parent = root.getParent();
@@ -81,7 +81,7 @@ public class StorageService {
     }
 
     public Path tempFile(String suffix) throws IOException {
-        return Files.createTempFile(temp, "kiftd-", suffix);
+        return Files.createTempFile(temp, "filedesk-", suffix);
     }
 
     public Path resolveThumb(String fileName) {

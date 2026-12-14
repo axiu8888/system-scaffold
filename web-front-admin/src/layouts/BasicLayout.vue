@@ -135,18 +135,7 @@ function toMenuItems(nodes: MenuNode[]): Array<Record<string, unknown>> {
   return items
 }
 
-const menuItems = computed(() => {
-  const fromStore = toMenuItems(userStore.menus)
-  if (fromStore.length) return fromStore
-  return [
-    {
-      key: '/dashboard/workplace',
-      label: '工作台',
-      title: '工作台',
-      icon: renderIcon('dashboard'),
-    },
-  ]
-})
+const menuItems = computed(() => toMenuItems(userStore.menus))
 
 watch(
   () => route.path,

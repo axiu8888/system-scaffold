@@ -1,7 +1,7 @@
 package com.hsrg.system.filedesk.service;
 
 import com.hsrg.system.common.exception.BizException;
-import com.hsrg.system.filedesk.config.KiftdProperties;
+import com.hsrg.system.filedesk.config.FiledeskProperties;
 import com.hsrg.system.filedesk.dto.FileDtos;
 import com.hsrg.system.filedesk.entity.FileNode;
 import com.hsrg.system.filedesk.repository.FileNodeRepository;
@@ -36,14 +36,14 @@ public class PreviewService {
     private final FileService fileService;
     private final FolderService folderService;
     private final StorageService storageService;
-    private final KiftdProperties props;
+    private final FiledeskProperties props;
     private final Map<String, String> transcodeStatus = new ConcurrentHashMap<>();
     private final Map<String, byte[]> pptSlideCache = new ConcurrentHashMap<>();
     private final ConcurrentHashMap<String, Object> thumbLocks = new ConcurrentHashMap<>();
     private static final int THUMB_MAX_EDGE = 480;
 
     public PreviewService(FileNodeRepository fileNodeRepository, FileService fileService,
-                          FolderService folderService, StorageService storageService, KiftdProperties props) {
+                          FolderService folderService, StorageService storageService, FiledeskProperties props) {
         this.fileNodeRepository = fileNodeRepository;
         this.fileService = fileService;
         this.folderService = folderService;

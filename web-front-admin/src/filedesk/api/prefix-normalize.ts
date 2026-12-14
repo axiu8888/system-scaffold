@@ -1,4 +1,4 @@
-/** 与后端 kiftd.api-prefix 保持一致（不含尾斜杠）。 */
+/** 与后端 system.filedesk.api-prefix 保持一致（不含尾斜杠）。 */
 export function normalizeApiPrefix(raw: string | undefined | null): string {
   let p = (raw ?? '/api').trim()
   if (!p || p === '/') p = '/api'

@@ -3,15 +3,17 @@
     <div class="panel">
       <h1>前后端管理系统</h1>
       <p class="sub">通用前端骨架 · 登录 / 路由 / 请求</p>
-      <a-form layout="vertical" :model="form" @finish="handleLogin">
+      <a-form layout="horizontal" :label-col="{ span: 6 }" :wrapper-col="{ span: 18 }" :model="form" @finish="handleLogin">
         <a-form-item label="用户名" name="username" required>
           <a-input v-model:value="form.username" placeholder="请输入用户名" />
         </a-form-item>
-        <a-form-item label="密码" name="password" required>
+        <a-form-item label="密　码" name="password" required>
           <a-input-password v-model:value="form.password" />
         </a-form-item>
+        <a-form-item label=" " :colon="false">
+          <a-checkbox v-model:checked="remember">记住账号</a-checkbox>
+        </a-form-item>
         <a-button type="primary" html-type="submit" block :loading="loading">登录</a-button>
-        <a-button block style="margin-top: 8px" @click="enterGuest">先逛逛（无登录）</a-button>
       </a-form>
       <p v-if="error" class="error">{{ error }}</p>
     </div>
@@ -26,26 +28,50 @@ import { useUserStore } from '@/stores/user'
 const router = useRouter()
 const route = useRoute()
 const user = useUserStore()
+const REMEMBER_KEY = 'web_login_remember'
+
+// 记住的凭据做一次轻度编码，避免浏览器里明文展示密码（注意：这不是加密）
+function encodeCredential(username: string, password: string): string {
+  const bytes = new TextEncoder().encode(JSON.stringify({ username, password }))
+  let binary = ''
+  bytes.forEach((b) => (binary += String.fromCharCode(b)))
+  return btoa(binary)
+}
+
+function decodeCredential(raw: string): { username: string; password: string } {
+  try {
+    const binary = atob(raw)
+    const bytes = Uint8Array.from(binary, (c) => c.charCodeAt(0))
+    const data = JSON.parse(new TextDecoder().decode(bytes)) as { username?: string; password?: string }
+    return { username: data.username || '', password: data.password || '' }
+  } catch {
+    return { username: '', password: '' }
+  }
+}
+
+const saved = decodeCredential(localStorage.getItem(REMEMBER_KEY) || '')
 const loading = ref(false)
 const error = ref('')
-const form = reactive({ username: 'admin', password: 'Admin@123' })
+const remember = ref(Boolean(saved.username))
+const form = reactive({ username: saved.username, password: saved.password })
 
 async function handleLogin() {
   loading.value = true
   error.value = ''
   try {
     await user.login(form)
+    if (remember.value) {
+      localStorage.setItem(REMEMBER_KEY, encodeCredential(form.username, form.password))
+    } else {
+      localStorage.removeItem(REMEMBER_KEY)
+    }
     const redirect = typeof route.query.redirect === 'string' ? route.query.redirect : '/'
     router.replace(redirect || '/')
   } catch (e: unknown) {
-    error.value = (e as Error)?.message || '登录失败（后端未启动时可点「先逛逛」）'
+    error.value = (e as Error)?.message || '登录失败，请检查账号密码或稍后重试'
   } finally {
     loading.value = false
   }
-}
-
-function enterGuest() {
-  router.replace('/')
 }
 </script>
 

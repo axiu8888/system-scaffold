@@ -1,12 +1,12 @@
-const VOLUME_KEY = 'kift.media.volume'
-const MUTED_KEY = 'kift.media.muted'
+const VOLUME_KEY = 'admin_filedesk.media.volume'
+const MUTED_KEY = 'admin_filedesk.media.muted'
 const DEFAULT_VOLUME = 0.5
 
 const bound = new WeakSet<HTMLMediaElement>()
 
 export function getCachedVideoVolume(): number {
   try {
-    const raw = localStorage.getItem(VOLUME_KEY) ?? localStorage.getItem('kift.video.volume')
+    const raw = localStorage.getItem(VOLUME_KEY) ?? localStorage.getItem('admin_filedesk.video.volume')
     if (raw == null || raw === '') return DEFAULT_VOLUME
     const n = Number(raw)
     if (!Number.isFinite(n)) return DEFAULT_VOLUME
@@ -28,7 +28,7 @@ export function setCachedVideoVolume(volume: number, muted?: boolean) {
   try {
     const n = Math.min(1, Math.max(0, volume))
     localStorage.setItem(VOLUME_KEY, String(n))
-    localStorage.setItem('kift.video.volume', String(n))
+    localStorage.setItem('admin_filedesk.video.volume', String(n))
     if (muted != null) localStorage.setItem(MUTED_KEY, muted ? '1' : '0')
   } catch {
     /* ignore quota / private mode */

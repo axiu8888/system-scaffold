@@ -22,11 +22,11 @@
             :wrapper-col="{ flex: '1' }"
             @finish="handleSubmit"
           >
-            <a-form-item label="账号" name="username">
+            <a-form-item label="用户名" name="username">
               <a-input
                 v-model:value="form.username"
                 size="large"
-                placeholder="请输入账号"
+                placeholder="请输入用户名"
                 autocomplete="username"
                 allow-clear
               >
@@ -35,7 +35,7 @@
                 </template>
               </a-input>
             </a-form-item>
-            <a-form-item label="密码" name="password">
+            <a-form-item label="密　码" name="password">
               <a-input-password
                 v-model:value="form.password"
                 size="large"
@@ -76,18 +76,41 @@ const route = useRoute()
 const userStore = useUserStore()
 const permissionStore = usePermissionStore()
 
-const REMEMBER_KEY = 'login_remember_username'
-const savedUsername = localStorage.getItem(REMEMBER_KEY) || ''
+const REMEMBER_KEY = 'admin_login_remember'
+
+// 记住的凭据做一次轻度编码，避免浏览器里明文展示密码（注意：这不是加密）
+function encodeCredential(username: string, password: string): string {
+  const bytes = new TextEncoder().encode(JSON.stringify({ username, password }))
+  let binary = ''
+  bytes.forEach((b) => (binary += String.fromCharCode(b)))
+  return btoa(binary)
+}
+
+function decodeCredential(raw: string): { username: string; password: string } {
+  try {
+    const binary = atob(raw)
+    const bytes = Uint8Array.from(binary, (c) => c.charCodeAt(0))
+    const data = JSON.parse(new TextDecoder().decode(bytes)) as { username?: string; password?: string }
+    return { username: data.username || '', password: data.password || '' }
+  } catch {
+    return { username: '', password: '' }
+  }
+}
+
+// 兼容旧版只记住用户名的 key
+const legacyUsername = localStorage.getItem('admin_login_remember_username') || ''
+const saved = decodeCredential(localStorage.getItem(REMEMBER_KEY) || '')
+if (!saved.username && legacyUsername) saved.username = legacyUsername
 
 const loading = ref(false)
-const remember = ref(Boolean(savedUsername))
+const remember = ref(Boolean(saved.username))
 const form = reactive({
-  username: savedUsername,
-  password: '',
+  username: saved.username,
+  password: saved.password,
 })
 
 const rules: Record<string, Rule[]> = {
-  username: [{ required: true, message: '请输入账号', trigger: 'blur' }],
+  username: [{ required: true, message: '请输入用户名', trigger: 'blur' }],
   password: [{ required: true, message: '请输入密码', trigger: 'blur' }],
 }
 
@@ -99,9 +122,11 @@ async function handleSubmit() {
       password: form.password,
     })
     if (remember.value) {
-      localStorage.setItem(REMEMBER_KEY, form.username)
+      localStorage.setItem(REMEMBER_KEY, encodeCredential(form.username, form.password))
     } else {
       localStorage.removeItem(REMEMBER_KEY)
+      // 旧版 key 一并清掉，避免下次登录又被回填
+      localStorage.removeItem('admin_login_remember_username')
     }
     permissionStore.reset()
     message.success('登录成功')

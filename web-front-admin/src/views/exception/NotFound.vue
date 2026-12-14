@@ -2,7 +2,7 @@
   <div class="not-found">
     <a-result status="404" title="页面不存在" sub-title="请检查地址，或从左侧菜单进入。">
       <template #extra>
-        <a-button type="primary" @click="goHome">返回工作台</a-button>
+        <a-button type="primary" @click="goHome">返回首页</a-button>
       </template>
     </a-result>
   </div>
@@ -14,7 +14,8 @@ import { useRouter } from 'vue-router'
 const router = useRouter()
 
 function goHome() {
-  router.replace('/dashboard/workplace')
+  // 回根路径，由路由守卫落到第一个可访问菜单
+  router.replace('/')
 }
 </script>
 

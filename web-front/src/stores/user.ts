@@ -52,8 +52,7 @@ export const useUserStore = defineStore('user', () => {
       realname.value = info?.realname || info?.username || ''
       userInfo.value = { ...(userInfo.value || {}), ...(info || {}) }
     } catch {
-      username.value = username.value || 'guest'
-      realname.value = realname.value || '访客'
+      // 用户信息拉取失败时保留已有值，不伪造访客身份
     } finally {
       loaded.value = true
     }

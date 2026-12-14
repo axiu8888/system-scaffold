@@ -2,11 +2,18 @@ import type { Pinia } from 'pinia'
 import type { Router } from 'vue-router'
 import { useUserStore } from '@/stores/user'
 import { usePermissionStore } from '@/stores/permission'
-import { generateRoutes } from './generator'
+import { generateRoutes, resolveFirstMenuPath } from './generator'
 import { notFoundRoute } from './not-found'
 import { getToken } from '@/utils/auth'
 
 const whiteList = ['/login']
+
+/** 落到第一个可访问菜单；没有菜单时放行空壳，避免重定向死循环 */
+function goFirstMenu(userStore: ReturnType<typeof useUserStore>, next: (to?: unknown) => void) {
+  const first = resolveFirstMenuPath(userStore.menus)
+  if (first) next({ path: first, replace: true })
+  else next()
+}
 
 export function setupRouterGuard(router: Router, pinia: Pinia) {
   router.beforeEach(async (to, _from, next) => {
@@ -49,8 +56,9 @@ export function setupRouterGuard(router: Router, pinia: Pinia) {
         // 不能 next({ ...to })：刷新时 to.name 可能已是旧匹配，会再次落到错误页
         // 只用 path 重新进入，让路由表按最新规则解析
         const resolved = router.resolve(to.fullPath)
-        if (!resolved.matched.length || resolved.name === 'NotFound') {
-          next({ path: '/dashboard/workplace', replace: true })
+        if (!resolved.matched.length || resolved.name === 'NotFound' || to.path === '/') {
+          // 根路径或解析失败 → 落到第一个可访问菜单
+          goFirstMenu(userStore, next)
         } else {
           next({
             path: to.path,
@@ -69,6 +77,12 @@ export function setupRouterGuard(router: Router, pinia: Pinia) {
         }
         next({ path: '/login', query: { redirect: to.fullPath } })
       }
+      return
+    }
+
+    // 路由已注入后访问根路径 → 落到第一个可访问菜单
+    if (to.path === '/') {
+      goFirstMenu(userStore, next)
       return
     }
 

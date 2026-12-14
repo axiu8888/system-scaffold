@@ -8,13 +8,13 @@ import org.springframework.boot.context.properties.bind.DefaultValue;
  * 控制器本身不再带这层前缀，因为应用 context-path 已经是 /api。
  */
 @ConfigurationProperties(prefix = "system.filedesk")
-public record KiftdProperties(
+public record FiledeskProperties(
         Storage storage,
         Ffmpeg ffmpeg,
         @DefaultValue("100") int selectStep,
         @DefaultValue("/api") String apiPrefix
 ) {
-    public KiftdProperties {
+    public FiledeskProperties {
         if (storage == null) {
             storage = new Storage("data/filenodes", "data/temp");
         }

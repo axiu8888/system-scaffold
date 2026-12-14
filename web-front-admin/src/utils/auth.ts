@@ -1,4 +1,4 @@
-const TOKEN_KEY = 'ACCESS_TOKEN'
+const TOKEN_KEY = 'admin_ACCESS_TOKEN'
 
 export function getToken(): string {
   return localStorage.getItem(TOKEN_KEY) || ''

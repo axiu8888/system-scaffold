@@ -125,7 +125,7 @@ export const AUDIO_FX_PRESETS: AudioFxPreset[] = [
   },
 ]
 
-const STORAGE_KEY = 'kiftd.audioFx.preset'
+const STORAGE_KEY = 'admin_filedesk.audioFx.preset'
 
 export function loadAudioFxPresetId(): AudioFxPresetId {
   try {

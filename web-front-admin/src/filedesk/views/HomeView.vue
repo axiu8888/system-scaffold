@@ -1244,7 +1244,7 @@ function onSelect(val: Row[]) {
 async function refresh(fid?: string) {
   loading.value = true
   try {
-    const remembered = localStorage.getItem('folder_id') || 'root'
+    const remembered = localStorage.getItem('admin_folder_id') || 'root'
     let id = fid || view.value?.folder.folderId || remembered
     let v
     try {
@@ -1252,7 +1252,7 @@ async function refresh(fid?: string) {
     } catch (e: any) {
       // 记忆路径失效（换库/删除后）时回到根目录，避免一刷新就报错
       if (id !== 'root' && (e.message === '文件夹不存在' || e.message === 'NOT_FOUND' || e.message === 'notAccess')) {
-        localStorage.removeItem('folder_id')
+        localStorage.removeItem('admin_folder_id')
         id = 'root'
         v = await getFolderView('root')
       } else {
@@ -1260,7 +1260,7 @@ async function refresh(fid?: string) {
       }
     }
     view.value = v
-    localStorage.setItem('folder_id', v.folder.folderId)
+    localStorage.setItem('admin_folder_id', v.folder.folderId)
     // 同步服务端识别到的账号权限；不因 account 为空就强制登出（浏览接口本身允许匿名）
     if (v.account) {
       auth.setSession(auth.token, v.account, v.authList || '')

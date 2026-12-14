@@ -7,7 +7,7 @@ import org.springframework.boot.ApplicationRunner;
 import org.springframework.boot.autoconfigure.web.servlet.MultipartProperties;
 import org.springframework.boot.web.embedded.tomcat.TomcatServletWebServerFactory;
 import org.springframework.boot.web.server.WebServerFactoryCustomizer;
-import com.hsrg.system.filedesk.config.KiftdProperties;
+import com.hsrg.system.filedesk.config.FiledeskProperties;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -17,7 +17,7 @@ import org.springframework.util.unit.DataSize;
  * 保证大文件上传限制生效，并在启动日志打印实际值便于排查。
  */
 @Configuration
-@EnableConfigurationProperties(KiftdProperties.class)
+@EnableConfigurationProperties(FiledeskProperties.class)
 @Slf4j
 public class MultipartUploadConfig {
 

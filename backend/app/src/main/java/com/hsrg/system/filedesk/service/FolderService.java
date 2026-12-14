@@ -1,7 +1,7 @@
 package com.hsrg.system.filedesk.service;
 
 import com.hsrg.system.common.exception.BizException;
-import com.hsrg.system.filedesk.config.KiftdProperties;
+import com.hsrg.system.filedesk.config.FiledeskProperties;
 import com.hsrg.system.filedesk.dto.FolderDtos;
 import com.hsrg.system.filedesk.entity.FileNode;
 import com.hsrg.system.filedesk.entity.Folder;
@@ -30,10 +30,10 @@ public class FolderService {
     private final FolderRepository folderRepository;
     private final FileNodeRepository fileNodeRepository;
     private final StorageService storageService;
-    private final KiftdProperties props;
+    private final FiledeskProperties props;
 
     public FolderService(FolderRepository folderRepository, FileNodeRepository fileNodeRepository,
-                         StorageService storageService, KiftdProperties props) {
+                         StorageService storageService, FiledeskProperties props) {
         this.folderRepository = folderRepository;
         this.fileNodeRepository = fileNodeRepository;
         this.storageService = storageService;

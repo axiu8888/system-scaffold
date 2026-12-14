@@ -12,7 +12,7 @@ export interface SortableFileMeta {
   fileSize?: string | number
 }
 
-const STORAGE_KEY = 'kiftd.previewListSort'
+const STORAGE_KEY = 'admin_filedesk.previewListSort'
 
 const DEFAULT_SORT: SiblingSortState = { by: 'date', order: 'desc' }
 
