@@ -37,13 +37,13 @@ public class Application {
         String swaggerBaseUrl = SpringCtxHolder.getEnvProperty("springfox.documentation.swagger-ui.base-url");
         swaggerBaseUrl = Utils.withs(swaggerBaseUrl, "/", "/");
         String address = ip + ":" + port + path;
-        log.info("\n---------------------------------------------------------------------------------\n\t" +
-                "[ " + SpringCtxHolder.getAppName() + " ] is running! Access URLs:\n\t" +
-                "Local: \t\t\thttp://localhost:" + port + path + "/\n\t" +
-                "External: \t\thttp://" + address + "/\n\t" +
-                "Swagger文档: \thttp://" + address + swaggerBaseUrl + "swagger-ui/index.html\n\t" +
-                //"knife4j文档: \thttp://" + address + "/doc.html\n" +
-                "---------------------------------------------------------------------------------");
+        log.info("\n---------------------------------------------------------------------------------" +
+                "\n\t[ " + SpringCtxHolder.getAppName() + " ] is running! Access URLs:" +
+                "\n\tLocal: \t\t\thttp://localhost:" + port + path + "/" +
+                "\n\tExternal: \t\thttp://" + address + "/" +
+                "\n\tSwagger文档: \thttp://" + address + swaggerBaseUrl + "swagger-ui/index.html" +
+                //"\n\tknife4j文档: \thttp://" + address + "/doc.html" +
+                "\n---------------------------------------------------------------------------------");
     }
 
 }
