@@ -12,7 +12,7 @@
  Target Server Version : 170011 (170011)
  File Encoding         : 65001
 
- Date: 10/12/2026 22:03:09
+ Date: 16/12/2026 20:31:52
 */
 
 
@@ -199,6 +199,11 @@ CREATE TABLE "public"."sys_audit_log" (
 -- ----------------------------
 -- Records of sys_audit_log
 -- ----------------------------
+INSERT INTO "public"."sys_audit_log" VALUES ('aaf8eb202370de7e72c06d06a9a1f467', 'oper', '编辑机构', 'UPDATE', 'SysOrgController.edit', 'PUT', '/api/sys/org/edit', '{"org":{"id":"o01platform00000000000000000001","createBy":null,"createTime":null,"updateBy":"admin","updateTime":"2026-12-16 20:24:36","delFlag":null,"parentId":"0","orgName":"平台根机构","orgNameAbbr":null,"orgCategory":"root","orgCode":"A001","code":null,"sortOrder":1,"address":null,"mobile":null,"memo":null,"status":1,"icon":"BankOutlined","children":null}}', NULL, 0, NULL, 21, 'u01admin00000000000000000000001', 'admin', 'admin', 'o01platform00000000000000000001', '127.0.0.1', '本机', 'Chrome', 'Windows', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36', NULL, '2bf8d7d15511456f', '2026-12-16 20:24:36.814749+08');
+INSERT INTO "public"."sys_audit_log" VALUES ('d7612c7bd2dee49aeddc45cbfbfee0f6', 'oper', '编辑字典', 'UPDATE', 'SysDictController.edit', 'PUT', '/api/sys/dict/edit', '{"dict":{"id":"d07usertype00000000000000000001","createBy":"system","createTime":"2026-11-25 23:45:24","updateBy":"admin","updateTime":"2026-12-16 20:26:41","delFlag":0,"dictName":"用户类型","dictCode":"user_type","description":"如医生/治疗师/护士","type":0,"status":1,"defaultItemId":null,"useDefault":null,"defaultText":null}}', NULL, 0, NULL, 27, 'u01admin00000000000000000000001', 'admin', 'admin', 'o01platform00000000000000000001', '127.0.0.1', '本机', 'Chrome', 'Windows', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36', NULL, '2ce8318658184958', '2026-12-16 20:26:41.290028+08');
+INSERT INTO "public"."sys_audit_log" VALUES ('d0af22a47c2134450ed980cabe934a08', 'oper', '设置默认项', 'UPDATE', 'SysDictController.setDefault', 'PUT', '/api/sys/dict/setDefault', '{"dictId":"d07usertype00000000000000000001","defaultItemId":"di16doctor000000000000000000001","useDefault":true}', NULL, 0, NULL, 26, 'u01admin00000000000000000000001', 'admin', 'admin', 'o01platform00000000000000000001', '127.0.0.1', '本机', 'Chrome', 'Windows', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36', NULL, '00c1f61c02034cf6', '2026-12-16 20:26:41.330483+08');
+INSERT INTO "public"."sys_audit_log" VALUES ('47dc1b874cc4c9f15982f19f79f7c6e6', 'oper', '编辑字典', 'UPDATE', 'SysDictController.edit', 'PUT', '/api/sys/dict/edit', '{"dict":{"id":"d05sex0000000000000000000000001","createBy":"system","createTime":"2026-11-25 23:45:24","updateBy":"admin","updateTime":"2026-12-16 20:26:49","delFlag":0,"dictName":"性别","dictCode":"sex","description":null,"type":0,"status":1,"defaultItemId":null,"useDefault":null,"defaultText":null}}', NULL, 0, NULL, 21, 'u01admin00000000000000000000001', 'admin', 'admin', 'o01platform00000000000000000001', '127.0.0.1', '本机', 'Chrome', 'Windows', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36', NULL, 'ad8368be8bce4783', '2026-12-16 20:26:49.75118+08');
+INSERT INTO "public"."sys_audit_log" VALUES ('8075bb10889f71f9b48a0cc818d1a871', 'oper', '设置默认项', 'UPDATE', 'SysDictController.setDefault', 'PUT', '/api/sys/dict/setDefault', '{"dictId":"d05sex0000000000000000000000001","defaultItemId":"di12sex100000000000000000000001","useDefault":true}', NULL, 0, NULL, 18, 'u01admin00000000000000000000001', 'admin', 'admin', 'o01platform00000000000000000001', '127.0.0.1', '本机', 'Chrome', 'Windows', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36', NULL, '6c3f05171bf147c0', '2026-12-16 20:26:49.779452+08');
 
 -- ----------------------------
 -- Table structure for sys_dict
@@ -224,13 +229,13 @@ CREATE TABLE "public"."sys_dict" (
 -- ----------------------------
 -- Records of sys_dict
 -- ----------------------------
-INSERT INTO "public"."sys_dict" VALUES ('d01orgcategory00000000000000001', '机构类型', 'org_category', '根机构/医院/科室/病区', 0, 1, NULL, false, 0, 'system', '2026-11-25 23:45:24.252107+08', NULL, NULL);
-INSERT INTO "public"."sys_dict" VALUES ('d02apptype000000000000000000001', '应用端类型', 'app_type', '多端授权', 0, 1, NULL, false, 0, 'system', '2026-11-25 23:45:24.252107+08', NULL, NULL);
-INSERT INTO "public"."sys_dict" VALUES ('d03userstatus000000000000000001', '用户状态', 'user_status', NULL, 0, 1, NULL, false, 0, 'system', '2026-11-25 23:45:24.252107+08', NULL, NULL);
-INSERT INTO "public"."sys_dict" VALUES ('d04menutype00000000000000000001', '菜单类型', 'menu_type', NULL, 0, 1, NULL, false, 0, 'system', '2026-11-25 23:45:24.252107+08', NULL, NULL);
-INSERT INTO "public"."sys_dict" VALUES ('d05sex0000000000000000000000001', '性别', 'sex', NULL, 0, 1, NULL, false, 0, 'system', '2026-11-25 23:45:24.252107+08', NULL, NULL);
-INSERT INTO "public"."sys_dict" VALUES ('d06enablestatus0000000000000001', '启用状态', 'enable_status', NULL, 0, 1, NULL, false, 0, 'system', '2026-11-25 23:45:24.252107+08', NULL, NULL);
-INSERT INTO "public"."sys_dict" VALUES ('d07usertype00000000000000000001', '用户类型', 'user_type', '如医生/治疗师/护士', 0, 1, NULL, false, 0, 'system', '2026-11-25 23:45:24.252107+08', NULL, NULL);
+INSERT INTO "public"."sys_dict" VALUES ('d01orgcategory00000000000000001', '机构类型', 'org_category', '根机构/医院/科室/病区', 0, 1, NULL, 'f', 0, 'system', '2026-11-25 23:45:24.252107+08', NULL, NULL);
+INSERT INTO "public"."sys_dict" VALUES ('d02apptype000000000000000000001', '应用端类型', 'app_type', '多端授权', 0, 1, NULL, 'f', 0, 'system', '2026-11-25 23:45:24.252107+08', NULL, NULL);
+INSERT INTO "public"."sys_dict" VALUES ('d03userstatus000000000000000001', '用户状态', 'user_status', NULL, 0, 1, NULL, 'f', 0, 'system', '2026-11-25 23:45:24.252107+08', NULL, NULL);
+INSERT INTO "public"."sys_dict" VALUES ('d04menutype00000000000000000001', '菜单类型', 'menu_type', NULL, 0, 1, NULL, 'f', 0, 'system', '2026-11-25 23:45:24.252107+08', NULL, NULL);
+INSERT INTO "public"."sys_dict" VALUES ('d06enablestatus0000000000000001', '启用状态', 'enable_status', NULL, 0, 1, NULL, 'f', 0, 'system', '2026-11-25 23:45:24.252107+08', NULL, NULL);
+INSERT INTO "public"."sys_dict" VALUES ('d07usertype00000000000000000001', '用户类型', 'user_type', '如医生/治疗师/护士', 0, 1, 'di16doctor000000000000000000001', 't', 0, 'system', '2026-11-25 23:45:24+08', 'admin', '2026-12-16 20:26:41.270542+08');
+INSERT INTO "public"."sys_dict" VALUES ('d05sex0000000000000000000000001', '性别', 'sex', NULL, 0, 1, 'di12sex100000000000000000000001', 't', 0, 'system', '2026-11-25 23:45:24+08', 'admin', '2026-12-16 20:26:49.729941+08');
 
 -- ----------------------------
 -- Table structure for sys_dict_item
@@ -278,7 +283,6 @@ INSERT INTO "public"."sys_dict_item" VALUES ('di19admin0000000000000000000001', 
 INSERT INTO "public"."sys_dict_item" VALUES ('di04webadmin0000000000000000001', 'd02apptype000000000000000000001', '后台管理', 'web_admin', NULL, 1, 1, NULL, 0, 'system', '2026-11-25 23:45:24+08', 'admin', '2026-12-10 21:52:35.012859+08');
 INSERT INTO "public"."sys_dict_item" VALUES ('4433032623de4d6bbc7fb321bff0b03a', 'd02apptype000000000000000000001', '前台系统', 'web', NULL, 2, 1, NULL, 0, 'system', '2026-11-25 23:45:24+08', 'admin', '2026-12-10 21:52:51.654779+08');
 
-
 -- ----------------------------
 -- Table structure for sys_org
 -- ----------------------------
@@ -308,12 +312,12 @@ CREATE TABLE "public"."sys_org" (
 -- ----------------------------
 -- Records of sys_org
 -- ----------------------------
-INSERT INTO "public"."sys_org" VALUES ('o01platform00000000000000000001', '0', '平台根机构', NULL, 'root', 'A001', NULL, 1, NULL, NULL, NULL, 'TeamOutlined', 1, 0, 'system', '2026-11-25 23:45:24.252107+08', NULL, NULL);
 INSERT INTO "public"."sys_org" VALUES ('33cea9dc5b6c44888b221d29dbddff36', 'o01platform00000000000000000001', '北京301医院', NULL, 'hospital', NULL, NULL, 0, NULL, NULL, NULL, 'MedicineBoxOutlined', 1, 0, 'system', '2026-11-25 23:45:24.252107+08', NULL, NULL);
 INSERT INTO "public"."sys_org" VALUES ('7602aadd5f8a4f5fa64bb99c41f87611', '33cea9dc5b6c44888b221d29dbddff36', '呼吸科', NULL, 'department', NULL, NULL, 0, NULL, NULL, NULL, 'ApartmentOutlined', 1, 0, 'system', '2026-11-25 23:45:24.252107+08', NULL, NULL);
 INSERT INTO "public"."sys_org" VALUES ('48c19cecb2f54126852fb6ccbb50e1e2', '7602aadd5f8a4f5fa64bb99c41f87611', '病区1', NULL, 'ward', NULL, NULL, 0, NULL, NULL, NULL, 'ApartmentOutlined', 1, 0, 'system', '2026-11-25 23:45:24.252107+08', NULL, NULL);
 INSERT INTO "public"."sys_org" VALUES ('ef5b17dbb7fe4d1a97403d520e82221d', 'o01platform00000000000000000001', '北京协和医院', '', 'hospital', 'B001', NULL, 0, '', '', '', 'MedicineBoxOutlined', 1, 0, 'admin', '2026-11-25 23:58:20.069387+08', 'admin', '2026-11-25 23:58:20.069387+08');
 INSERT INTO "public"."sys_org" VALUES ('77439bd165fc4bdd9b0bafe11f138e60', 'ef5b17dbb7fe4d1a97403d520e82221d', '呼吸科', '', 'department', '', NULL, 0, '', '', '', 'ApartmentOutlined', 1, 0, 'admin', '2026-11-25 23:59:01.830012+08', 'admin', '2026-11-25 23:59:01.830012+08');
+INSERT INTO "public"."sys_org" VALUES ('o01platform00000000000000000001', '0', '平台根机构', NULL, 'root', 'A001', NULL, 1, NULL, NULL, NULL, 'BankOutlined', 1, 0, 'system', '2026-11-25 23:45:24.252107+08', 'admin', '2026-12-16 20:24:36.806151+08');
 
 -- ----------------------------
 -- Table structure for sys_org_permission
@@ -470,7 +474,6 @@ INSERT INTO "public"."sys_permission" VALUES ('w02patedt00000000000000000000000'
 INSERT INTO "public"."sys_permission" VALUES ('w02patdel00000000000000000000000', 'w02patient0000000000000000000000', '删除患者', 'sys:patient:delete', NULL, NULL, NULL, NULL, NULL, NULL, 0.00, 'button', 'web', 't', 'f', 't', 'f', 'f', 't', 'f', NULL, 0, 1, 0, 'system', '2026-11-27 00:00:00+08', NULL, NULL);
 INSERT INTO "public"."sys_permission" VALUES ('p01system0000000000000000000001', NULL, '系统管理', NULL, NULL, 'setting', 'RouteView', NULL, '/system', NULL, 1.00, 'catalog', 'web_admin', 'f', 'f', 't', 't', 'f', 't', 'f', NULL, 0, 1, 0, 'system', '2026-11-25 23:45:24.252107+08', NULL, NULL);
 INSERT INTO "public"."sys_permission" VALUES ('p09file0000000000000000000000001', 'p01system0000000000000000000001', '文件管理', NULL, NULL, 'folder', 'file/FileManager', NULL, '/file', NULL, 7.00, 'menu', 'web_admin', 't', 't', 't', 'f', 'f', 't', 'f', NULL, 0, 1, 0, 'system', '2026-12-10 00:00:00+08', NULL, NULL);
--- 审计日志：操作日志与登录日志合并为一张表，菜单只保留一个入口
 INSERT INTO "public"."sys_permission" VALUES ('p09auditlog000000000000000000000', 'p01system0000000000000000000001', '审计日志', NULL, NULL, 'file-search', 'system/AuditLogList', NULL, '/system/log', NULL, 8.00, 'menu', 'web_admin', 't', 't', 't', 'f', 'f', 't', 'f', NULL, 0, 1, 0, 'system', '2026-12-11 00:00:00+08', NULL, NULL);
 INSERT INTO "public"."sys_permission" VALUES ('p09auditdel000000000000000000000', 'p09auditlog000000000000000000000', '删除审计日志', 'sys:log:remove', NULL, NULL, NULL, NULL, NULL, NULL, 0.00, 'button', 'web_admin', 't', 'f', 't', 'f', 'f', 't', 'f', NULL, 0, 1, 0, 'system', '2026-12-11 00:00:00+08', NULL, NULL);
 INSERT INTO "public"."sys_permission" VALUES ('p09auditcln000000000000000000000', 'p09auditlog000000000000000000000', '清空审计日志', 'sys:log:clean', NULL, NULL, NULL, NULL, NULL, NULL, 0.00, 'button', 'web_admin', 't', 'f', 't', 'f', 'f', 't', 'f', NULL, 0, 1, 0, 'system', '2026-12-11 00:00:00+08', NULL, NULL);
@@ -906,15 +909,15 @@ ALTER TABLE "public"."hs_patient" ADD CONSTRAINT "hs_patient_pkey" PRIMARY KEY (
 -- ----------------------------
 -- Indexes structure for table sys_audit_log
 -- ----------------------------
+CREATE INDEX "idx_sys_audit_log_org" ON "public"."sys_audit_log" USING btree (
+  "org_id" COLLATE "pg_catalog"."default" "pg_catalog"."text_ops" ASC NULLS LAST,
+  "create_time" "pg_catalog"."timestamptz_ops" DESC NULLS FIRST
+);
 CREATE INDEX "idx_sys_audit_log_time" ON "public"."sys_audit_log" USING btree (
   "create_time" "pg_catalog"."timestamptz_ops" DESC NULLS FIRST
 );
 CREATE INDEX "idx_sys_audit_log_type_time" ON "public"."sys_audit_log" USING btree (
   "log_type" COLLATE "pg_catalog"."default" "pg_catalog"."text_ops" ASC NULLS LAST,
-  "create_time" "pg_catalog"."timestamptz_ops" DESC NULLS FIRST
-);
-CREATE INDEX "idx_sys_audit_log_org" ON "public"."sys_audit_log" USING btree (
-  "org_id" COLLATE "pg_catalog"."default" "pg_catalog"."text_ops" ASC NULLS LAST,
   "create_time" "pg_catalog"."timestamptz_ops" DESC NULLS FIRST
 );
 CREATE INDEX "idx_sys_audit_log_user" ON "public"."sys_audit_log" USING btree (
