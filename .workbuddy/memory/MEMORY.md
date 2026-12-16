@@ -24,6 +24,11 @@
 
 - 两个前端列表查询统一用 `useAutoQuery`（300ms 防抖，输入即查，不要加"查询"按钮）。
 - `web-front-admin` 新页面放在 `src/views/system/`，api 放 `src/api/`，菜单靠 `sys_permission.component` 自动挂路由。
+- **登录态存 sessionStorage，偏好存 localStorage**：
+  - 后台 `web-front-admin` 登录态用 sessionStorage（`admin_ACCESS_TOKEN` / `admin_REFRESH_TOKEN`），关标签页即失效；`utils/auth.ts` 顶层会把早期 localStorage 里的 token 迁过来并删掉残留。
+  - 前台 `web-front` 登录态仍在 localStorage（`web_token` / `web_refresh_token`）。
+  - 记住账号、网盘目录、阅读器主题/音量等偏好一律留在 localStorage，别跟着搬。
+- **token 失效自动续期**：accessToken 过期时用 refreshToken 调 `GET /api/sys/token/refresh` 换新的，续期成功后重放原请求；refreshToken 也失效才退出登录。核心在两端各自的 `src/utils/session.ts`（单飞刷新 + `isAuthFailed` 判定），拦截器在 `src/utils/request.ts`。后端未认证返回 401、权限不足返回 403（`RestAuthenticationEntryPoint` / `RestAccessDeniedHandler`）。
 
 ## 环境
 

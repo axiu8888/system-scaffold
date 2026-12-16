@@ -1,8 +1,9 @@
-import axios from 'axios'
+import axios, { type InternalAxiosRequestConfig } from 'axios'
 import { useAuthStore } from '@/filedesk/stores/auth'
 import { useUserStore } from '@/stores/user'
 import router from '@/router'
 import { API_PREFIX } from './prefix'
+import { isAuthFailed, renewSession } from '@/utils/session'
 
 export interface ApiResponse<T> {
   code: number
@@ -45,35 +46,59 @@ http.interceptors.request.use((config) => {
 })
 
 http.interceptors.response.use(
-  (res) => {
+  async (res) => {
     const rt = res.config.responseType
     if (rt === 'blob' || rt === 'arraybuffer') {
       return res
     }
     const data = res.data
     if (data && typeof data === 'object' && 'code' in data && data.code !== 0) {
-      // 仅 401 清登录；403 可能是权限不足，不应整号踢下线
-      if (data.code === 401) {
-        const auth = useAuthStore()
-        auth.logout()
-        useUserStore().logout()
-        router.push({ path: '/login' })
+      const config = res.config as RetryableConfig
+      // accessToken 失效：先用 refreshToken 续期，成功就重放原请求
+      if (canRenew(config) && !config.__renewed && (await renewSession())) {
+        config.__renewed = true
+        return http(config)
+      }
+      if (isAuthFailed(res.status, data)) {
+        handleSessionExpired()
       }
       return Promise.reject(new Error(data.message || '请求失败'))
     }
     return res
   },
-  (err) => {
+  async (err) => {
+    const config = err.config as RetryableConfig | undefined
     const status = err.response?.status
-    if (status === 401) {
-      const auth = useAuthStore()
-      auth.logout()
-      useUserStore().logout()
-      router.push({ path: '/login' })
+    const body = err.response?.data
+    if (isAuthFailed(status, body) && config && canRenew(config) && !config.__renewed) {
+      if (await renewSession()) {
+        config.__renewed = true
+        return http(config)
+      }
+    }
+    if (isAuthFailed(status, body)) {
+      handleSessionExpired()
     }
     return Promise.reject(normalizeHttpError(err))
   },
 )
+
+/** 带续期标记的请求配置：同一个请求最多续期一次，避免无限重放 */
+type RetryableConfig = InternalAxiosRequestConfig & { __renewed?: boolean }
+
+/** 登录 / 刷新接口本身不参与续期 */
+function canRenew(config?: { url?: string }): boolean {
+  const url = config?.url || ''
+  return !url.includes('/sys/login') && !url.includes('/sys/token/refresh')
+}
+
+/** 会话失效：清掉两边的登录态并跳登录页 */
+export function handleSessionExpired() {
+  const auth = useAuthStore()
+  auth.logout()
+  useUserStore().logout()
+  router.push({ path: '/login' })
+}
 
 /** 把 axios 的 Network Error / 413 等转成可读中文 */
 export function normalizeHttpError(err: unknown): Error {

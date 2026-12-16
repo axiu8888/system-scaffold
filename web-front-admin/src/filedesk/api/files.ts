@@ -1,8 +1,9 @@
-import http, { getArrayBuffer, type ApiResponse } from './http'
+import http, { getArrayBuffer, handleSessionExpired, type ApiResponse } from './http'
 import { paths } from './paths'
 import { saveBlob, assertDownloadBlob } from '@/filedesk/utils/saveBlob'
 import { downloadUrl } from './urls'
 import { useAuthStore } from '@/filedesk/stores/auth'
+import { isTokenRejected, renewSession } from '@/utils/session'
 
 export interface Folder {
   folderId: string
@@ -127,7 +128,7 @@ export async function batchDelete(fileIds: string[], folderIds: string[]) {
   await http.post(paths.files.batchDelete, { fileIds, folderIds })
 }
 
-export async function downloadFile(fileId: string, fileName = '') {
+export async function downloadFile(fileId: string, fileName = '', retried = false) {
   // 用 fetch 拉二进制，避开 axios 对 blob 的边角问题，并给出更明确的空内容诊断
   const auth = useAuthStore()
   const headers: HeadersInit = {}
@@ -136,12 +137,21 @@ export async function downloadFile(fileId: string, fileName = '') {
   const res = await fetch(downloadUrl(fileId), { headers, credentials: 'same-origin' })
   if (!res.ok) {
     let detail = `HTTP ${res.status}`
+    let body: unknown
     try {
       const text = await res.text()
-      const json = JSON.parse(text) as { message?: string }
+      body = JSON.parse(text)
+      const json = body as { message?: string }
       if (json.message) detail = json.message
     } catch {
       /* ignore */
+    }
+    // token 失效：先用 refreshToken 续期并重试一次，仍失败才退出登录
+    if (isTokenRejected(res.status, body)) {
+      if (!retried && (await renewSession())) {
+        return downloadFile(fileId, fileName, true)
+      }
+      handleSessionExpired()
     }
     throw new Error(`下载失败：${detail}`)
   }

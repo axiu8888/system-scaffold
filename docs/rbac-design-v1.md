@@ -446,7 +446,7 @@ CREATE INDEX idx_sys_biz_perm_target ON sys_business_permission(target_type, tar
 ## 4. 接口清单（草案）
 
 > 统一前缀：`/api`  
-> 鉴权头：`X-Access-Token`  
+> 鉴权头：`Authorization: Bearer <token>`（原写作 `X-Access-Token`，已按实现订正）  
 > 统一响应：`{ success, code, message, result, timestamp }`  
 > 分页参数：`pageNo`, `pageSize`（与参考一致，便于前端迁移习惯）
 

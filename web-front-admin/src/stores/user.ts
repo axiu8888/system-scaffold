@@ -8,7 +8,7 @@ import {
   type MenuNode,
   type AuthItem,
 } from '@/api/auth'
-import { getToken, setToken, removeToken } from '@/utils/auth'
+import { getToken, setToken, setRefreshToken, clearTokens } from '@/utils/auth'
 
 export const useUserStore = defineStore('user', () => {
   const token = ref(getToken())
@@ -29,6 +29,11 @@ export const useUserStore = defineStore('user', () => {
     }
     token.value = nextToken
     setToken(nextToken)
+    // accessToken 过期后用它续期，续期时后端会轮换 refreshToken
+    const nextRefresh = (result as { refreshToken?: string } | undefined)?.refreshToken || ''
+    if (nextRefresh) {
+      setRefreshToken(nextRefresh)
+    }
     if (result && typeof result === 'object' && 'userInfo' in result) {
       userInfo.value = (result as { userInfo?: Record<string, unknown> }).userInfo ?? null
     }
@@ -54,7 +59,8 @@ export const useUserStore = defineStore('user', () => {
 
   async function logout() {
     try {
-      if (token.value) {
+      // 读实时值：accessToken 可能已在续期后换过
+      if (getToken()) {
         await logoutApi()
       }
     } catch {
@@ -65,7 +71,7 @@ export const useUserStore = defineStore('user', () => {
       permissions.value = []
       menus.value = []
       allAuth.value = []
-      removeToken()
+      clearTokens()
     }
   }
 

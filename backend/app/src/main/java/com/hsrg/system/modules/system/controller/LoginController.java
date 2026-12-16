@@ -6,6 +6,7 @@ import cn.hutool.captcha.LineCaptcha;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.hsrg.system.common.exception.BizException;
 import com.hsrg.system.common.result.R;
+import com.hsrg.system.common.result.ResultCode;
 import com.hsrg.system.common.utils.SecurityUtils;
 import com.hsrg.system.modules.log.annotation.Log;
 import com.hsrg.system.modules.log.support.LoginLogRecorder;
@@ -197,12 +198,13 @@ public class LoginController {
     public R<?> refresh(
             @Parameter(description = "刷新令牌 refreshToken") @RequestParam("refresh") String refresh) {
         if (!jwtTokenProvider.validate(refresh) || !jwtTokenProvider.isRefreshToken(refresh)) {
-            throw new BizException("刷新令牌无效");
+            // 401 而不是普通业务失败：前端据此判定会话彻底失效，直接退出登录
+            throw new BizException(ResultCode.UNAUTHORIZED, "刷新令牌已失效，请重新登录");
         }
         String userId = jwtTokenProvider.getUserId(refresh);
         SysUser user = userMapper.selectById(userId);
         if (user == null || (user.getStatus() != null && user.getStatus() != 1)) {
-            throw new BizException("用户不可用");
+            throw new BizException(ResultCode.UNAUTHORIZED, "用户不可用，请重新登录");
         }
         var claims = jwtTokenProvider.parse(refresh);
         LoginUser loginUser = userService.buildLoginUser(user,

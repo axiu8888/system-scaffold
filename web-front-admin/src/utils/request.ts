@@ -3,7 +3,8 @@ import axios, {
   type AxiosResponse,
   type InternalAxiosRequestConfig,
 } from 'axios'
-import { getToken, removeToken } from './auth'
+import { getToken, clearTokens } from './auth'
+import { isAuthFailed, renewSession } from './session'
 
 export interface ApiResult<T = unknown> {
   success?: boolean
@@ -13,6 +14,9 @@ export interface ApiResult<T = unknown> {
   result?: T
   data?: T
 }
+
+/** 带续期标记的请求配置：同一个请求最多续期一次，避免无限重放 */
+type RetryableConfig = InternalAxiosRequestConfig & { __renewed?: boolean }
 
 const request: AxiosInstance = axios.create({
   baseURL: '/api',
@@ -31,12 +35,18 @@ request.interceptors.request.use(
 )
 
 request.interceptors.response.use(
-  (response: AxiosResponse<ApiResult>) => {
+  async (response: AxiosResponse<ApiResult>) => {
     const res = response.data
-    const code = res?.code
-    if (code === 401 || code === '401') {
+    const config = response.config as RetryableConfig
+    if (isAuthFailed(response.status, res)) {
+      // accessToken 失效：先用 refreshToken 续期，成功就重放原请求
+      if (canRenew(config) && !config.__renewed && (await renewSession())) {
+        config.__renewed = true
+        // 请求拦截器会带上刚换好的 accessToken
+        return request(config)
+      }
       handleUnauthorized()
-      return Promise.reject(new Error(res.message || res.msg || '未登录或登录已过期'))
+      return Promise.reject(new Error(res?.message || res?.msg || '未登录或登录已过期'))
     }
     // 业务失败也抛出，方便页面捕获；不在这里弹 message，避免启动阶段白屏
     if (res && res.success === false) {
@@ -44,21 +54,38 @@ request.interceptors.response.use(
     }
     return response
   },
-  (error) => {
+  async (error) => {
+    const config = error?.config as RetryableConfig | undefined
     const status = error?.response?.status
-    if (status === 401) {
+    const body = error?.response?.data
+    if (isAuthFailed(status, body) && config && canRenew(config) && !config.__renewed) {
+      if (await renewSession()) {
+        config.__renewed = true
+        return request(config)
+      }
+    }
+    if (isAuthFailed(status, body)) {
       handleUnauthorized()
     }
     return Promise.reject(error)
   },
 )
 
+/**
+ * 登录 / 刷新接口本身不参与续期：
+ * 登录失败是「账号密码错误」，不是会话失效；刷新接口失败则直接退出登录。
+ */
+function canRenew(config?: { url?: string }): boolean {
+  const url = config?.url || ''
+  return !url.includes('/sys/login') && !url.includes('/sys/token/refresh')
+}
+
 let redirecting = false
 
 function handleUnauthorized() {
   if (redirecting) return
   redirecting = true
-  removeToken()
+  clearTokens()
   const base = import.meta.env.BASE_URL
   const fullPath = window.location.pathname + window.location.search
   // 记录去掉部署前缀后的应用内路径，避免登录页 router 跳转时重复前缀

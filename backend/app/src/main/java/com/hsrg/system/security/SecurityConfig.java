@@ -22,6 +22,8 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 public class SecurityConfig {
 
     private final JwtAuthenticationFilter jwtAuthenticationFilter;
+    private final RestAuthenticationEntryPoint authenticationEntryPoint;
+    private final RestAccessDeniedHandler accessDeniedHandler;
 
     private static final String[] PERMIT_ALL = {
             "/sys/login",
@@ -48,6 +50,10 @@ public class SecurityConfig {
                         .requestMatchers("/webdav", "/webdav/**").permitAll()
                         .anyRequest().authenticated()
                 )
+                // 未认证 → 401，已认证但没权限 → 403，都带统一响应体
+                .exceptionHandling(ex -> ex
+                        .authenticationEntryPoint(authenticationEntryPoint)
+                        .accessDeniedHandler(accessDeniedHandler))
                 .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
         return http.build();
     }

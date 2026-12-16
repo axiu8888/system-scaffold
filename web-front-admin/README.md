@@ -33,4 +33,8 @@ npm run preview
 
 - 登录接口：`POST /api/sys/login`
 - 权限接口：`GET /api/sys/permission/getUserPermissionByToken`
-- 请求头：`X-Access-Token`（取值自 `localStorage.ACCESS_TOKEN`）
+- 请求头：`Authorization: Bearer <token>`
+- 登录态存 **sessionStorage**（只对当前标签页有效，关闭标签页即失效）：
+  - `admin_ACCESS_TOKEN` —— accessToken
+  - `admin_REFRESH_TOKEN` —— refreshToken，accessToken 过期时用它自动续期并重放原请求
+- 偏好类设置（记住账号、网盘上次目录、阅读器主题与音量等）仍在 localStorage，不随标签页关闭销毁

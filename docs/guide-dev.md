@@ -50,7 +50,9 @@ npm run dev
 ```
 
 - 开发代理一般指向 `/api` → 后端 `8080`  
-- Token 存本地，请求头：`Authorization: Bearer <token>`  
+- 请求头：`Authorization: Bearer <token>`
+- 登录态存储：后台 `web-front-admin` 用 **sessionStorage**（`admin_ACCESS_TOKEN` / `admin_REFRESH_TOKEN`，关标签页即失效）；前台 `web-front` 用 localStorage（`web_token` / `web_refresh_token`）。偏好类设置（记住账号、网盘目录、阅读器设置）两边都留在 localStorage。
+- accessToken 过期时前端自动用 refreshToken 调 `GET /api/sys/token/refresh` 续期并重放原请求，refreshToken 也失效才退出登录（详见 `src/utils/session.ts`）
 - 路由由登录后菜单动态生成
 - 布局：两个前端均为「左侧菜单 + 右侧内容」的侧边栏布局（`src/layouts/BasicLayout.vue`，`a-layout-sider` + `a-menu` 左，内容区在 `a-layout-content` 中渲染 `<router-view />`）。web-front 沿用浅色主题，菜单经 `collectNav` 过滤隐藏父级与页面内 Tab，只展示已实现页面（首页、患者管理）。
 

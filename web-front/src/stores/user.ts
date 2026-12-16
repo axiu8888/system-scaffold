@@ -1,6 +1,6 @@
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
-import { getToken, removeToken, setToken } from '@/utils/auth'
+import { getToken, setToken, setRefreshToken, clearTokens } from '@/utils/auth'
 import {
   getUserInfo,
   getUserPermissionByToken,
@@ -25,7 +25,7 @@ export const useUserStore = defineStore('user', () => {
   async function login(payload: { username: string; password: string }) {
     const { data } = await loginApi({ ...payload, targetApp: TARGET_APP })
     const result = (data.result ?? data.data) as
-      | { token?: string; userInfo?: Record<string, unknown> }
+      | { token?: string; refreshToken?: string; userInfo?: Record<string, unknown> }
       | undefined
     const next = result?.token
     if (!next) {
@@ -33,13 +33,18 @@ export const useUserStore = defineStore('user', () => {
     }
     setToken(next)
     token.value = next
+    // accessToken 过期后用它续期，续期时后端会轮换 refreshToken
+    if (result?.refreshToken) {
+      setRefreshToken(result.refreshToken)
+    }
     userInfo.value = result?.userInfo ?? null
     await fetchProfile()
     await fetchPermissions()
   }
 
   async function fetchProfile() {
-    if (!token.value) {
+    // 读实时值：accessToken 可能已在续期后换过
+    if (!getToken()) {
       loaded.value = true
       return
     }
@@ -59,7 +64,7 @@ export const useUserStore = defineStore('user', () => {
   }
 
   async function fetchPermissions() {
-    if (!token.value) return []
+    if (!getToken()) return []
     const { data } = await getUserPermissionByToken()
     const result = (data.result ?? data.data) as
       | { menu?: MenuNode[]; auth?: Array<AuthItem | string> }
@@ -79,11 +84,11 @@ export const useUserStore = defineStore('user', () => {
 
   async function logout() {
     try {
-      if (token.value) await logoutApi()
+      if (getToken()) await logoutApi()
     } catch {
       // ignore
     }
-    removeToken()
+    clearTokens()
     token.value = null
     userInfo.value = null
     username.value = ''
