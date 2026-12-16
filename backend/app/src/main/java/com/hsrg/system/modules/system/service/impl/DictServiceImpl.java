@@ -1,11 +1,13 @@
 package com.hsrg.system.modules.system.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.hsrg.system.common.exception.BizException;
 import com.hsrg.system.common.utils.IdUtils;
 import com.hsrg.system.modules.recycle.service.RecycleService;
+import com.hsrg.system.modules.system.dto.DictItemsVO;
 import com.hsrg.system.modules.system.entity.SysDict;
 import com.hsrg.system.modules.system.entity.SysDictItem;
 import com.hsrg.system.modules.system.mapper.SysDictItemMapper;
@@ -36,7 +38,7 @@ public class DictServiceImpl implements DictService {
 
     @Override
     public IPage<SysDict> list(Page<SysDict> page, String dictName, String dictCode) {
-        return dictMapper.selectPage(page, new LambdaQueryWrapper<SysDict>()
+        IPage<SysDict> result = dictMapper.selectPage(page, new LambdaQueryWrapper<SysDict>()
                 .and(StringUtils.hasText(dictName) || StringUtils.hasText(dictCode), w -> {
                     boolean first = true;
                     if (StringUtils.hasText(dictName)) {
@@ -51,6 +53,30 @@ public class DictServiceImpl implements DictService {
                     }
                 })
                 .orderByDesc(SysDict::getCreateTime));
+        fillDefaultText(result.getRecords());
+        return result;
+    }
+
+    /** 列表里补上默认项的显示文本，省得前端只拿到一个 id */
+    private void fillDefaultText(List<SysDict> dicts) {
+        if (dicts == null || dicts.isEmpty()) {
+            return;
+        }
+        List<String> itemIds = dicts.stream()
+                .map(SysDict::getDefaultItemId)
+                .filter(StringUtils::hasText)
+                .distinct()
+                .toList();
+        if (itemIds.isEmpty()) {
+            return;
+        }
+        Map<String, String> textById = dictItemMapper.selectBatchIds(itemIds).stream()
+                .collect(Collectors.toMap(SysDictItem::getId, SysDictItem::getItemText, (a, b) -> a));
+        dicts.forEach(d -> {
+            if (StringUtils.hasText(d.getDefaultItemId())) {
+                d.setDefaultText(textById.get(d.getDefaultItemId()));
+            }
+        });
     }
 
     @Override
@@ -114,10 +140,76 @@ public class DictServiceImpl implements DictService {
     }
 
     @Override
-    @SuppressWarnings("unchecked")
-    public List<SysDictItem> getDictItems(String dictCode) {
-        Map<String, List<SysDictItem>> all = queryAllDictItems();
-        return all.getOrDefault(dictCode, List.of());
+    public DictItemsVO getDictItems(String dictCode) {
+        SysDict dict = dictMapper.selectOne(new LambdaQueryWrapper<SysDict>()
+                .eq(SysDict::getDictCode, dictCode));
+        if (dict == null) {
+            return DictItemsVO.of(List.of(), false, null, null, null);
+        }
+        List<SysDictItem> items = queryAllDictItems().getOrDefault(dictCode, List.of());
+        boolean useDefault = Boolean.TRUE.equals(dict.getUseDefault());
+        String defaultItemId = dict.getDefaultItemId();
+        String defaultValue = null;
+        String defaultText = null;
+        // 默认项信息照常返回，由前端按 useDefault 决定要不要采用；
+        // 默认项被停用/删除时这里取不到值，前端就退化成不预填。
+        if (StringUtils.hasText(defaultItemId)) {
+            for (SysDictItem item : items) {
+                if (defaultItemId.equals(item.getId())) {
+                    defaultValue = item.getItemValue();
+                    defaultText = item.getItemText();
+                    break;
+                }
+            }
+        }
+        return DictItemsVO.of(items, useDefault, defaultItemId, defaultValue, defaultText);
+    }
+
+    @Override
+    public void setDefault(String dictId, String defaultItemId, Boolean useDefault) {
+        SysDict dict = dictMapper.selectById(dictId);
+        if (dict == null) {
+            throw new BizException("字典不存在");
+        }
+        // useDefault 传空表示不动开关，只改默认项
+        boolean enable = useDefault == null ? Boolean.TRUE.equals(dict.getUseDefault()) : useDefault;
+        String itemId = StringUtils.hasText(defaultItemId) ? defaultItemId.trim() : null;
+        if (itemId != null) {
+            SysDictItem item = dictItemMapper.selectById(itemId);
+            if (item == null || !dictId.equals(item.getDictId())) {
+                throw new BizException("默认项不属于该字典");
+            }
+            if (item.getStatus() == null || item.getStatus() != 1) {
+                throw new BizException("默认项已停用，请先启用后再设为默认");
+            }
+        } else if (enable) {
+            throw new BizException("请先选择默认项");
+        }
+        // updateById 会忽略 null 字段，清空 default_item_id 必须用 update wrapper
+        dictMapper.update(null, new LambdaUpdateWrapper<SysDict>()
+                .eq(SysDict::getId, dictId)
+                .set(SysDict::getDefaultItemId, itemId)
+                .set(SysDict::getUseDefault, enable));
+        refreshCache();
+    }
+
+    /**
+     * 字典项被删除或停用时，清理指向它的默认项引用，
+     * 否则默认项会指向一个取不到值的 id，前端预填就失效了。
+     */
+    private void clearDefaultReference(String itemId) {
+        if (!StringUtils.hasText(itemId)) {
+            return;
+        }
+        SysDict dict = dictMapper.selectOne(new LambdaQueryWrapper<SysDict>()
+                .eq(SysDict::getDefaultItemId, itemId));
+        if (dict == null) {
+            return;
+        }
+        dictMapper.update(null, new LambdaUpdateWrapper<SysDict>()
+                .eq(SysDict::getId, dict.getId())
+                .set(SysDict::getDefaultItemId, null)
+                .set(SysDict::getUseDefault, false));
     }
 
     @Override
@@ -196,7 +288,7 @@ public class DictServiceImpl implements DictService {
 
     @Override
     public String getDictText(String dictCode, String key) {
-        return getDictItems(dictCode).stream()
+        return getDictItems(dictCode).getItems().stream()
                 .filter(i -> Objects.equals(key, i.getItemValue()))
                 .map(SysDictItem::getItemText)
                 .findFirst()
@@ -248,6 +340,9 @@ public class DictServiceImpl implements DictService {
         item.setId(id);
         item.setStatus(status);
         dictItemMapper.updateById(item);
+        if (status != null && status != 1) {
+            clearDefaultReference(id);
+        }
         refreshCache();
     }
 
@@ -260,6 +355,7 @@ public class DictServiceImpl implements DictService {
         recycleService.moveToRecycle("sys_dict_item", item.getId(), item.getItemText(), item.getOrgId(),
                 IdUtils.simpleUuid(), item);
         dictItemMapper.deleteById(id);
+        clearDefaultReference(id);
         refreshCache();
     }
 

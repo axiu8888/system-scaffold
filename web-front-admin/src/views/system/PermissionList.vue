@@ -218,7 +218,7 @@ import type { TableColumnsType } from 'ant-design-vue'
 import { message } from 'ant-design-vue'
 import { MinusSquareOutlined, PlusSquareOutlined } from '@ant-design/icons-vue'
 import { createPermission, deletePermission, listPermissionTree, updatePermission } from '@/api/permission'
-import { getDictItems } from '@/api/dict'
+import { fetchDictOptions } from '@/api/dict'
 import IconPicker from '@/components/IconPicker.vue'
 import { isImageIcon, resolveIcon, resolveIconSrc } from '@/utils/icons'
 import {
@@ -260,6 +260,8 @@ const rawTree = ref<PermRow[]>([])
 const expandedRowKeys = ref<string[]>([])
 const openMode = ref<MenuOpenMode>('internal')
 const menuTypeOptions = ref<{ label: string; value: string }[]>([])
+/** menu_type 字典的默认项（字典启用「默认项」时才有值） */
+const menuTypeDefault = ref<string | undefined>()
 const targetAppOptions = [
   { value: 'all', label: '通用（所有端）' },
   { value: 'web', label: '前台 web' },
@@ -462,20 +464,11 @@ async function loadMenuTypes() {
     { label: '分组', value: 'group' },
   ]
   try {
-    const { data } = await getDictItems('menu_type')
-    const list = (data.result ?? data.data) as Array<{
-      itemText?: string
-      itemValue?: string
-      text?: string
-      value?: string
-    }>
-    const opts = (list || [])
-      .map((i) => ({
-        label: i.itemText || i.text || '',
-        value: String(i.itemValue ?? i.value ?? ''),
-      }))
-      .filter((i) => i.label && i.value)
+    const { options, defaultValue } = await fetchDictOptions('menu_type', false)
+    const opts = options.map((o) => ({ label: o.label, value: String(o.value) }))
     menuTypeOptions.value = opts.length ? opts : fallback
+    // 字典开了「默认项」就用它预填菜单类型
+    menuTypeDefault.value = defaultValue as string | undefined
   } catch {
     menuTypeOptions.value = fallback
   }
@@ -514,13 +507,17 @@ function openModal(record?: PermRow, asChild = false) {
     perms: '',
     icon: '',
     sortNo: 1,
-    menuType: 'menu',
+    // 字典开了「默认项」就用它预填菜单类型
+    menuType: menuTypeDefault.value || 'menu',
     targetApp: 'all',
     isRoute: true,
     hidden: false,
     alwaysShow: true,
     internalOrExternal: false,
   })
+  if (isButtonType(form.menuType)) {
+    form.component = ''
+  }
   openMode.value = 'internal'
   if (record && asChild) {
     form.parentId = record.id

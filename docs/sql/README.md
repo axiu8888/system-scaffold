@@ -36,7 +36,6 @@ psql -h 127.0.0.1 -U postgres -d scaffold -f docs/sql/public.sql
 - 超管判定以配置 `system.security.super-admins` 为准，不仅依赖角色码
 
 ## 多端与 Tab 权限种子
-
 - `sys_permission.target_app`：`all`（通用）/ `web`（前台）/ `web_admin`（后台）/ `mobile`（预留）。
 - web 菜单统一挂在隐藏父级「前端系统」（`w00frontsys000000000000000000000`，`hidden=true`、`target_app='web'`）下，首页 `/` 与患者管理 `/patient` 为其子项；父级在后台权限树可见、web 顶部导航不显示。旧库中若存在更早的「前端门户」父级节点，脚本末尾会幂等删除。
 - 患者管理下有 3 个按钮权限（`sys:patient:add/edit/delete`）和 3 个页面内 Tab 权限：
@@ -58,4 +57,21 @@ psql -h 127.0.0.1 -U postgres -d scaffold -f docs/sql/public.sql
 - 数据隔离：非超管的操作日志按 `org_id` 限定本机构，登录日志只能看本人 `username`。合并成一张表后两条规则写在同一个 OR 条件里（`LogServiceImpl#applyScope`），删除与清空同样套用。
 - 菜单只有一个「审计日志」（`p09auditlog...`，`/system/log`），按钮权限 `sys:log:remove`、`sys:log:clean`。
 - 表、索引、菜单与授权均已包含在 `public.sql` 中，执行该脚本即可（`init_rbac.sql` 同样已包含）。
+
+## 字典默认项
+
+`sys_dict` 增加两列，用于「指定字典默认项 + 开关控制是否生效」：
+
+| 列 | 类型 | 说明 |
+|----|------|------|
+| `default_item_id` | `varchar(32)` | 默认字典项 ID，指向 `sys_dict_item.id`；空表示未设置 |
+| `use_default` | `boolean NOT NULL DEFAULT false` | 是否启用默认项 |
+
+- 存量库补列（幂等，已在 `init_rbac.sql` 里）：
+  ```sql
+  ALTER TABLE sys_dict ADD COLUMN IF NOT EXISTS default_item_id varchar(32);
+  ALTER TABLE sys_dict ADD COLUMN IF NOT EXISTS use_default boolean NOT NULL DEFAULT false;
+  ```
+- 按钮权限 `sys:dict:default`（「设置默认项」），挂在「字典管理」下，授权给 `ROLE_ADMIN`。
+- 详细用法见 [guide-dev.md 字典默认项](../guide-dev.md)。
 

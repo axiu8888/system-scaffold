@@ -29,6 +29,16 @@
   - 前台 `web-front` 登录态仍在 localStorage（`web_token` / `web_refresh_token`）。
   - 记住账号、网盘目录、阅读器主题/音量等偏好一律留在 localStorage，别跟着搬。
 - **token 失效自动续期**：accessToken 过期时用 refreshToken 调 `GET /api/sys/token/refresh` 换新的，续期成功后重放原请求；refreshToken 也失效才退出登录。核心在两端各自的 `src/utils/session.ts`（单飞刷新 + `isAuthFailed` 判定），拦截器在 `src/utils/request.ts`。后端未认证返回 401、权限不足返回 403（`RestAuthenticationEntryPoint` / `RestAccessDeniedHandler`）。
+- **字典默认项**：`sys_dict.default_item_id` + `sys_dict.use_default`（开关）。开启后用该字典渲染表单时自动选中默认项。
+  - 接口：`GET /sys/dict/getDictItems/{code}` 返回 `{items, useDefault, defaultItemId, defaultValue, defaultText}`；`PUT /sys/dict/setDefault`（按钮权限 `sys:dict:default`）。
+  - 默认项被停用/删除时后端自动清引用并关开关；开关关闭时默认项保留但不生效。
+  - 前端统一用 `api/dict.ts` 的 `fetchDictOptions(code, asNumber)` 拿 `{options, defaultValue}` 预填表单。
+  - 改这两列必须同步 `public.sql` 与 `init_rbac.sql`（init 里有幂等 ALTER 补列）。
+- **表单里的账号/密码字段必须显式声明 `autocomplete`**：ant-design-vue 的 `a-form-item name="x"` 会把 name 渲染成 input 的 DOM id（实际是 `form_item_x`），Chromium 的自动填充按 id/name 里的 `username`、`password` 等关键词匹配，于是把登录页保存过的账号密码回填进「新增用户」「修改密码」弹窗——看起来就像"弹窗自带默认值"。
+  - 规则：弹窗表单整体加 `autocomplete="off"`（同时关掉姓名/手机号/邮箱的资料自动填充）；账号字段 `autocomplete="off"` + 用不含关键词的 `id`；新密码字段 `autocomplete="new-password"` + `id="new-password"`（Google 官方对注册/改密表单的建议）。
+  - 覆盖了 `id` 就要同步给 `a-form-item` 加 `html-for`，否则 label 的 `for` 指向不存在的 id，点标签无法聚焦。
+  - 参考实现：`web-front-admin/src/views/system/UserList.vue` 的新增用户弹窗与修改密码弹窗。
+- 实际数据库不在本机：`application-dev.yml` 指向 `192.168.1.92:55432`（Postgres）/ `:56379`（Redis）。
 
 ## 环境
 

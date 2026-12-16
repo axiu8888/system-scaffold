@@ -39,6 +39,20 @@
             <template v-if="column.key === 'index'">
               {{ (dictPagination.current - 1) * dictPagination.pageSize + index + 1 }}
             </template>
+            <template v-else-if="column.key === 'defaultItem'">
+              <div class="default-cell">
+                <a-switch
+                  :checked="record.useDefault === true"
+                  checked-children="启用"
+                  un-checked-children="停用"
+                  size="small"
+                  :disabled="!canSetDefault || !record.defaultItemId"
+                  @click.stop
+                  @change="(checked: boolean) => toggleUseDefault(record, checked)"
+                />
+                <span class="default-text">{{ record.defaultText || '未设置' }}</span>
+              </div>
+            </template>
             <template v-else-if="column.key === 'status'">
               <a-switch
                 :checked="record.status !== 0"
@@ -92,6 +106,10 @@
                 @change="(checked: boolean) => toggleItemStatus(record, checked)"
               />
             </template>
+            <template v-else-if="column.key === 'default'">
+              <a-tag v-if="currentDict?.defaultItemId === record.id" color="gold">默认</a-tag>
+              <a v-else-if="canSetDefault && record.status === 1" @click="setDefaultItem(record)">设为默认</a>
+            </template>
             <template v-else-if="column.key === 'action'">
               <a-space>
                 <a @click="openItemModal(record)">编辑</a>
@@ -131,6 +149,28 @@
               </a-radio-group>
             </a-form-item>
           </a-col>
+          <a-col :span="24">
+            <a-form-item label="启用默认项" name="useDefault">
+              <a-switch
+                v-model:checked="dictForm.useDefault"
+                checked-children="启用"
+                un-checked-children="停用"
+                :disabled="!canSetDefault"
+              />
+              <span class="form-tip">开启后，使用该字典的表单默认选中下面指定的项</span>
+            </a-form-item>
+          </a-col>
+          <a-col :span="24">
+            <a-form-item label="默认项" name="defaultItemId">
+              <a-select
+                v-model:value="dictForm.defaultItemId"
+                allow-clear
+                placeholder="选择默认项（需先在右侧添加字典项）"
+                :options="defaultItemOptions"
+                :disabled="!canSetDefault"
+              />
+            </a-form-item>
+          </a-col>
         </a-row>
       </a-form>
     </a-modal>
@@ -168,7 +208,7 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted, reactive, ref } from 'vue'
+import { computed, onMounted, reactive, ref } from 'vue'
 import { useAutoQuery } from '@/utils/useAutoQuery'
 import type { TableColumnsType, TablePaginationConfig } from 'ant-design-vue'
 import { message } from 'ant-design-vue'
@@ -183,7 +223,10 @@ import {
   updateDictItem,
   deleteDictItem,
   changeItemStatus,
+  getDictItems,
+  setDictDefault,
 } from '@/api/dict'
+import { useUserStore } from '@/stores/user'
 
 interface DictRow {
   id?: string
@@ -191,6 +234,9 @@ interface DictRow {
   dictCode?: string
   description?: string
   status?: number
+  defaultItemId?: string
+  useDefault?: boolean
+  defaultText?: string
 }
 
 interface ItemRow {
@@ -207,6 +253,11 @@ const itemLoading = ref(false)
 const dicts = ref<DictRow[]>([])
 const items = ref<ItemRow[]>([])
 const currentDict = ref<DictRow | null>(null)
+const defaultItemOptions = ref<{ label: string; value: string }[]>([])
+
+const userStore = useUserStore()
+/** 「设置默认项」按钮权限 */
+const canSetDefault = computed(() => userStore.hasAuth('sys:dict:default'))
 
 const dictVisible = ref(false)
 const itemVisible = ref(false)
@@ -234,6 +285,7 @@ const dictColumns: TableColumnsType = [
   { title: '序号', key: 'index', width: 64, align: 'center' },
   { title: '名称', dataIndex: 'dictName', key: 'dictName' },
   { title: '编码', dataIndex: 'dictCode', key: 'dictCode' },
+  { title: '默认项', key: 'defaultItem', width: 180 },
   { title: '状态', key: 'status', width: 88, align: 'center' },
   { title: '操作', key: 'action', width: 120 },
 ]
@@ -242,6 +294,7 @@ const itemColumns: TableColumnsType = [
   { title: '序号', key: 'index', width: 64, align: 'center' },
   { title: '文本', dataIndex: 'itemText', key: 'itemText' },
   { title: '值', dataIndex: 'itemValue', key: 'itemValue' },
+  { title: '默认', key: 'default', width: 96, align: 'center' },
   { title: '排序', dataIndex: 'sortOrder', key: 'sortOrder', width: 80 },
   { title: '状态', key: 'status', width: 88, align: 'center' },
   { title: '操作', key: 'action', width: 120 },
@@ -317,8 +370,72 @@ function selectDict(record: DictRow) {
 }
 
 function openDictModal(record?: DictRow) {
-  Object.assign(dictForm, { id: undefined, dictName: '', dictCode: '', description: '', status: 1 }, record || {})
+  Object.assign(
+    dictForm,
+    {
+      id: undefined,
+      dictName: '',
+      dictCode: '',
+      description: '',
+      status: 1,
+      useDefault: false,
+      defaultItemId: undefined,
+    },
+    record || {},
+  )
   dictVisible.value = true
+  loadDefaultItemOptions()
+}
+
+/** 弹窗里的「默认项」下拉：取该字典当前启用的项 */
+async function loadDefaultItemOptions() {
+  const code = dictForm.dictCode
+  if (!code) {
+    defaultItemOptions.value = []
+    return
+  }
+  const { data } = await getDictItems(code)
+  const payload = (data.result ?? data.data) as
+    | { items?: { id?: string; itemText?: string }[] }
+    | undefined
+  defaultItemOptions.value = (payload?.items ?? [])
+    .filter((i) => i.id && i.itemText)
+    .map((i) => ({ label: String(i.itemText), value: String(i.id) }))
+}
+
+/** 字典列表刷新后，把左侧选中的字典同步成最新的一份（默认项/开关会变） */
+function syncCurrentDict() {
+  const id = currentDict.value?.id
+  if (!id) return
+  currentDict.value = dicts.value.find((d) => d.id === id) || currentDict.value
+}
+
+/** 切换「启用默认项」开关；默认项本身保留，只是暂时不生效 */
+async function toggleUseDefault(record: DictRow, checked: boolean) {
+  if (!record.id) return
+  await setDictDefault({
+    dictId: record.id,
+    defaultItemId: record.defaultItemId,
+    useDefault: checked,
+  })
+  record.useDefault = checked
+  message.success(checked ? '已启用默认项' : '已停用默认项')
+  await loadDicts()
+  syncCurrentDict()
+}
+
+/** 把某个字典项设为默认项，并自动打开开关 */
+async function setDefaultItem(record: ItemRow) {
+  const dictId = currentDict.value?.id
+  if (!record.id || !dictId) return
+  await setDictDefault({
+    dictId,
+    defaultItemId: record.id,
+    useDefault: true,
+  })
+  message.success('已设为默认项')
+  await loadDicts()
+  syncCurrentDict()
 }
 
 async function toggleDictStatus(record: DictRow, checked: boolean) {
@@ -333,11 +450,21 @@ async function saveDict() {
     message.warning('请填写名称和编码')
     return
   }
-  if (dictForm.id) await updateDict(dictForm)
-  else await createDict(dictForm)
+  const useDefault = dictForm.useDefault === true
+  const defaultItemId = dictForm.defaultItemId
+  // 默认项不走 edit 接口：edit 会绕过校验直接写库，统一交给 setDefault 处理
+  const payload: Record<string, unknown> = { ...dictForm }
+  delete payload.useDefault
+  delete payload.defaultItemId
+  if (dictForm.id) await updateDict(payload)
+  else await createDict(payload)
+  if (dictForm.id && canSetDefault.value) {
+    await setDictDefault({ dictId: dictForm.id, defaultItemId, useDefault })
+  }
   message.success('保存成功')
   dictVisible.value = false
   await loadDicts()
+  syncCurrentDict()
 }
 
 async function removeDict(id?: string) {
@@ -366,6 +493,9 @@ async function toggleItemStatus(record: ItemRow, checked: boolean) {
   await changeItemStatus(record.id, checked ? 1 : 0)
   record.status = checked ? 1 : 0
   message.success(checked ? '已启用' : '已停用')
+  // 停用默认项时后端会清掉默认项引用，字典列要跟着刷新
+  await loadDicts()
+  syncCurrentDict()
 }
 
 async function saveItem() {
@@ -386,6 +516,9 @@ async function removeItem(id?: string) {
   await deleteDictItem(id)
   message.success('已删除')
   await loadItems()
+  // 删除的若是默认项，后端会清掉引用，字典列要跟着刷新
+  await loadDicts()
+  syncCurrentDict()
 }
 
 onMounted(loadDicts)
@@ -402,6 +535,23 @@ onMounted(loadDicts)
 }
 .danger {
   color: #ff4d4f;
+}
+.default-cell {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.default-text {
+  color: #666;
+  font-size: 12px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.form-tip {
+  margin-left: 12px;
+  color: #999;
+  font-size: 12px;
 }
 :deep(.row-active) td {
   background: #e6f4ff !important;

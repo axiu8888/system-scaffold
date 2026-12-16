@@ -8,6 +8,7 @@
               v-model:value="query.keyword"
               placeholder="用户名 / 姓名（输入即查询）"
               allow-clear
+              autocomplete="off"
               style="width: 220px"
             />
           </a-form-item>
@@ -102,17 +103,43 @@
       destroy-on-close
       @ok="handleSave"
     >
-      <a-form layout="horizontal" :model="form" class="modal-form" :label-col="{ flex: '80px' }" :wrapper-col="{ flex: 'auto' }">
+      <!-- autocomplete="off"：关掉浏览器对本表单的资料自动填充（姓名/手机号/邮箱等） -->
+      <a-form
+        layout="horizontal"
+        :model="form"
+        class="modal-form"
+        :label-col="{ flex: '80px' }"
+        :wrapper-col="{ flex: 'auto' }"
+        autocomplete="off"
+      >
         <a-row :gutter="16">
           <a-col :span="24"><div class="modal-section">基本信息</div></a-col>
           <a-col :span="12">
-            <a-form-item label="用户名" name="username" required>
-              <a-input v-model:value="form.username" :disabled="!!form.id" placeholder="登录账号" />
+            <!--
+              id 不能取 "username"：a-form-item 的 name 会渲染成 input 的 DOM id，
+              而 "username"/"password" 正好命中 Chrome 自动填充的启发式关键词，
+              浏览器会把登录时保存的账号密码回填进这个「新建用户」弹窗。
+              这里改用不命中关键词的 id，并显式声明 autocomplete="off"。
+            -->
+            <a-form-item label="用户名" name="username" html-for="acctField" required>
+              <a-input
+                v-model:value="form.username"
+                :disabled="!!form.id"
+                placeholder="登录账号"
+                id="acctField"
+                autocomplete="off"
+              />
             </a-form-item>
           </a-col>
           <a-col v-if="!form.id" :span="12">
-            <a-form-item label="密码" name="password" required>
-              <a-input-password v-model:value="form.password" placeholder="登录密码" />
+            <!-- 新建用户的密码按 Google 官方建议标记为 new-password，浏览器不会拿已保存的登录密码来填 -->
+            <a-form-item label="密码" name="password" html-for="new-password" required>
+              <a-input-password
+                v-model:value="form.password"
+                placeholder="登录密码"
+                id="new-password"
+                autocomplete="new-password"
+              />
             </a-form-item>
           </a-col>
           <a-col :span="12">
@@ -205,9 +232,21 @@
     </a-modal>
 
     <a-modal v-model:open="pwdVisible" title="修改密码" :confirm-loading="saving" width="480px" @ok="handlePwd">
-      <a-form layout="horizontal" :model="pwdForm" class="modal-form" :label-col="{ flex: '80px' }" :wrapper-col="{ flex: 'auto' }">
-        <a-form-item label="新密码" name="newPassword" required>
-          <a-input-password v-model:value="pwdForm.newPassword" />
+      <a-form
+        layout="horizontal"
+        :model="pwdForm"
+        class="modal-form"
+        :label-col="{ flex: '80px' }"
+        :wrapper-col="{ flex: 'auto' }"
+        autocomplete="off"
+      >
+        <!-- 新密码同样是「设定新密码」语义，避免浏览器回填已保存的登录密码 -->
+        <a-form-item label="新密码" name="newPassword" html-for="change-password" required>
+          <a-input-password
+            v-model:value="pwdForm.newPassword"
+            id="change-password"
+            autocomplete="new-password"
+          />
         </a-form-item>
       </a-form>
     </a-modal>
@@ -223,12 +262,7 @@ import request from '@/utils/request'
 import { createUser, deleteUser, getUser, listUsers, updateUser } from '@/api/user'
 import { listOrgTree } from '@/api/org'
 import { listRoles } from '@/api/role'
-import { getDictItems } from '@/api/dict'
-
-interface DictOption {
-  label: string
-  value: number | string
-}
+import { fetchDictOptions, type DictOption } from '@/api/dict'
 
 interface UserRow {
   id?: string
@@ -259,6 +293,10 @@ const roleOptions = ref<{ label: string; value: string }[]>([])
 const sexOptions = ref<DictOption[]>([])
 const statusOptions = ref<DictOption[]>([])
 const userTypeOptions = ref<DictOption[]>([])
+/** 字典启用「默认项」时的默认值，新建表单用它预填 */
+const sexDefault = ref<number | undefined>()
+const statusDefault = ref<number | undefined>()
+const userTypeDefault = ref<string | undefined>()
 const formOrgIds = ref<OrgSelectValue[]>([])
 const formRoleIds = ref<string[]>([])
 const formBirthday = ref<string | undefined>()
@@ -312,34 +350,16 @@ function emptyForm(): UserRow {
     password: '',
     avatar: '',
     birthday: undefined,
-    sex: undefined,
+    // 字典开了「默认项」就用它预填，否则留空
+    sex: sexDefault.value,
     email: '',
     phone: '',
-    status: 1,
-    userType: '',
+    status: statusDefault.value ?? 1,
+    userType: userTypeDefault.value ?? '',
     workNo: '',
     post: '',
     userIdentity: 1,
   }
-}
-
-async function loadDictOptions(code: string, asNumber = true): Promise<DictOption[]> {
-  const { data } = await getDictItems(code)
-  const list = (data.result ?? data.data) as Array<{
-    itemText?: string
-    itemValue?: string
-    text?: string
-    value?: string
-  }>
-  return (list || [])
-    .map((i) => {
-      const raw = i.itemValue ?? i.value ?? ''
-      return {
-        label: i.itemText || i.text || '',
-        value: asNumber ? Number(raw) : raw,
-      }
-    })
-    .filter((i) => i.label && (asNumber ? !Number.isNaN(i.value as number) : !!i.value))
 }
 
 const SEX_FALLBACK: DictOption[] = [
@@ -359,14 +379,19 @@ const USER_TYPE_FALLBACK: DictOption[] = [
 
 /** 拉取性别 / 状态 / 用户类型字典（打开表单前也会再拉一次） */
 async function loadUserDicts() {
+  const empty: { options: DictOption[]; defaultValue?: string | number } = { options: [] }
   const [sexRes, statusRes, userTypeRes] = await Promise.all([
-    loadDictOptions('sex').catch(() => [] as DictOption[]),
-    loadDictOptions('user_status').catch(() => [] as DictOption[]),
-    loadDictOptions('user_type', false).catch(() => [] as DictOption[]),
+    fetchDictOptions('sex').catch(() => empty),
+    fetchDictOptions('user_status').catch(() => empty),
+    fetchDictOptions('user_type', false).catch(() => empty),
   ])
-  sexOptions.value = sexRes.length ? sexRes : SEX_FALLBACK
-  statusOptions.value = statusRes.length ? statusRes : STATUS_FALLBACK
-  userTypeOptions.value = userTypeRes.length ? userTypeRes : USER_TYPE_FALLBACK
+  sexOptions.value = sexRes.options.length ? sexRes.options : SEX_FALLBACK
+  statusOptions.value = statusRes.options.length ? statusRes.options : STATUS_FALLBACK
+  userTypeOptions.value = userTypeRes.options.length ? userTypeRes.options : USER_TYPE_FALLBACK
+  // 只有字典自己开了「默认项」才会带默认值过来
+  sexDefault.value = sexRes.defaultValue as number | undefined
+  statusDefault.value = statusRes.defaultValue as number | undefined
+  userTypeDefault.value = userTypeRes.defaultValue as string | undefined
 }
 
 async function loadData() {
@@ -415,12 +440,13 @@ function onTableChange(pag: TablePaginationConfig) {
 }
 
 async function openModal(record?: UserRow) {
+  // 打开弹窗时再拉一次字典，保证能看到 getDictItems/user_type 请求；
+  // 必须先拉字典再初始化表单，才能用上字典的「默认项」
+  await loadUserDicts()
   Object.assign(form, emptyForm())
   formOrgIds.value = []
   formRoleIds.value = []
   formBirthday.value = undefined
-  // 打开弹窗时再拉一次字典，保证能看到 getDictItems/user_type 请求
-  await loadUserDicts()
   if (record?.id) {
     const [detailRes, roleRes, orgRes] = await Promise.all([
       getUser(record.id),

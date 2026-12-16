@@ -211,6 +211,8 @@ CREATE TABLE "public"."sys_dict" (
   "description" varchar(255) COLLATE "pg_catalog"."default",
   "type" int2 DEFAULT 0,
   "status" int2 NOT NULL DEFAULT 1,
+  "default_item_id" varchar(32) COLLATE "pg_catalog"."default",
+  "use_default" bool NOT NULL DEFAULT false,
   "del_flag" int2 NOT NULL DEFAULT 0,
   "create_by" varchar(32) COLLATE "pg_catalog"."default",
   "create_time" timestamptz(6) NOT NULL DEFAULT now(),
@@ -222,13 +224,13 @@ CREATE TABLE "public"."sys_dict" (
 -- ----------------------------
 -- Records of sys_dict
 -- ----------------------------
-INSERT INTO "public"."sys_dict" VALUES ('d01orgcategory00000000000000001', '机构类型', 'org_category', '根机构/医院/科室/病区', 0, 1, 0, 'system', '2026-11-25 23:45:24.252107+08', NULL, NULL);
-INSERT INTO "public"."sys_dict" VALUES ('d02apptype000000000000000000001', '应用端类型', 'app_type', '多端授权', 0, 1, 0, 'system', '2026-11-25 23:45:24.252107+08', NULL, NULL);
-INSERT INTO "public"."sys_dict" VALUES ('d03userstatus000000000000000001', '用户状态', 'user_status', NULL, 0, 1, 0, 'system', '2026-11-25 23:45:24.252107+08', NULL, NULL);
-INSERT INTO "public"."sys_dict" VALUES ('d04menutype00000000000000000001', '菜单类型', 'menu_type', NULL, 0, 1, 0, 'system', '2026-11-25 23:45:24.252107+08', NULL, NULL);
-INSERT INTO "public"."sys_dict" VALUES ('d05sex0000000000000000000000001', '性别', 'sex', NULL, 0, 1, 0, 'system', '2026-11-25 23:45:24.252107+08', NULL, NULL);
-INSERT INTO "public"."sys_dict" VALUES ('d06enablestatus0000000000000001', '启用状态', 'enable_status', NULL, 0, 1, 0, 'system', '2026-11-25 23:45:24.252107+08', NULL, NULL);
-INSERT INTO "public"."sys_dict" VALUES ('d07usertype00000000000000000001', '用户类型', 'user_type', '如医生/治疗师/护士', 0, 1, 0, 'system', '2026-11-25 23:45:24.252107+08', NULL, NULL);
+INSERT INTO "public"."sys_dict" VALUES ('d01orgcategory00000000000000001', '机构类型', 'org_category', '根机构/医院/科室/病区', 0, 1, NULL, false, 0, 'system', '2026-11-25 23:45:24.252107+08', NULL, NULL);
+INSERT INTO "public"."sys_dict" VALUES ('d02apptype000000000000000000001', '应用端类型', 'app_type', '多端授权', 0, 1, NULL, false, 0, 'system', '2026-11-25 23:45:24.252107+08', NULL, NULL);
+INSERT INTO "public"."sys_dict" VALUES ('d03userstatus000000000000000001', '用户状态', 'user_status', NULL, 0, 1, NULL, false, 0, 'system', '2026-11-25 23:45:24.252107+08', NULL, NULL);
+INSERT INTO "public"."sys_dict" VALUES ('d04menutype00000000000000000001', '菜单类型', 'menu_type', NULL, 0, 1, NULL, false, 0, 'system', '2026-11-25 23:45:24.252107+08', NULL, NULL);
+INSERT INTO "public"."sys_dict" VALUES ('d05sex0000000000000000000000001', '性别', 'sex', NULL, 0, 1, NULL, false, 0, 'system', '2026-11-25 23:45:24.252107+08', NULL, NULL);
+INSERT INTO "public"."sys_dict" VALUES ('d06enablestatus0000000000000001', '启用状态', 'enable_status', NULL, 0, 1, NULL, false, 0, 'system', '2026-11-25 23:45:24.252107+08', NULL, NULL);
+INSERT INTO "public"."sys_dict" VALUES ('d07usertype00000000000000000001', '用户类型', 'user_type', '如医生/治疗师/护士', 0, 1, NULL, false, 0, 'system', '2026-11-25 23:45:24.252107+08', NULL, NULL);
 
 -- ----------------------------
 -- Table structure for sys_dict_item
@@ -450,6 +452,7 @@ INSERT INTO "public"."sys_permission" VALUES ('p04roleauth00000000000000000001',
 INSERT INTO "public"."sys_permission" VALUES ('p06dictadd000000000000000000001', 'p06dict000000000000000000000001', '新增字典', 'sys:dict:add', NULL, NULL, NULL, NULL, NULL, NULL, 0.00, 'button', 'web_admin', 't', 'f', 't', 'f', 'f', 't', 'f', NULL, 0, 1, 0, 'system', '2026-11-25 23:45:24.252107+08', NULL, NULL);
 INSERT INTO "public"."sys_permission" VALUES ('p06dictedit00000000000000000001', 'p06dict000000000000000000000001', '编辑字典', 'sys:dict:edit', NULL, NULL, NULL, NULL, NULL, NULL, 0.00, 'button', 'web_admin', 't', 'f', 't', 'f', 'f', 't', 'f', NULL, 0, 1, 0, 'system', '2026-11-25 23:45:24.252107+08', NULL, NULL);
 INSERT INTO "public"."sys_permission" VALUES ('p06dictdel000000000000000000001', 'p06dict000000000000000000000001', '删除字典', 'sys:dict:delete', NULL, NULL, NULL, NULL, NULL, NULL, 0.00, 'button', 'web_admin', 't', 'f', 't', 'f', 'f', 't', 'f', NULL, 0, 1, 0, 'system', '2026-11-25 23:45:24.252107+08', NULL, NULL);
+INSERT INTO "public"."sys_permission" VALUES ('p06dictdefault000000000000000001', 'p06dict000000000000000000000001', '设置默认项', 'sys:dict:default', NULL, NULL, NULL, NULL, NULL, NULL, 0.00, 'button', 'web_admin', 't', 'f', 't', 'f', 'f', 't', 'f', NULL, 0, 1, 0, 'system', '2026-12-16 00:00:00+08', NULL, NULL);
 INSERT INTO "public"."sys_permission" VALUES ('p07restore000000000000000000001', 'p07recycle000000000000000000001', '还原数据', 'sys:recycle:restore', NULL, NULL, NULL, NULL, NULL, NULL, 0.00, 'button', 'web_admin', 't', 'f', 't', 'f', 'f', 't', 'f', NULL, 0, 1, 0, 'system', '2026-11-25 23:45:24.252107+08', NULL, NULL);
 INSERT INTO "public"."sys_permission" VALUES ('p08jobadd0000000000000000000001', 'p08job0000000000000000000000001', '新增任务', 'sys:job:add', NULL, NULL, NULL, NULL, NULL, NULL, 0.00, 'button', 'web_admin', 't', 'f', 't', 'f', 'f', 't', 'f', NULL, 0, 1, 0, 'system', '2026-11-25 23:45:24.252107+08', NULL, NULL);
 INSERT INTO "public"."sys_permission" VALUES ('p08jobedit000000000000000000001', 'p08job0000000000000000000000001', '编辑任务', 'sys:job:edit', NULL, NULL, NULL, NULL, NULL, NULL, 0.00, 'button', 'web_admin', 't', 'f', 't', 'f', 'f', 't', 'f', NULL, 0, 1, 0, 'system', '2026-11-25 23:45:24.252107+08', NULL, NULL);
@@ -718,6 +721,7 @@ INSERT INTO "public"."sys_role_permission" VALUES ('574aae758a65442092aebb348fdf
 INSERT INTO "public"."sys_role_permission" VALUES ('b93841efc71845eebb1ff7cf52988c2e', 'r01admin00000000000000000000001', 'p06dictadd000000000000000000001', NULL, NULL, NULL, NULL, 'admin', '2026-12-10 22:00:14.227792+08', 'admin', '2026-12-10 22:00:14.227792+08');
 INSERT INTO "public"."sys_role_permission" VALUES ('2273d0c6471c45e6941b46df5edb3d8d', 'r01admin00000000000000000000001', 'p06dictedit00000000000000000001', NULL, NULL, NULL, NULL, 'admin', '2026-12-10 22:00:14.228793+08', 'admin', '2026-12-10 22:00:14.228793+08');
 INSERT INTO "public"."sys_role_permission" VALUES ('3e3720ba42424313b8b15cec0283f27d', 'r01admin00000000000000000000001', 'p06dictdel000000000000000000001', NULL, NULL, NULL, NULL, 'admin', '2026-12-10 22:00:14.231213+08', 'admin', '2026-12-10 22:00:14.231213+08');
+INSERT INTO "public"."sys_role_permission" VALUES ('425bfc64911b2435b24704cc38a36ecc', 'r01admin00000000000000000000001', 'p06dictdefault000000000000000001', NULL, NULL, NULL, NULL, 'system', '2026-12-16 00:00:00+08', 'system', '2026-12-16 00:00:00+08');
 INSERT INTO "public"."sys_role_permission" VALUES ('c3bb955a95b14ccda55131c3b20d116b', 'r01admin00000000000000000000001', 'p07restore000000000000000000001', NULL, NULL, NULL, NULL, 'admin', '2026-12-10 22:00:14.232337+08', 'admin', '2026-12-10 22:00:14.232337+08');
 INSERT INTO "public"."sys_role_permission" VALUES ('2eb81b3a6f414d83990401917dc8e056', 'r01admin00000000000000000000001', 'p08jobadd0000000000000000000001', NULL, NULL, NULL, NULL, 'admin', '2026-12-10 22:00:14.233409+08', 'admin', '2026-12-10 22:00:14.233409+08');
 INSERT INTO "public"."sys_role_permission" VALUES ('dc723b55e2b445a58128445caa09ca4c', 'r01admin00000000000000000000001', 'p08jobedit000000000000000000001', NULL, NULL, NULL, NULL, 'admin', '2026-12-10 22:00:14.234159+08', 'admin', '2026-12-10 22:00:14.234159+08');

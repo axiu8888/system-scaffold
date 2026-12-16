@@ -40,11 +40,21 @@ public class SysDictController {
         return R.ok(dictService.queryAllDictItems());
     }
 
-    @Operation(summary = "按编码查字典项", description = "根据字典编码获取字典项列表")
+    @Operation(summary = "按编码查字典项", description = "根据字典编码获取字典项列表，同时返回该字典的默认项信息")
     @GetMapping("/getDictItems/{dictCode}")
     public R<?> getDictItems(
             @Parameter(description = "字典编码") @PathVariable String dictCode) {
         return R.ok(dictService.getDictItems(dictCode));
+    }
+
+    @Operation(summary = "设置默认项", description = "指定字典的默认字典项，并开关「启用默认项」；启用后使用该字典时默认选中该项")
+    @PutMapping("/setDefault")
+    public R<?> setDefault(
+            @Parameter(description = "字典 ID") @RequestParam String dictId,
+            @Parameter(description = "默认字典项 ID；为空表示只开关默认项") @RequestParam(required = false) String defaultItemId,
+            @Parameter(description = "是否启用默认项") @RequestParam(required = false) Boolean useDefault) {
+        dictService.setDefault(dictId, defaultItemId, useDefault);
+        return R.ok("设置成功", null);
     }
 
     @Operation(summary = "字典值转文本", description = "根据字典编码与存储值返回显示文本")

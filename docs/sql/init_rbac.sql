@@ -11,6 +11,8 @@ CREATE TABLE IF NOT EXISTS sys_dict (
   description   varchar(255),
   type          smallint     DEFAULT 0,
   status        smallint     NOT NULL DEFAULT 1,
+  default_item_id varchar(32),               -- 默认字典项（sys_dict_item.id）
+  use_default   boolean      NOT NULL DEFAULT false,  -- 是否启用「默认项」
   del_flag      smallint     NOT NULL DEFAULT 0,
   create_by     varchar(32),
   create_time   timestamptz  NOT NULL DEFAULT now(),
@@ -18,6 +20,10 @@ CREATE TABLE IF NOT EXISTS sys_dict (
   update_time   timestamptz,
   CONSTRAINT uk_sys_dict_code UNIQUE (dict_code)
 );
+
+-- 存量库补列（幂等）
+ALTER TABLE sys_dict ADD COLUMN IF NOT EXISTS default_item_id varchar(32);
+ALTER TABLE sys_dict ADD COLUMN IF NOT EXISTS use_default boolean NOT NULL DEFAULT false;
 
 CREATE TABLE IF NOT EXISTS sys_dict_item (
   id            varchar(32)  PRIMARY KEY,
@@ -475,6 +481,7 @@ INSERT INTO sys_permission (id, parent_id, name, perms, menu_type, is_leaf, is_r
 ('p06dictadd000000000000000000001', 'p06dict000000000000000000000001', '新增字典', 'sys:dict:add', 'button', true, false, 1, 'system'),
 ('p06dictedit00000000000000000001', 'p06dict000000000000000000000001', '编辑字典', 'sys:dict:edit', 'button', true, false, 1, 'system'),
 ('p06dictdel000000000000000000001', 'p06dict000000000000000000000001', '删除字典', 'sys:dict:delete', 'button', true, false, 1, 'system'),
+('p06dictdefault000000000000000001', 'p06dict000000000000000000000001', '设置默认项', 'sys:dict:default', 'button', true, false, 1, 'system'),
 ('p07restore000000000000000000001', 'p07recycle000000000000000000001', '还原数据', 'sys:recycle:restore', 'button', true, false, 1, 'system'),
 ('p08jobadd0000000000000000000001', 'p08job0000000000000000000000001', '新增任务', 'sys:job:add', 'button', true, false, 1, 'system'),
 ('p08jobedit000000000000000000001', 'p08job0000000000000000000000001', '编辑任务', 'sys:job:edit', 'button', true, false, 1, 'system'),

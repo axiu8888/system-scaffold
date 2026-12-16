@@ -2,6 +2,7 @@ package com.hsrg.system.modules.system.service;
 
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.hsrg.system.modules.system.dto.DictItemsVO;
 import com.hsrg.system.modules.system.entity.SysDict;
 import com.hsrg.system.modules.system.entity.SysDictItem;
 
@@ -23,7 +24,20 @@ public interface DictService {
 
     void deleteBatch(List<String> ids);
 
-    List<SysDictItem> getDictItems(String dictCode);
+    /**
+     * 字典项 + 默认项信息。
+     * 默认项由 sys_dict.default_item_id 指定，是否生效由 sys_dict.use_default 决定。
+     */
+    DictItemsVO getDictItems(String dictCode);
+
+    /**
+     * 设置字典的默认项与「启用默认项」开关。
+     *
+     * @param dictId        字典 ID
+     * @param defaultItemId 默认字典项 ID；为空表示只开关默认项、不指定具体项
+     * @param useDefault    是否启用默认项
+     */
+    void setDefault(String dictId, String defaultItemId, Boolean useDefault);
 
     Map<String, List<SysDictItem>> queryAllDictItems();
 

@@ -129,6 +129,37 @@ function resetQuery() {
 - web-front-admin：用户、角色、菜单权限、机构、字典、调度任务、回收站
 - web-front：患者管理（住院 / 出院 / 门诊 Tab）
 
+## 字典默认项
+
+字典可以指定一个「默认项」，并用开关控制是否生效。开启后，凡是用这个字典渲染表单的地方，
+新建时该项会被自动选中（如「性别」字典把「男」设为默认项并开启开关 → 新增用户时性别默认为「男」）。
+
+### 数据与接口
+
+| 项 | 说明 |
+|---|---|
+| `sys_dict.default_item_id` | 默认字典项 ID，指向 `sys_dict_item.id` |
+| `sys_dict.use_default` | 开关；`true` 才生效 |
+| `GET /sys/dict/getDictItems/{dictCode}` | 返回 `{ items, useDefault, defaultItemId, defaultValue, defaultText }` |
+| `PUT /sys/dict/setDefault` | 参数 `dictId` / `defaultItemId` / `useDefault`；按钮权限 `sys:dict:default` |
+
+- `useDefault=false` 时默认项**保留**但不下发生效，重新打开开关即可恢复；
+- 默认项被**停用或删除**时后端自动清空 `default_item_id` 并关掉开关，避免指向一个取不到值的 id；
+- 默认项必须属于该字典且处于启用状态，否则接口报错。
+
+### 前端接入
+
+`src/api/dict.ts` 的 `fetchDictOptions(dictCode, asNumber)` 返回 `{ options, defaultValue }`，
+`defaultValue` 只有在字典自己开了「默认项」时才有值，用它预填表单初始值即可：
+
+```ts
+const { options, defaultValue } = await fetchDictOptions('sex')
+sexOptions.value = options
+sexDefault.value = defaultValue as number | undefined   // 表单 emptyForm() 里用它
+```
+
+已接入：用户（性别 / 状态 / 用户类型）、机构（机构类型）、菜单权限（菜单类型）。
+
 ## 包结构约定（后端业务）
 
 ```

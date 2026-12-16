@@ -185,7 +185,7 @@ import {
   TeamOutlined,
 } from '@ant-design/icons-vue'
 import { createOrg, deleteOrg, listOrgTree, updateOrg } from '@/api/org'
-import { getDictItems } from '@/api/dict'
+import { fetchDictOptions } from '@/api/dict'
 
 interface OrgRow {
   id?: string
@@ -229,6 +229,8 @@ const visible = ref(false)
 const dataSource = ref<OrgRow[]>([])
 const expandedRowKeys = ref<string[]>([])
 const categoryOptions = ref<{ label: string; value: string }[]>([])
+/** org_category 字典的默认项（字典启用「默认项」时才有值） */
+const categoryDefault = ref<string | undefined>()
 const query = reactive({ orgName: '' })
 const form = reactive<OrgRow>({
   status: 1,
@@ -311,12 +313,10 @@ function unwrapTree(payload: unknown): OrgRow[] {
 
 async function loadCategories() {
   try {
-    const { data } = await getDictItems('org_category')
-    const list = (data.result ?? data.data) as Array<{ itemText?: string; itemValue?: string; text?: string; value?: string }>
-    categoryOptions.value = (list || []).map((i) => ({
-      label: i.itemText || i.text || '',
-      value: i.itemValue || i.value || '',
-    }))
+    const { options, defaultValue } = await fetchDictOptions('org_category', false)
+    categoryOptions.value = options.map((o) => ({ label: o.label, value: String(o.value) }))
+    // 字典开了「默认项」就用它预填机构类型
+    categoryDefault.value = defaultValue as string | undefined
   } catch {
     categoryOptions.value = [
       { label: '医院', value: 'hospital' },
@@ -404,7 +404,7 @@ function openModal(record?: OrgRow, asChild = false) {
     parentId: undefined,
     orgName: '',
     orgNameAbbr: '',
-    orgCategory: 'hospital',
+    orgCategory: categoryDefault.value || 'hospital',
     orgCode: '',
     sortOrder: 0,
     status: 1,
