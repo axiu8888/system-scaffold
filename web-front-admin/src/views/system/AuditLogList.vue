@@ -72,7 +72,7 @@
       :data-source="dataSource"
       :row-selection="{ selectedRowKeys, onChange: onSelectChange }"
       :pagination="pagination"
-      :scroll="{ x: 1340 }"
+      :scroll="{ x: 1340, y: scrollY }"
       @change="onTableChange"
     >
       <template #bodyCell="{ column, record, index }">
@@ -201,6 +201,7 @@ import { computed, onMounted, reactive, ref } from 'vue'
 import type { TableColumnsType, TablePaginationConfig } from 'ant-design-vue'
 import { message } from 'ant-design-vue'
 import { useAutoQuery } from '@/utils/useAutoQuery'
+import { useTableScrollY } from '@/utils/useTableScrollY'
 import { cleanAuditLogs, getAuditLog, listAuditLogs, removeAuditLogs, type AuditLogRow } from '@/api/log'
 import { formatDateTime } from '@/utils/date'
 
@@ -217,6 +218,7 @@ const businessTypeList = [
   { value: 'LOGOUT', label: '登出', color: 'default', scope: 'login' },
 ]
 
+const { scrollY } = useTableScrollY()
 const loading = ref(false)
 const dataSource = ref<AuditLogRow[]>([])
 const selectedRowKeys = ref<(string | number)[]>([])

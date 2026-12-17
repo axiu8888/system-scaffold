@@ -190,6 +190,29 @@ CREATE TABLE IF NOT EXISTS sys_permission (
 );
 CREATE INDEX IF NOT EXISTS idx_sys_permission_parent ON sys_permission(parent_id);
 
+-- ========== table field preset（建表预设字段） ==========
+CREATE TABLE IF NOT EXISTS sys_table_field_preset (
+  id               varchar(32)  PRIMARY KEY,
+  column_name      varchar(63)  NOT NULL,
+  data_type        varchar(32)  NOT NULL,
+  length           int4,
+  precision        int4,
+  scale            int4,
+  nullable         boolean      NOT NULL DEFAULT true,
+  default_value    varchar(255),
+  comment          varchar(255),
+  default_selected boolean      NOT NULL DEFAULT false,
+  sort_no          int4         NOT NULL DEFAULT 0,
+  status           smallint     NOT NULL DEFAULT 1,
+  del_flag         smallint     NOT NULL DEFAULT 0,
+  create_by        varchar(32),
+  create_time      timestamptz  NOT NULL DEFAULT now(),
+  update_by        varchar(32),
+  update_time      timestamptz
+);
+CREATE UNIQUE INDEX IF NOT EXISTS uk_sys_table_field_preset_name
+  ON sys_table_field_preset(column_name) WHERE del_flag = 0;
+
 CREATE TABLE IF NOT EXISTS sys_role_permission (
   id              varchar(32)  PRIMARY KEY,
   role_id         varchar(32)  NOT NULL,
@@ -459,6 +482,16 @@ INSERT INTO hs_patient (id, patient_type, name, gender, age, medical_no, dept, b
 ('p09mz2026112050000000000000001', 'clinic', '吴婷', '女', 34, 'MZ202611205', '门诊外科', '-', '待接诊', '2026-11-26', '', 'system')
 ON CONFLICT (id) DO NOTHING;
 
+-- ========== seed: table field presets ==========
+INSERT INTO sys_table_field_preset
+  (id, column_name, data_type, length, nullable, default_value, comment, default_selected, sort_no, status, create_by)
+VALUES
+  ('fp_create_by',   'create_by',   'varchar',     32, true,  NULL,    '创建人',   true, 1, 1, 'system'),
+  ('fp_create_time', 'create_time', 'timestamptz', NULL, false, 'now()', '创建时间', true, 2, 1, 'system'),
+  ('fp_update_by',   'update_by',   'varchar',     32, true,  NULL,    '更新人',   true, 3, 1, 'system'),
+  ('fp_update_time', 'update_time', 'timestamptz', NULL, true,  NULL,    '更新时间', true, 4, 1, 'system')
+ON CONFLICT (id) DO NOTHING;
+
 -- ========== seed: menus ==========
 INSERT INTO sys_permission (id, parent_id, name, perms, icon, component, url, sort_no, menu_type, is_leaf, is_route, create_by) VALUES
 ('p01system0000000000000000000001', NULL, '系统管理', NULL, 'setting', 'RouteView', '/system', 1, 'catalog', false, false, 'system'),
@@ -469,7 +502,14 @@ INSERT INTO sys_permission (id, parent_id, name, perms, icon, component, url, so
 ('p06dict000000000000000000000001', 'p01system0000000000000000000001', '字典管理', NULL, 'book', 'system/DictList', '/system/dict', 5, 'menu', true, true, 'system'),
 ('p08job0000000000000000000000001', 'p01system0000000000000000000001', '调度任务', NULL, 'schedule', 'system/JobList', '/system/job', 6, 'menu', true, true, 'system'),
 ('p07recycle000000000000000000001', 'p01system0000000000000000000001', '数据回收站', NULL, 'delete', 'system/RecycleList', '/system/recycle', 100, 'menu', true, true, 'system'),
-('p09auditlog000000000000000000000', 'p01system0000000000000000000001', '审计日志', NULL, 'file-search', 'system/AuditLogList', '/system/log', 7, 'menu', true, true, 'system')
+('p09auditlog000000000000000000000', 'p01system0000000000000000000001', '审计日志', NULL, 'file-search', 'system/AuditLogList', '/system/log', 7, 'menu', true, true, 'system'),
+('p10table000000000000000000000001', 'p01system0000000000000000000001', '数据库管理', NULL, 'DatabaseOutlined', 'system/DatabaseManager', '/system/database', 9, 'menu', true, true, 'system')
+ON CONFLICT (id) DO NOTHING;
+
+-- 「新建表默认字段」Tab 元素权限：可单独授权，进 auth 权限码供前端 v-auth 控制显隐，不进侧边栏导航
+INSERT INTO sys_permission (id, parent_id, name, perms, url, menu_type, target_app, is_leaf, is_route, hidden, description, create_by)
+VALUES ('p11fieldpreset000000000000000000', 'p10table000000000000000000000001', '新建表默认字段', 'sys:dyntable:tab:fieldpreset', '/system/database?tab=field-presets', 'tab', 'web_admin', true, false, false, '新建表默认字段 Tab（可单独授权）', 'system'),
+       ('p12datatable00000000000000000000', 'p10table000000000000000000000001', '数据表', 'sys:dyntable:tab:table', '/system/database?tab=tables', 'tab', 'web_admin', true, false, false, '数据表 Tab（可单独授权）', 'system')
 ON CONFLICT (id) DO NOTHING;
 
 -- buttons
@@ -667,5 +707,387 @@ DELETE FROM sys_permission WHERE id = 'w00portal00000000000000000000000';
 UPDATE sys_permission
 SET hidden = true, is_route = false, is_leaf = false, component = 'RouteView', menu_type = 'catalog'
 WHERE id = 'p01system0000000000000000000001';
+
+-- ============================================================
+-- 表/字段中文注释（COMMENT ON，与 public.sql 保持一致）
+-- ============================================================
+-- hs_download_key: 文件下载链接
+-- sys_table_field_preset: 建表预设字段配置
+COMMENT ON TABLE public.sys_table_field_preset IS '建表预设字段配置';
+COMMENT ON COLUMN public.sys_table_field_preset.column_name IS '字段名';
+COMMENT ON COLUMN public.sys_table_field_preset.data_type IS '逻辑类型';
+COMMENT ON COLUMN public.sys_table_field_preset.length IS '长度（varchar/char）';
+COMMENT ON COLUMN public.sys_table_field_preset.precision IS '精度（numeric）';
+COMMENT ON COLUMN public.sys_table_field_preset.scale IS '小数位（numeric）';
+COMMENT ON COLUMN public.sys_table_field_preset.nullable IS '是否可空';
+COMMENT ON COLUMN public.sys_table_field_preset.default_value IS '默认值表达式，如 now()';
+COMMENT ON COLUMN public.sys_table_field_preset.comment IS '字段中文描述';
+COMMENT ON COLUMN public.sys_table_field_preset.default_selected IS '新建表时是否默认选中';
+COMMENT ON COLUMN public.sys_table_field_preset.sort_no IS '排序号';
+COMMENT ON COLUMN public.sys_table_field_preset.status IS '状态：1 启用，0 停用';
+
+COMMENT ON TABLE public.hs_download_key IS '文件下载链接';
+COMMENT ON COLUMN public.hs_download_key.download_key IS '下载密钥';
+COMMENT ON COLUMN public.hs_download_key.file_id IS '文件ID';
+COMMENT ON COLUMN public.hs_download_key.created_at IS '创建时间';
+COMMENT ON COLUMN public.hs_download_key.expire_at IS '过期时间';
+-- hs_file: 文件（网盘文件主表）
+COMMENT ON TABLE public.hs_file IS '文件（网盘文件主表）';
+COMMENT ON COLUMN public.hs_file.id IS '主键ID';
+COMMENT ON COLUMN public.hs_file.org_id IS '所属机构ID';
+COMMENT ON COLUMN public.hs_file.folder_id IS '所属文件夹ID';
+COMMENT ON COLUMN public.hs_file.name IS '文件名';
+COMMENT ON COLUMN public.hs_file.size IS '文件大小（字节）';
+COMMENT ON COLUMN public.hs_file.storage_key IS '存储键/路径';
+COMMENT ON COLUMN public.hs_file.del_flag IS '删除标记（0正常 1删除）';
+COMMENT ON COLUMN public.hs_file.create_by IS '创建人';
+COMMENT ON COLUMN public.hs_file.create_time IS '创建时间';
+COMMENT ON COLUMN public.hs_file.update_by IS '更新人';
+COMMENT ON COLUMN public.hs_file.update_time IS '更新时间';
+-- hs_file_chain: 文件分享链
+COMMENT ON TABLE public.hs_file_chain IS '文件分享链';
+COMMENT ON COLUMN public.hs_file_chain.chain_key IS '分享链密钥';
+COMMENT ON COLUMN public.hs_file_chain.file_id IS '文件ID';
+COMMENT ON COLUMN public.hs_file_chain.created_at IS '创建时间';
+COMMENT ON COLUMN public.hs_file_chain.expire_at IS '过期时间';
+-- hs_file_node: 文件节点
+COMMENT ON TABLE public.hs_file_node IS '文件节点';
+COMMENT ON COLUMN public.hs_file_node.file_id IS '文件ID';
+COMMENT ON COLUMN public.hs_file_node.file_name IS '文件名';
+COMMENT ON COLUMN public.hs_file_node.file_size IS '文件大小';
+COMMENT ON COLUMN public.hs_file_node.file_parent_folder IS '父文件夹';
+COMMENT ON COLUMN public.hs_file_node.file_creation_date IS '创建日期';
+COMMENT ON COLUMN public.hs_file_node.file_creator IS '创建人';
+COMMENT ON COLUMN public.hs_file_node.file_path IS '文件路径';
+COMMENT ON COLUMN public.hs_file_node.org_id IS '所属机构ID';
+-- hs_file_property: 文件属性
+COMMENT ON TABLE public.hs_file_property IS '文件属性';
+COMMENT ON COLUMN public.hs_file_property.propertie_key IS '属性键';
+COMMENT ON COLUMN public.hs_file_property.propertie_value IS '属性值';
+-- hs_folder: 文件夹
+COMMENT ON TABLE public.hs_folder IS '文件夹';
+COMMENT ON COLUMN public.hs_folder.folder_id IS '文件夹ID';
+COMMENT ON COLUMN public.hs_folder.folder_name IS '文件夹名';
+COMMENT ON COLUMN public.hs_folder.folder_creation_date IS '创建日期';
+COMMENT ON COLUMN public.hs_folder.folder_creator IS '创建人';
+COMMENT ON COLUMN public.hs_folder.folder_parent IS '父文件夹';
+COMMENT ON COLUMN public.hs_folder.folder_constraint IS '约束';
+COMMENT ON COLUMN public.hs_folder.org_id IS '所属机构ID';
+-- hs_patient: 患者信息
+COMMENT ON TABLE public.hs_patient IS '患者信息';
+COMMENT ON COLUMN public.hs_patient.id IS '主键ID';
+COMMENT ON COLUMN public.hs_patient.patient_type IS '患者类型';
+COMMENT ON COLUMN public.hs_patient.name IS '姓名';
+COMMENT ON COLUMN public.hs_patient.gender IS '性别';
+COMMENT ON COLUMN public.hs_patient.age IS '年龄';
+COMMENT ON COLUMN public.hs_patient.medical_no IS '就诊号/病历号';
+COMMENT ON COLUMN public.hs_patient.dept IS '科室';
+COMMENT ON COLUMN public.hs_patient.bed IS '床位';
+COMMENT ON COLUMN public.hs_patient.status IS '状态（1启用 0停用）';
+COMMENT ON COLUMN public.hs_patient.admit_date IS '入院日期';
+COMMENT ON COLUMN public.hs_patient.remark IS '备注';
+COMMENT ON COLUMN public.hs_patient.del_flag IS '删除标记（0正常 1删除）';
+COMMENT ON COLUMN public.hs_patient.create_by IS '创建人';
+COMMENT ON COLUMN public.hs_patient.create_time IS '创建时间';
+COMMENT ON COLUMN public.hs_patient.update_by IS '更新人';
+COMMENT ON COLUMN public.hs_patient.update_time IS '更新时间';
+-- sys_audit_log: 审计日志（操作/登录）
+COMMENT ON TABLE public.sys_audit_log IS '审计日志（操作/登录）';
+COMMENT ON COLUMN public.sys_audit_log.id IS '主键ID';
+COMMENT ON COLUMN public.sys_audit_log.log_type IS '日志类型（oper操作/login登录）';
+COMMENT ON COLUMN public.sys_audit_log.title IS '操作标题';
+COMMENT ON COLUMN public.sys_audit_log.business_type IS '业务类型';
+COMMENT ON COLUMN public.sys_audit_log.method IS '方法名';
+COMMENT ON COLUMN public.sys_audit_log.request_method IS '请求方式';
+COMMENT ON COLUMN public.sys_audit_log.request_url IS '请求地址';
+COMMENT ON COLUMN public.sys_audit_log.request_param IS '请求参数';
+COMMENT ON COLUMN public.sys_audit_log.response_body IS '响应内容';
+COMMENT ON COLUMN public.sys_audit_log.status IS '状态（1启用 0停用）';
+COMMENT ON COLUMN public.sys_audit_log.error_msg IS '错误信息';
+COMMENT ON COLUMN public.sys_audit_log.cost_time IS '耗时（毫秒）';
+COMMENT ON COLUMN public.sys_audit_log.user_id IS '用户ID';
+COMMENT ON COLUMN public.sys_audit_log.username IS '账号';
+COMMENT ON COLUMN public.sys_audit_log.real_name IS '真实姓名';
+COMMENT ON COLUMN public.sys_audit_log.org_id IS '所属机构ID';
+COMMENT ON COLUMN public.sys_audit_log.ip IS 'IP地址';
+COMMENT ON COLUMN public.sys_audit_log.location IS '地理位置';
+COMMENT ON COLUMN public.sys_audit_log.browser IS '浏览器';
+COMMENT ON COLUMN public.sys_audit_log.os IS '操作系统';
+COMMENT ON COLUMN public.sys_audit_log.user_agent IS 'User-Agent';
+COMMENT ON COLUMN public.sys_audit_log.msg IS '消息';
+COMMENT ON COLUMN public.sys_audit_log.trace_id IS '链路追踪ID';
+COMMENT ON COLUMN public.sys_audit_log.create_time IS '创建时间';
+-- sys_dict: 数据字典
+COMMENT ON TABLE public.sys_dict IS '数据字典';
+COMMENT ON COLUMN public.sys_dict.id IS '主键ID';
+COMMENT ON COLUMN public.sys_dict.dict_name IS '字典名称';
+COMMENT ON COLUMN public.sys_dict.dict_code IS '字典编码';
+COMMENT ON COLUMN public.sys_dict.description IS '描述/备注';
+COMMENT ON COLUMN public.sys_dict.type IS '字典类型';
+COMMENT ON COLUMN public.sys_dict.status IS '状态（1启用 0停用）';
+COMMENT ON COLUMN public.sys_dict.default_item_id IS '默认项ID';
+COMMENT ON COLUMN public.sys_dict.use_default IS '是否启用默认项';
+COMMENT ON COLUMN public.sys_dict.del_flag IS '删除标记（0正常 1删除）';
+COMMENT ON COLUMN public.sys_dict.create_by IS '创建人';
+COMMENT ON COLUMN public.sys_dict.create_time IS '创建时间';
+COMMENT ON COLUMN public.sys_dict.update_by IS '更新人';
+COMMENT ON COLUMN public.sys_dict.update_time IS '更新时间';
+-- sys_dict_item: 数据字典项
+COMMENT ON TABLE public.sys_dict_item IS '数据字典项';
+COMMENT ON COLUMN public.sys_dict_item.id IS '主键ID';
+COMMENT ON COLUMN public.sys_dict_item.dict_id IS '字典ID';
+COMMENT ON COLUMN public.sys_dict_item.item_text IS '显示文本';
+COMMENT ON COLUMN public.sys_dict_item.item_value IS '存储值';
+COMMENT ON COLUMN public.sys_dict_item.description IS '描述/备注';
+COMMENT ON COLUMN public.sys_dict_item.sort_order IS '排序';
+COMMENT ON COLUMN public.sys_dict_item.status IS '状态（1启用 0停用）';
+COMMENT ON COLUMN public.sys_dict_item.org_id IS '所属机构ID';
+COMMENT ON COLUMN public.sys_dict_item.del_flag IS '删除标记（0正常 1删除）';
+COMMENT ON COLUMN public.sys_dict_item.create_by IS '创建人';
+COMMENT ON COLUMN public.sys_dict_item.create_time IS '创建时间';
+COMMENT ON COLUMN public.sys_dict_item.update_by IS '更新人';
+COMMENT ON COLUMN public.sys_dict_item.update_time IS '更新时间';
+-- sys_org: 组织机构
+COMMENT ON TABLE public.sys_org IS '组织机构';
+COMMENT ON COLUMN public.sys_org.id IS '主键ID';
+COMMENT ON COLUMN public.sys_org.parent_id IS '父机构ID';
+COMMENT ON COLUMN public.sys_org.org_name IS '机构名称';
+COMMENT ON COLUMN public.sys_org.org_name_abbr IS '机构简称';
+COMMENT ON COLUMN public.sys_org.org_category IS '机构类型（字典）';
+COMMENT ON COLUMN public.sys_org.org_code IS '机构编码';
+COMMENT ON COLUMN public.sys_org.code IS '编码';
+COMMENT ON COLUMN public.sys_org.sort_order IS '排序';
+COMMENT ON COLUMN public.sys_org.address IS '地址';
+COMMENT ON COLUMN public.sys_org.mobile IS '联系电话';
+COMMENT ON COLUMN public.sys_org.memo IS '备注';
+COMMENT ON COLUMN public.sys_org.icon IS '图标';
+COMMENT ON COLUMN public.sys_org.status IS '状态（1启用 0停用）';
+COMMENT ON COLUMN public.sys_org.del_flag IS '删除标记（0正常 1删除）';
+COMMENT ON COLUMN public.sys_org.create_by IS '创建人';
+COMMENT ON COLUMN public.sys_org.create_time IS '创建时间';
+COMMENT ON COLUMN public.sys_org.update_by IS '更新人';
+COMMENT ON COLUMN public.sys_org.update_time IS '更新时间';
+-- sys_org_permission: 机构-权限授权
+COMMENT ON TABLE public.sys_org_permission IS '机构-权限授权';
+COMMENT ON COLUMN public.sys_org_permission.id IS '主键ID';
+COMMENT ON COLUMN public.sys_org_permission.org_id IS '所属机构ID';
+COMMENT ON COLUMN public.sys_org_permission.permission_id IS '权限ID';
+COMMENT ON COLUMN public.sys_org_permission.data_rule_ids IS '数据规则ID集合';
+COMMENT ON COLUMN public.sys_org_permission.create_by IS '创建人';
+COMMENT ON COLUMN public.sys_org_permission.create_time IS '创建时间';
+COMMENT ON COLUMN public.sys_org_permission.update_by IS '更新人';
+COMMENT ON COLUMN public.sys_org_permission.update_time IS '更新时间';
+-- sys_org_role: 机构角色
+COMMENT ON TABLE public.sys_org_role IS '机构角色';
+COMMENT ON COLUMN public.sys_org_role.id IS '主键ID';
+COMMENT ON COLUMN public.sys_org_role.org_id IS '所属机构ID';
+COMMENT ON COLUMN public.sys_org_role.role_name IS '角色名称';
+COMMENT ON COLUMN public.sys_org_role.role_code IS '角色编码';
+COMMENT ON COLUMN public.sys_org_role.description IS '描述/备注';
+COMMENT ON COLUMN public.sys_org_role.del_flag IS '删除标记（0正常 1删除）';
+COMMENT ON COLUMN public.sys_org_role.create_by IS '创建人';
+COMMENT ON COLUMN public.sys_org_role.create_time IS '创建时间';
+COMMENT ON COLUMN public.sys_org_role.update_by IS '更新人';
+COMMENT ON COLUMN public.sys_org_role.update_time IS '更新时间';
+-- sys_org_role_permission: 机构角色-权限授权
+COMMENT ON TABLE public.sys_org_role_permission IS '机构角色-权限授权';
+COMMENT ON COLUMN public.sys_org_role_permission.id IS '主键ID';
+COMMENT ON COLUMN public.sys_org_role_permission.org_id IS '所属机构ID';
+COMMENT ON COLUMN public.sys_org_role_permission.org_role_id IS '机构角色ID';
+COMMENT ON COLUMN public.sys_org_role_permission.permission_id IS '权限ID';
+COMMENT ON COLUMN public.sys_org_role_permission.data_rule_ids IS '数据规则ID集合';
+COMMENT ON COLUMN public.sys_org_role_permission.operate_date IS '操作时间';
+COMMENT ON COLUMN public.sys_org_role_permission.operate_ip IS '操作IP';
+COMMENT ON COLUMN public.sys_org_role_permission.create_by IS '创建人';
+COMMENT ON COLUMN public.sys_org_role_permission.create_time IS '创建时间';
+COMMENT ON COLUMN public.sys_org_role_permission.update_by IS '更新人';
+COMMENT ON COLUMN public.sys_org_role_permission.update_time IS '更新时间';
+-- sys_org_role_user: 机构角色-用户关联
+COMMENT ON TABLE public.sys_org_role_user IS '机构角色-用户关联';
+COMMENT ON COLUMN public.sys_org_role_user.id IS '主键ID';
+COMMENT ON COLUMN public.sys_org_role_user.user_id IS '用户ID';
+COMMENT ON COLUMN public.sys_org_role_user.org_role_id IS '机构角色ID';
+COMMENT ON COLUMN public.sys_org_role_user.create_by IS '创建人';
+COMMENT ON COLUMN public.sys_org_role_user.create_time IS '创建时间';
+COMMENT ON COLUMN public.sys_org_role_user.update_by IS '更新人';
+COMMENT ON COLUMN public.sys_org_role_user.update_time IS '更新时间';
+-- sys_permission: 菜单/权限（含按钮、页签）
+COMMENT ON TABLE public.sys_permission IS '菜单/权限（含按钮、页签）';
+COMMENT ON COLUMN public.sys_permission.id IS '主键ID';
+COMMENT ON COLUMN public.sys_permission.parent_id IS '父级ID';
+COMMENT ON COLUMN public.sys_permission.name IS '名称';
+COMMENT ON COLUMN public.sys_permission.perms IS '权限标识';
+COMMENT ON COLUMN public.sys_permission.perms_type IS '权限类型';
+COMMENT ON COLUMN public.sys_permission.icon IS '图标';
+COMMENT ON COLUMN public.sys_permission.component IS '前端组件';
+COMMENT ON COLUMN public.sys_permission.component_name IS '组件名称';
+COMMENT ON COLUMN public.sys_permission.url IS '路由地址';
+COMMENT ON COLUMN public.sys_permission.redirect IS '重定向';
+COMMENT ON COLUMN public.sys_permission.sort_no IS '排序';
+COMMENT ON COLUMN public.sys_permission.menu_type IS '菜单类型（目录/菜单/按钮/页签）';
+COMMENT ON COLUMN public.sys_permission.target_app IS '归属端';
+COMMENT ON COLUMN public.sys_permission.is_leaf IS '是否叶子节点';
+COMMENT ON COLUMN public.sys_permission.is_route IS '是否路由';
+COMMENT ON COLUMN public.sys_permission.keep_alive IS '是否缓存';
+COMMENT ON COLUMN public.sys_permission.hidden IS '是否隐藏';
+COMMENT ON COLUMN public.sys_permission.hide_tab IS '是否隐藏标签';
+COMMENT ON COLUMN public.sys_permission.always_show IS '是否常显';
+COMMENT ON COLUMN public.sys_permission.internal_or_external IS '内外部（内链/外链/iframe）';
+COMMENT ON COLUMN public.sys_permission.description IS '描述/备注';
+COMMENT ON COLUMN public.sys_permission.rule_flag IS '是否数据规则';
+COMMENT ON COLUMN public.sys_permission.status IS '状态（1启用 0停用）';
+COMMENT ON COLUMN public.sys_permission.del_flag IS '删除标记（0正常 1删除）';
+COMMENT ON COLUMN public.sys_permission.create_by IS '创建人';
+COMMENT ON COLUMN public.sys_permission.create_time IS '创建时间';
+COMMENT ON COLUMN public.sys_permission.update_by IS '更新人';
+COMMENT ON COLUMN public.sys_permission.update_time IS '更新时间';
+-- sys_permission_data_rule: 权限数据规则
+COMMENT ON TABLE public.sys_permission_data_rule IS '权限数据规则';
+COMMENT ON COLUMN public.sys_permission_data_rule.id IS '主键ID';
+COMMENT ON COLUMN public.sys_permission_data_rule.permission_id IS '权限ID';
+COMMENT ON COLUMN public.sys_permission_data_rule.rule_name IS '规则名称';
+COMMENT ON COLUMN public.sys_permission_data_rule.rule_column IS '规则字段';
+COMMENT ON COLUMN public.sys_permission_data_rule.rule_conditions IS '规则条件';
+COMMENT ON COLUMN public.sys_permission_data_rule.rule_value IS '规则值';
+COMMENT ON COLUMN public.sys_permission_data_rule.status IS '状态（1启用 0停用）';
+COMMENT ON COLUMN public.sys_permission_data_rule.del_flag IS '删除标记（0正常 1删除）';
+COMMENT ON COLUMN public.sys_permission_data_rule.create_by IS '创建人';
+COMMENT ON COLUMN public.sys_permission_data_rule.create_time IS '创建时间';
+COMMENT ON COLUMN public.sys_permission_data_rule.update_by IS '更新人';
+COMMENT ON COLUMN public.sys_permission_data_rule.update_time IS '更新时间';
+-- sys_quartz_job: 定时任务
+COMMENT ON TABLE public.sys_quartz_job IS '定时任务';
+COMMENT ON COLUMN public.sys_quartz_job.id IS '主键ID';
+COMMENT ON COLUMN public.sys_quartz_job.job_name IS '任务名称';
+COMMENT ON COLUMN public.sys_quartz_job.job_group IS '任务组';
+COMMENT ON COLUMN public.sys_quartz_job.invoke_target IS '调用目标';
+COMMENT ON COLUMN public.sys_quartz_job.cron_expression IS 'Cron表达式';
+COMMENT ON COLUMN public.sys_quartz_job.misfire_policy IS '错过执行策略';
+COMMENT ON COLUMN public.sys_quartz_job.concurrent IS '是否并发';
+COMMENT ON COLUMN public.sys_quartz_job.status IS '状态（1启用 0停用）';
+COMMENT ON COLUMN public.sys_quartz_job.parameter IS '参数';
+COMMENT ON COLUMN public.sys_quartz_job.description IS '描述/备注';
+COMMENT ON COLUMN public.sys_quartz_job.del_flag IS '删除标记（0正常 1删除）';
+COMMENT ON COLUMN public.sys_quartz_job.create_by IS '创建人';
+COMMENT ON COLUMN public.sys_quartz_job.create_time IS '创建时间';
+COMMENT ON COLUMN public.sys_quartz_job.update_by IS '更新人';
+COMMENT ON COLUMN public.sys_quartz_job.update_time IS '更新时间';
+-- sys_quartz_job_log: 定时任务执行日志
+COMMENT ON TABLE public.sys_quartz_job_log IS '定时任务执行日志';
+COMMENT ON COLUMN public.sys_quartz_job_log.id IS '主键ID';
+COMMENT ON COLUMN public.sys_quartz_job_log.job_id IS '任务ID';
+COMMENT ON COLUMN public.sys_quartz_job_log.job_name IS '任务名称';
+COMMENT ON COLUMN public.sys_quartz_job_log.job_group IS '任务组';
+COMMENT ON COLUMN public.sys_quartz_job_log.invoke_target IS '调用目标';
+COMMENT ON COLUMN public.sys_quartz_job_log.job_message IS '执行消息';
+COMMENT ON COLUMN public.sys_quartz_job_log.status IS '状态（1启用 0停用）';
+COMMENT ON COLUMN public.sys_quartz_job_log.exception_info IS '异常信息';
+COMMENT ON COLUMN public.sys_quartz_job_log.start_time IS '开始时间';
+COMMENT ON COLUMN public.sys_quartz_job_log.end_time IS '结束时间';
+COMMENT ON COLUMN public.sys_quartz_job_log.create_time IS '创建时间';
+-- sys_recycle_archive: 回收站超期归档
+COMMENT ON TABLE public.sys_recycle_archive IS '回收站超期归档';
+COMMENT ON COLUMN public.sys_recycle_archive.id IS '主键ID';
+COMMENT ON COLUMN public.sys_recycle_archive.recycle_bin_id IS '回收站记录ID';
+COMMENT ON COLUMN public.sys_recycle_archive.table_name IS '原表名';
+COMMENT ON COLUMN public.sys_recycle_archive.record_id IS '原记录ID';
+COMMENT ON COLUMN public.sys_recycle_archive.record_name IS '记录名称';
+COMMENT ON COLUMN public.sys_recycle_archive.org_id IS '所属机构ID';
+COMMENT ON COLUMN public.sys_recycle_archive.cascade_group IS '级联组';
+COMMENT ON COLUMN public.sys_recycle_archive.deleted_by IS '删除人';
+COMMENT ON COLUMN public.sys_recycle_archive.deleted_by_name IS '删除人名称';
+COMMENT ON COLUMN public.sys_recycle_archive.deleted_at IS '删除时间';
+COMMENT ON COLUMN public.sys_recycle_archive.archived_at IS '归档时间';
+COMMENT ON COLUMN public.sys_recycle_archive.snapshot_json IS '数据快照';
+COMMENT ON COLUMN public.sys_recycle_archive.extra_json IS '附加数据（JSON）';
+COMMENT ON COLUMN public.sys_recycle_archive.restored_at IS '恢复时间';
+COMMENT ON COLUMN public.sys_recycle_archive.restored_by IS '恢复人';
+-- sys_recycle_bin: 回收站
+COMMENT ON TABLE public.sys_recycle_bin IS '回收站';
+COMMENT ON COLUMN public.sys_recycle_bin.id IS '主键ID';
+COMMENT ON COLUMN public.sys_recycle_bin.table_name IS '原表名';
+COMMENT ON COLUMN public.sys_recycle_bin.record_id IS '原记录ID';
+COMMENT ON COLUMN public.sys_recycle_bin.record_name IS '记录名称';
+COMMENT ON COLUMN public.sys_recycle_bin.org_id IS '所属机构ID';
+COMMENT ON COLUMN public.sys_recycle_bin.cascade_group IS '级联组';
+COMMENT ON COLUMN public.sys_recycle_bin.deleted_by IS '删除人';
+COMMENT ON COLUMN public.sys_recycle_bin.deleted_by_name IS '删除人名称';
+COMMENT ON COLUMN public.sys_recycle_bin.deleted_at IS '删除时间';
+COMMENT ON COLUMN public.sys_recycle_bin.expire_at IS '过期时间';
+COMMENT ON COLUMN public.sys_recycle_bin.status IS '状态（1启用 0停用）';
+COMMENT ON COLUMN public.sys_recycle_bin.snapshot_json IS '数据快照';
+COMMENT ON COLUMN public.sys_recycle_bin.extra_json IS '附加数据（JSON）';
+COMMENT ON COLUMN public.sys_recycle_bin.create_time IS '创建时间';
+-- sys_role: 角色
+COMMENT ON TABLE public.sys_role IS '角色';
+COMMENT ON COLUMN public.sys_role.id IS '主键ID';
+COMMENT ON COLUMN public.sys_role.role_name IS '角色名称';
+COMMENT ON COLUMN public.sys_role.role_code IS '角色编码';
+COMMENT ON COLUMN public.sys_role.description IS '描述/备注';
+COMMENT ON COLUMN public.sys_role.org_id IS '所属机构ID';
+COMMENT ON COLUMN public.sys_role.scope_type IS '作用范围';
+COMMENT ON COLUMN public.sys_role.del_flag IS '删除标记（0正常 1删除）';
+COMMENT ON COLUMN public.sys_role.create_by IS '创建人';
+COMMENT ON COLUMN public.sys_role.create_time IS '创建时间';
+COMMENT ON COLUMN public.sys_role.update_by IS '更新人';
+COMMENT ON COLUMN public.sys_role.update_time IS '更新时间';
+-- sys_role_permission: 角色-权限授权
+COMMENT ON TABLE public.sys_role_permission IS '角色-权限授权';
+COMMENT ON COLUMN public.sys_role_permission.id IS '主键ID';
+COMMENT ON COLUMN public.sys_role_permission.role_id IS '角色ID';
+COMMENT ON COLUMN public.sys_role_permission.permission_id IS '权限ID';
+COMMENT ON COLUMN public.sys_role_permission.data_rule_ids IS '数据规则ID集合';
+COMMENT ON COLUMN public.sys_role_permission.target_app IS '归属端';
+COMMENT ON COLUMN public.sys_role_permission.operate_date IS '操作时间';
+COMMENT ON COLUMN public.sys_role_permission.operate_ip IS '操作IP';
+COMMENT ON COLUMN public.sys_role_permission.create_by IS '创建人';
+COMMENT ON COLUMN public.sys_role_permission.create_time IS '创建时间';
+COMMENT ON COLUMN public.sys_role_permission.update_by IS '更新人';
+COMMENT ON COLUMN public.sys_role_permission.update_time IS '更新时间';
+-- sys_user: 用户
+COMMENT ON TABLE public.sys_user IS '用户';
+COMMENT ON COLUMN public.sys_user.id IS '主键ID';
+COMMENT ON COLUMN public.sys_user.username IS '登录账号';
+COMMENT ON COLUMN public.sys_user.realname IS '真实姓名';
+COMMENT ON COLUMN public.sys_user.password IS '密码';
+COMMENT ON COLUMN public.sys_user.salt IS '加密盐';
+COMMENT ON COLUMN public.sys_user.avatar IS '头像';
+COMMENT ON COLUMN public.sys_user.birthday IS '生日';
+COMMENT ON COLUMN public.sys_user.sex IS '性别';
+COMMENT ON COLUMN public.sys_user.email IS '邮箱';
+COMMENT ON COLUMN public.sys_user.phone IS '手机号';
+COMMENT ON COLUMN public.sys_user.org_id IS '所属机构ID';
+COMMENT ON COLUMN public.sys_user.status IS '状态（1启用 0停用）';
+COMMENT ON COLUMN public.sys_user.del_flag IS '删除标记（0正常 1删除）';
+COMMENT ON COLUMN public.sys_user.user_type IS '用户类型';
+COMMENT ON COLUMN public.sys_user.work_no IS '工号';
+COMMENT ON COLUMN public.sys_user.post IS '岗位';
+COMMENT ON COLUMN public.sys_user.user_identity IS '用户身份';
+COMMENT ON COLUMN public.sys_user.fail_times IS '登录失败次数';
+COMMENT ON COLUMN public.sys_user.create_by IS '创建人';
+COMMENT ON COLUMN public.sys_user.create_time IS '创建时间';
+COMMENT ON COLUMN public.sys_user.update_by IS '更新人';
+COMMENT ON COLUMN public.sys_user.update_time IS '更新时间';
+-- sys_user_org: 用户-机构关联
+COMMENT ON TABLE public.sys_user_org IS '用户-机构关联';
+COMMENT ON COLUMN public.sys_user_org.id IS '主键ID';
+COMMENT ON COLUMN public.sys_user_org.user_id IS '用户ID';
+COMMENT ON COLUMN public.sys_user_org.org_id IS '所属机构ID';
+COMMENT ON COLUMN public.sys_user_org.active IS '是否启用';
+COMMENT ON COLUMN public.sys_user_org.create_by IS '创建人';
+COMMENT ON COLUMN public.sys_user_org.create_time IS '创建时间';
+COMMENT ON COLUMN public.sys_user_org.update_by IS '更新人';
+COMMENT ON COLUMN public.sys_user_org.update_time IS '更新时间';
+-- sys_user_role: 用户-角色关联
+COMMENT ON TABLE public.sys_user_role IS '用户-角色关联';
+COMMENT ON COLUMN public.sys_user_role.id IS '主键ID';
+COMMENT ON COLUMN public.sys_user_role.user_id IS '用户ID';
+COMMENT ON COLUMN public.sys_user_role.role_id IS '角色ID';
+COMMENT ON COLUMN public.sys_user_role.create_by IS '创建人';
+COMMENT ON COLUMN public.sys_user_role.create_time IS '创建时间';
+COMMENT ON COLUMN public.sys_user_role.update_by IS '更新人';
+COMMENT ON COLUMN public.sys_user_role.update_time IS '更新时间';
+COMMENT ON COLUMN public.sys_user_role.org_id IS '所属机构ID';
+COMMENT ON COLUMN public.sys_user_role.folder_id IS '文件夹ID';
 
 COMMIT;

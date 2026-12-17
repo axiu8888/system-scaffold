@@ -29,6 +29,7 @@ dependencies {
     implementation "org.springdoc:springdoc-openapi-starter-webmvc-ui:${springdocVersion}"
 
     implementation "com.baomidou:mybatis-plus-spring-boot3-starter:${mybatisPlusVersion}"
+    implementation "com.github.jsqlparser:jsqlparser:${jsqlparserVersion}"
 
     implementation 'org.postgresql:postgresql'
 

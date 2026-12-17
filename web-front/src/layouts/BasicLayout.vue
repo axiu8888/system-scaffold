@@ -112,15 +112,33 @@ async function onLogout() {
 
 <style scoped>
 .app-shell {
-  min-height: 100vh;
+  /* 固定视口高度，外层不滚动；内部区域各自滚动 */
+  height: 100vh;
+  overflow: hidden;
 }
 
 .layout-sider {
+  height: 100vh;
+  overflow: hidden;
   background: var(--app-panel);
   border-right: 1px solid var(--app-line);
 }
 
+/* 侧边栏内容区：logo 固定，菜单内部上下/左右滚动 */
+.layout-sider :deep(.ant-layout-sider-children) {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+.layout-sider :deep(.ant-menu) {
+  flex: 1;
+  min-height: 0;
+  overflow-x: auto;
+  overflow-y: auto;
+}
+
 .logo {
+  flex: none;
   height: 56px;
   display: flex;
   align-items: center;
@@ -152,10 +170,16 @@ async function onLogout() {
 }
 
 .content-layout {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  height: 100vh;
+  overflow: hidden;
   background: var(--app-bg);
 }
 
 .layout-header {
+  flex: none;
   background: var(--app-panel);
   border-bottom: 1px solid var(--app-line);
   height: 56px;
@@ -180,6 +204,9 @@ async function onLogout() {
 }
 
 .layout-content {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
   padding: 24px;
 }
 

@@ -44,6 +44,7 @@
         :loading="loading"
         row-key="id"
         :pagination="pagination"
+        :scroll="{ y: scrollY }"
         size="middle"
         @change="onTableChange"
       >
@@ -142,7 +143,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, reactive, ref, watch } from 'vue'
+import { onMounted, reactive, ref } from 'vue'
 import { message } from 'ant-design-vue'
 import type { TableColumnsType, TablePaginationConfig } from 'ant-design-vue'
 import {
@@ -151,8 +152,9 @@ import {
   listPatients,
   updatePatient,
 } from '@/api/patient'
-import { useUserStore } from '@/stores/user'
 import { useAutoQuery } from '@/utils/useAutoQuery'
+import { useTabSync } from '@/utils/useTabSync'
+import { useTableScrollY } from '@/utils/useTableScrollY'
 
 interface Patient {
   id?: string
@@ -177,25 +179,16 @@ const TAB_PERMS: Record<TabKey, string> = {
   clinic: 'sys:patient:tab:clinic',
 }
 
-const user = useUserStore()
 const badgeStyle = { backgroundColor: '#0f766e' }
 
-// 后端权限尚未加载时不隐藏任何 tab，避免首屏空白
-function canSeeTab(key: TabKey) {
-  if (!user.permissions.length) return true
-  return user.hasAuth(TAB_PERMS[key])
-}
-
-const visibleTabs = computed<TabKey[]>(() =>
-  (Object.keys(TAB_PERMS) as TabKey[]).filter(canSeeTab),
-)
-
-const activeTab = ref<TabKey>('inpatient')
-
-watch(visibleTabs, (tabs) => {
-  if (tabs.length && !tabs.includes(activeTab.value)) activeTab.value = tabs[0]
-}, { immediate: true })
+// 页面内 Tab：按权限显隐 + 深链 ?tab= + 切换同步 URL（统一走通用 hook）
+const { activeTab, canSee: canSeeTab, onTabChange: syncTabToUrl } = useTabSync<TabKey>({
+  keys: ['inpatient', 'outpatient', 'clinic'],
+  defaultKey: 'inpatient',
+  perms: TAB_PERMS,
+})
 const keyword = ref('')
+const { scrollY } = useTableScrollY()
 const loading = ref(false)
 const rows = ref<Patient[]>([])
 const counts = reactive<Record<TabKey, number>>({ inpatient: 0, outpatient: 0, clinic: 0 })
@@ -265,7 +258,8 @@ function handleSearch() {
 // 搜索条件双向绑定，输入后自动查询（防抖 300ms）；重置与 Tab 切换复用同一防抖触发器
 const triggerSearch = useAutoQuery(keyword, handleSearch)
 
-function onTabChange() {
+function onTabChange(key: string | number) {
+  syncTabToUrl(key)          // 同步 URL，便于复制地址直达该 Tab
   keyword.value = ''
   triggerSearch()
 }

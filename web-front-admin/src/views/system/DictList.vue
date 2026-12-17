@@ -31,6 +31,7 @@
           :columns="dictColumns"
           :data-source="dicts"
           :pagination="dictPagination"
+          :scroll="{ y: scrollY }"
           :custom-row="(record: DictRow) => ({ onClick: () => selectDict(record) })"
           :row-class-name="(record: DictRow) => (record.id === currentDict?.id ? 'row-active' : '')"
           @change="onDictTableChange"
@@ -90,6 +91,7 @@
           :columns="itemColumns"
           :data-source="items"
           :pagination="itemPagination"
+          :scroll="{ y: scrollY }"
           @change="onItemTableChange"
         >
           <template #bodyCell="{ column, record, index }">
@@ -210,6 +212,7 @@
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref } from 'vue'
 import { useAutoQuery } from '@/utils/useAutoQuery'
+import { useTableScrollY } from '@/utils/useTableScrollY'
 import type { TableColumnsType, TablePaginationConfig } from 'ant-design-vue'
 import { message } from 'ant-design-vue'
 import {
@@ -248,6 +251,7 @@ interface ItemRow {
   status?: number
 }
 
+const { scrollY } = useTableScrollY()
 const dictLoading = ref(false)
 const itemLoading = ref(false)
 const dicts = ref<DictRow[]>([])

@@ -106,3 +106,11 @@ system:
       temp: data/temp
     ffmpeg:
       path: ffmpeg
+  # 动态数据表管理（当前阶段只读）：仅允许访问下列 schema，可按需增删
+  dyntable:
+    enabled: true
+    read-only: false     # false=允许建表/改表；true=只读预览，不执行 DDL
+    dialect: postgresql  # 元数据方言：postgresql（新增数据库时实现 MetadataDialect 并改这里）
+    # 受保护 schema：可查看结构，但禁止建表/改表/删表；系统 schema 自动保护
+    protected-schemas:
+      - public

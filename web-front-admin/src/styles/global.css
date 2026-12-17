@@ -18,6 +18,8 @@ body,
 #app {
   height: 100%;
   margin: 0;
+  /* 布局框架锁定视口，禁止整页滚动；滚动交给侧边菜单与内容区各自内部处理 */
+  overflow: hidden;
   font-family: var(--app-font);
   color: var(--app-ink);
   background: var(--app-bg);
@@ -129,8 +131,16 @@ body,
   color: var(--app-muted);
 }
 
-/* 弹窗.header / body / footer 留白 */
+/* ============ 弹窗：外层固定、内部滚动（全局默认约定） ============
+   所有 Modal / Drawer 整体限高，header/footer 固定，仅 body 内容区滚动，
+   避免弹窗随父容器或页面上下左右滑动。需要更大高度的弹窗可用专属类名覆盖。 */
+.ant-modal .ant-modal-content {
+  display: flex;
+  flex-direction: column;
+  max-height: 88vh;
+}
 .ant-modal .ant-modal-header {
+  flex: none;
   padding: 16px 24px;
   border-bottom: 1px solid var(--app-line);
 }
@@ -141,10 +151,31 @@ body,
 }
 
 .ant-modal .ant-modal-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
   padding: 24px;
 }
 
 .ant-modal .ant-modal-footer {
+  flex: none;
   padding: 12px 24px;
   border-top: 1px solid var(--app-line);
+}
+
+/* 抽屉同理：整体限高，仅 body 滚动 */
+.ant-drawer .ant-drawer-content {
+  display: flex;
+  flex-direction: column;
+}
+.ant-drawer .ant-drawer-header {
+  flex: none;
+}
+.ant-drawer .ant-drawer-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+.ant-drawer .ant-drawer-footer {
+  flex: none;
 }

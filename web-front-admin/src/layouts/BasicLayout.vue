@@ -21,7 +21,7 @@
       />
     </a-layout-sider>
 
-    <a-layout>
+    <a-layout class="main-area">
       <a-layout-header class="layout-header">
         <div class="header-left">
           <a-breadcrumb>
@@ -176,11 +176,37 @@ async function handleLogout() {
 
 <style scoped>
 .basic-layout {
-  min-height: 100%;
+  /* 固定视口高度，外层不滚动；内部区域各自滚动 */
+  height: 100vh;
+  overflow: hidden;
+}
+
+/* 右侧主区域：header 固定，content 内部滚动 */
+.main-area {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  height: 100vh;
+  overflow: hidden;
 }
 
 .layout-sider {
+  height: 100vh;
+  overflow: hidden;
   background: var(--app-sider) !important;
+}
+
+/* 侧边栏内容区：logo 固定，菜单内部上下/左右滚动 */
+.layout-sider :deep(.ant-layout-sider-children) {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+.layout-sider :deep(.ant-menu) {
+  flex: 1;
+  min-height: 0;
+  overflow-x: auto;
+  overflow-y: auto;
 }
 
 .layout-sider :deep(.ant-layout-sider-trigger) {
@@ -201,6 +227,7 @@ async function handleLogout() {
 }
 
 .layout-header {
+  flex: none;
   background: var(--app-surface);
   padding: 0 20px;
   display: flex;
@@ -231,10 +258,12 @@ async function handleLogout() {
 }
 
 .layout-content {
+  flex: 1;
+  min-height: 0;
   margin: 16px;
   padding: 20px;
   background: var(--app-surface);
-  min-height: 280px;
+  overflow: auto;
   border: 1px solid var(--app-line);
   border-radius: var(--app-radius);
 }

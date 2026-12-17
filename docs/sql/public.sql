@@ -1,18 +1,18 @@
 /*
  Navicat Premium Data Transfer
 
- Source Server         : 127.0.0.1
+ Source Server         : pg__192.168.1.92
  Source Server Type    : PostgreSQL
- Source Server Version : 170011 (170011)
- Source Host           : 127.0.0.1:5432
+ Source Server Version : 150003 (150003)
+ Source Host           : 192.168.1.92:55432
  Source Catalog        : scaffold
  Source Schema         : public
 
  Target Server Type    : PostgreSQL
- Target Server Version : 170011 (170011)
+ Target Server Version : 150003 (150003)
  File Encoding         : 65001
 
- Date: 10/12/2026 22:03:09
+ Date: 17/12/2026 16:33:24
 */
 
 
@@ -27,6 +27,11 @@ CREATE TABLE "public"."hs_download_key" (
   "expire_at" timestamptz(6)
 )
 ;
+COMMENT ON COLUMN "public"."hs_download_key"."download_key" IS '下载密钥';
+COMMENT ON COLUMN "public"."hs_download_key"."file_id" IS '文件ID';
+COMMENT ON COLUMN "public"."hs_download_key"."created_at" IS '创建时间';
+COMMENT ON COLUMN "public"."hs_download_key"."expire_at" IS '过期时间';
+COMMENT ON TABLE "public"."hs_download_key" IS '文件下载链接';
 
 -- ----------------------------
 -- Records of hs_download_key
@@ -50,6 +55,18 @@ CREATE TABLE "public"."hs_file" (
   "update_time" timestamptz(6)
 )
 ;
+COMMENT ON COLUMN "public"."hs_file"."id" IS '主键ID';
+COMMENT ON COLUMN "public"."hs_file"."org_id" IS '所属机构ID';
+COMMENT ON COLUMN "public"."hs_file"."folder_id" IS '所属文件夹ID';
+COMMENT ON COLUMN "public"."hs_file"."name" IS '文件名';
+COMMENT ON COLUMN "public"."hs_file"."size" IS '文件大小（字节）';
+COMMENT ON COLUMN "public"."hs_file"."storage_key" IS '存储键/路径';
+COMMENT ON COLUMN "public"."hs_file"."del_flag" IS '删除标记（0正常 1删除）';
+COMMENT ON COLUMN "public"."hs_file"."create_by" IS '创建人';
+COMMENT ON COLUMN "public"."hs_file"."create_time" IS '创建时间';
+COMMENT ON COLUMN "public"."hs_file"."update_by" IS '更新人';
+COMMENT ON COLUMN "public"."hs_file"."update_time" IS '更新时间';
+COMMENT ON TABLE "public"."hs_file" IS '文件（网盘文件主表）';
 
 -- ----------------------------
 -- Records of hs_file
@@ -67,6 +84,11 @@ CREATE TABLE "public"."hs_file_chain" (
   "expire_at" timestamptz(6)
 )
 ;
+COMMENT ON COLUMN "public"."hs_file_chain"."chain_key" IS '分享链密钥';
+COMMENT ON COLUMN "public"."hs_file_chain"."file_id" IS '文件ID';
+COMMENT ON COLUMN "public"."hs_file_chain"."created_at" IS '创建时间';
+COMMENT ON COLUMN "public"."hs_file_chain"."expire_at" IS '过期时间';
+COMMENT ON TABLE "public"."hs_file_chain" IS '文件分享链';
 
 -- ----------------------------
 -- Records of hs_file_chain
@@ -88,6 +110,15 @@ CREATE TABLE "public"."hs_file_node" (
   "org_id" varchar(32) COLLATE "pg_catalog"."default" NOT NULL
 )
 ;
+COMMENT ON COLUMN "public"."hs_file_node"."file_id" IS '文件ID';
+COMMENT ON COLUMN "public"."hs_file_node"."file_name" IS '文件名';
+COMMENT ON COLUMN "public"."hs_file_node"."file_size" IS '文件大小';
+COMMENT ON COLUMN "public"."hs_file_node"."file_parent_folder" IS '父文件夹';
+COMMENT ON COLUMN "public"."hs_file_node"."file_creation_date" IS '创建日期';
+COMMENT ON COLUMN "public"."hs_file_node"."file_creator" IS '创建人';
+COMMENT ON COLUMN "public"."hs_file_node"."file_path" IS '文件路径';
+COMMENT ON COLUMN "public"."hs_file_node"."org_id" IS '所属机构ID';
+COMMENT ON TABLE "public"."hs_file_node" IS '文件节点';
 
 -- ----------------------------
 -- Records of hs_file_node
@@ -102,6 +133,9 @@ CREATE TABLE "public"."hs_file_property" (
   "propertie_value" text COLLATE "pg_catalog"."default"
 )
 ;
+COMMENT ON COLUMN "public"."hs_file_property"."propertie_key" IS '属性键';
+COMMENT ON COLUMN "public"."hs_file_property"."propertie_value" IS '属性值';
+COMMENT ON TABLE "public"."hs_file_property" IS '文件属性';
 
 -- ----------------------------
 -- Records of hs_file_property
@@ -121,6 +155,14 @@ CREATE TABLE "public"."hs_folder" (
   "org_id" varchar(32) COLLATE "pg_catalog"."default" NOT NULL
 )
 ;
+COMMENT ON COLUMN "public"."hs_folder"."folder_id" IS '文件夹ID';
+COMMENT ON COLUMN "public"."hs_folder"."folder_name" IS '文件夹名';
+COMMENT ON COLUMN "public"."hs_folder"."folder_creation_date" IS '创建日期';
+COMMENT ON COLUMN "public"."hs_folder"."folder_creator" IS '创建人';
+COMMENT ON COLUMN "public"."hs_folder"."folder_parent" IS '父文件夹';
+COMMENT ON COLUMN "public"."hs_folder"."folder_constraint" IS '约束';
+COMMENT ON COLUMN "public"."hs_folder"."org_id" IS '所属机构ID';
+COMMENT ON TABLE "public"."hs_folder" IS '文件夹';
 
 -- ----------------------------
 -- Records of hs_folder
@@ -150,6 +192,23 @@ CREATE TABLE "public"."hs_patient" (
   "update_time" timestamptz(6)
 )
 ;
+COMMENT ON COLUMN "public"."hs_patient"."id" IS '主键ID';
+COMMENT ON COLUMN "public"."hs_patient"."patient_type" IS '患者类型';
+COMMENT ON COLUMN "public"."hs_patient"."name" IS '姓名';
+COMMENT ON COLUMN "public"."hs_patient"."gender" IS '性别';
+COMMENT ON COLUMN "public"."hs_patient"."age" IS '年龄';
+COMMENT ON COLUMN "public"."hs_patient"."medical_no" IS '就诊号/病历号';
+COMMENT ON COLUMN "public"."hs_patient"."dept" IS '科室';
+COMMENT ON COLUMN "public"."hs_patient"."bed" IS '床位';
+COMMENT ON COLUMN "public"."hs_patient"."status" IS '状态（1启用 0停用）';
+COMMENT ON COLUMN "public"."hs_patient"."admit_date" IS '入院日期';
+COMMENT ON COLUMN "public"."hs_patient"."remark" IS '备注';
+COMMENT ON COLUMN "public"."hs_patient"."del_flag" IS '删除标记（0正常 1删除）';
+COMMENT ON COLUMN "public"."hs_patient"."create_by" IS '创建人';
+COMMENT ON COLUMN "public"."hs_patient"."create_time" IS '创建时间';
+COMMENT ON COLUMN "public"."hs_patient"."update_by" IS '更新人';
+COMMENT ON COLUMN "public"."hs_patient"."update_time" IS '更新时间';
+COMMENT ON TABLE "public"."hs_patient" IS '患者信息';
 
 -- ----------------------------
 -- Records of hs_patient
@@ -195,10 +254,159 @@ CREATE TABLE "public"."sys_audit_log" (
   "create_time" timestamptz(6) NOT NULL DEFAULT now()
 )
 ;
+COMMENT ON COLUMN "public"."sys_audit_log"."id" IS '主键ID';
+COMMENT ON COLUMN "public"."sys_audit_log"."log_type" IS '日志类型（oper操作/login登录）';
+COMMENT ON COLUMN "public"."sys_audit_log"."title" IS '操作标题';
+COMMENT ON COLUMN "public"."sys_audit_log"."business_type" IS '业务类型';
+COMMENT ON COLUMN "public"."sys_audit_log"."method" IS '方法名';
+COMMENT ON COLUMN "public"."sys_audit_log"."request_method" IS '请求方式';
+COMMENT ON COLUMN "public"."sys_audit_log"."request_url" IS '请求地址';
+COMMENT ON COLUMN "public"."sys_audit_log"."request_param" IS '请求参数';
+COMMENT ON COLUMN "public"."sys_audit_log"."response_body" IS '响应内容';
+COMMENT ON COLUMN "public"."sys_audit_log"."status" IS '状态（1启用 0停用）';
+COMMENT ON COLUMN "public"."sys_audit_log"."error_msg" IS '错误信息';
+COMMENT ON COLUMN "public"."sys_audit_log"."cost_time" IS '耗时（毫秒）';
+COMMENT ON COLUMN "public"."sys_audit_log"."user_id" IS '用户ID';
+COMMENT ON COLUMN "public"."sys_audit_log"."username" IS '账号';
+COMMENT ON COLUMN "public"."sys_audit_log"."real_name" IS '真实姓名';
+COMMENT ON COLUMN "public"."sys_audit_log"."org_id" IS '所属机构ID';
+COMMENT ON COLUMN "public"."sys_audit_log"."ip" IS 'IP地址';
+COMMENT ON COLUMN "public"."sys_audit_log"."location" IS '地理位置';
+COMMENT ON COLUMN "public"."sys_audit_log"."browser" IS '浏览器';
+COMMENT ON COLUMN "public"."sys_audit_log"."os" IS '操作系统';
+COMMENT ON COLUMN "public"."sys_audit_log"."user_agent" IS 'User-Agent';
+COMMENT ON COLUMN "public"."sys_audit_log"."msg" IS '消息';
+COMMENT ON COLUMN "public"."sys_audit_log"."trace_id" IS '链路追踪ID';
+COMMENT ON COLUMN "public"."sys_audit_log"."create_time" IS '创建时间';
+COMMENT ON TABLE "public"."sys_audit_log" IS '审计日志（操作/登录）';
 
 -- ----------------------------
 -- Records of sys_audit_log
 -- ----------------------------
+INSERT INTO "public"."sys_audit_log" VALUES ('7b5d526bb861e87470cad231a995fc7f', 'login', '登录成功', 'LOGIN', NULL, 'POST', '/api/sys/login', NULL, NULL, 0, NULL, NULL, 'u01admin00000000000000000000001', 'admin', '超级管理员', 'o01platform00000000000000000001', '127.0.0.1', '本机', 'Chrome', 'Windows', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36', '登录成功', '702f2057d46e46eb', '2026-12-17 14:38:30.171159+08');
+INSERT INTO "public"."sys_audit_log" VALUES ('44d20fde0ad011e8877d6ef252cf13b6', 'oper', '新建 schema', 'INSERT', 'DynTableController.createSchema', 'POST', '/api/sys/dyntable/schema', '{"req":{"name":"biz"}}', NULL, 0, NULL, 66, 'u01admin00000000000000000000001', 'admin', 'admin', 'o01platform00000000000000000001', '127.0.0.1', '本机', 'Chrome', 'Windows', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36', NULL, 'd522d05b84504ab7', '2026-12-17 14:54:39.539113+08');
+INSERT INTO "public"."sys_audit_log" VALUES ('b8a179c68ae6dd746a7753b2c17c6f58', 'oper', '预览建表 SQL', 'INSERT', 'DynTableController.previewCreateTable', 'POST', '/api/sys/dyntable/table/preview', '{"req":{"schema":"biz","tableName":"biz_demo","comment":"demo测试","columns":[{"name":"id","dataType":"varchar","length":32,"precision":null,"scale":null,"nullable":false,"primaryKey":true,"autoIncrement":true,"defaultValue":"","comment":"主键"},{"name":"name","dataType":"varchar","length":64,"precision":null,"scale":null,"nullable":true,"primaryKey":false,"autoIncrement":false,"defaultValue":"","comment":"姓名"},{"name":"sex","dataType":"int2","length":64,"precision":null,"scale":null,"nullable":true,"primaryKey":false,"autoIncrement":false,"defaultValue":"","comment":"性别：1-男、2-女"},{"name":"birthday","dataType":"date","length":64,"precision":null,"scale":null,"nullable":true,"primaryKey":false,"autoIncrement":false,"defaultValue":"","comment":"出生日期"}],"indexes":[]}}', NULL, 0, NULL, 0, 'u01admin00000000000000000000001', 'admin', 'admin', 'o01platform00000000000000000001', '127.0.0.1', '本机', 'Chrome', 'Windows', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36', NULL, 'f47e0ed73fcd4337', '2026-12-17 15:00:43.260336+08');
+INSERT INTO "public"."sys_audit_log" VALUES ('8c5ac23f6193c4ed323bafd76f12e69c', 'oper', '创建表', 'INSERT', 'DynTableController.createTable', 'POST', '/api/sys/dyntable/table', '{"req":{"schema":"biz","tableName":"biz_demo","comment":"demo测试","columns":[{"name":"id","dataType":"varchar","length":32,"precision":null,"scale":null,"nullable":false,"primaryKey":true,"autoIncrement":true,"defaultValue":"","comment":"主键"},{"name":"name","dataType":"varchar","length":64,"precision":null,"scale":null,"nullable":true,"primaryKey":false,"autoIncrement":false,"defaultValue":"","comment":"姓名"},{"name":"sex","dataType":"int2","length":64,"precision":null,"scale":null,"nullable":true,"primaryKey":false,"autoIncrement":false,"defaultValue":"","comment":"性别：1-男、2-女"},{"name":"birthday","dataType":"date","length":64,"precision":null,"scale":null,"nullable":true,"primaryKey":false,"autoIncrement":false,"defaultValue":"","comment":"出生日期"}],"indexes":[]}}', NULL, 1, 'DataIntegrityViolationException: 
+### Error updating database.  Cause: org.postgresql.util.PSQLException: ERROR: identity column type must be smallint, integer, or bigint
+### The error may exist in com/hsrg/system/modules/dyntable/mapper/DynTableMapper.java (best guess)
+### The error may involve com.hsrg.system.modules.dyntable.mapper.DynTableMapper.executeDdl-Inline
+### The error occurred while setting parameters
+### SQL: CREATE TABLE "biz"."biz_demo" (   "id" varchar(32) NOT NULL GENERATED BY DEFAULT AS IDENTITY,   "name" varchar(64),   "sex" int2,   "birthday" date,   PRIMARY KEY ("id") )
+### Cause: org.postgresql.util.PSQLException: ERROR: identity column type must be smallint, integer, or bigint
+; ERROR: identity column type must be smallint, integer, or bigint
+org.springframework.dao.DataIntegrityViolationException: 
+### Error updating database.  Cause: org.postgresql.util.PSQLException: ERROR: identity column type must be smallint, integer, or bigint
+### The error may exist in com/hsrg/system/modules/dyntable/mapper/DynTableMapper.java (best guess)
+### The error may involve com.hsrg.system.modules.dyntable.mapper.DynTableMapper.executeDdl-Inline
+### The error occurred while setting parameters
+### SQL: CREATE TABLE "biz"."biz_demo" (   "id" varchar(32) NOT NULL GENERATED BY DEFAULT AS IDENTITY,   "name" varchar(64),   "sex" int2,   "birthday" date,   PRIMARY KEY ("id") )
+### Cause: org.postgresql.util.PSQLException: ERROR: identity column type must be smallint, integer, or bigint
+; ERROR: identity column type must be smallint, integer, or bigint
+	at org.springframework.jdbc.support.SQLStateSQLExceptionTranslator.doTranslate(SQLStateSQLExceptionTranslator.java:118)
+	at org.springframework.jdbc.support.AbstractFallbackSQLExceptionTranslator.translate(AbstractFallbackSQLExceptionTranslator.java:107)
+	at org.springframework.jdbc.support.AbstractFallbackSQLExceptionTranslator.translate(AbstractFallbackSQLExceptionTranslator.java:116)
+	at org.springframework.jdbc.support.AbstractFallbackSQLExceptionTranslator.translate(AbstractFallbackSQLExceptionTranslator.java:116)
+	at org.mybatis.spring.MyBatisExceptionTranslator.translateExceptionIfPossible(MyBatisExceptionTranslator.java:92)
+	at org.mybatis.spring.SqlSessionTemplate$SqlSessionInterceptor.invoke(SqlSessionTemplate.java:439)
+	at jdk.proxy2/jdk.proxy2.$Proxy160.update(Unknown Source)
+	at org.mybatis.spring.SqlSessionTemplate.update(SqlSessionTemplate.java:288)
+	at com.baomidou.mybatisplus.core.override.MybatisMapperMethod.execute(MybatisMapperMethod.java:64)
+	at com.baomidou.mybatisplus.core.override.MybatisMapperProxy$PlainMethodInvoker.invoke(MybatisMapperProxy.java:152)
+	at com.baomidou.mybatisplus.core.override.MybatisMapperProxy.invoke(MybatisMapperProxy.java:89)
+	at jdk.proxy2/jdk.proxy2.$Proxy190.executeDdl(Unknown Source)
+	at com.hsrg.system.modules.dyntable.dialect.PostgreSqlMetadataDialect.execute(PostgreSqlMetadataDialect.java:434)
+	at com.hsrg.system.modules.dyntable.service.impl.DynTableServiceImpl.createTable(DynTableServiceImpl.java:142)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at org.springframework.aop.support.AopUtils.invokeJoinpointUsingReflection(AopUtils.java:354)
+	at org.springframework.aop.framework.ReflectiveMethodInvocation.invokeJoinpoint(ReflectiveMethodInvocation.java:196)
+	at org.springframework.aop.framework.ReflectiveMethodInvocation.proceed(ReflectiveMethodInvocation.java:163)
+	at org.springframework.aop.framework.CglibAopProxy$CglibMethodInvocation.proceed(CglibAopProxy.java:768)
+	at org.springframework.transaction.interceptor.TransactionInterceptor$1.proceedWithInvocation(TransactionInterceptor.java:123)
+	at org.springframework.transaction.interceptor.TransactionAspectSupport.invokeWithinTransaction(TransactionAspectSupport.java:392)
+	at org.springframework.transaction.interceptor...(已截断)', 148, 'u01admin00000000000000000000001', 'admin', 'admin', 'o01platform00000000000000000001', '127.0.0.1', '本机', 'Chrome', 'Windows', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36', NULL, 'eb8476fc5c044bc6', '2026-12-17 15:03:03.189254+08');
+INSERT INTO "public"."sys_audit_log" VALUES ('864db5aaeca7e2dcef25132911fbca89', 'oper', '解析建表 SQL', 'INSERT', 'DynTableController.parseCreateTable', 'POST', '/api/sys/dyntable/table/parse', '{"req":{"sql":"CREATE TABLE \"biz\".\"biz_demo\" (\n  \"id\" varchar(32) NOT NULL GENERATED BY DEFAULT AS IDENTITY,\n  \"name\" varchar(64),\n  \"sex\" int2,\n  \"birthday\" date,\n  PRIMARY KEY (\"id\")\n);\nCOMMENT ON TABLE \"biz\".\"biz_demo\" IS ''demo测试'';\nCOMMENT ON COLUMN \"biz\".\"biz_demo\".\"id\" IS ''主键'';\nCOMMENT ON COLUMN \"biz\".\"biz_demo\".\"name\" IS ''姓名'';\nCOMMENT ON COLUMN \"biz\".\"biz_demo\".\"sex\" IS ''性别：1-男、2-女'';\nCOMMENT ON COLUMN \"biz\".\"biz_demo\".\"birthday\" IS ''出生日期'';"}}', NULL, 0, NULL, 101, 'u01admin00000000000000000000001', 'admin', 'admin', 'o01platform00000000000000000001', '127.0.0.1', '本机', 'Chrome', 'Windows', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36', NULL, 'a6f9fcfbd4d74345', '2026-12-17 16:09:02.714389+08');
+INSERT INTO "public"."sys_audit_log" VALUES ('5b1bd87fb4ce7201444dabbccbf0d736', 'oper', '预览建表 SQL', 'INSERT', 'DynTableController.previewCreateTable', 'POST', '/api/sys/dyntable/table/preview', '{"req":{"schema":"biz","tableName":"biz_demo","comment":"demo测试","columns":[{"name":"id","dataType":"varchar","length":32,"precision":null,"scale":null,"nullable":false,"primaryKey":true,"autoIncrement":true,"defaultValue":"","comment":"主键"},{"name":"name","dataType":"varchar","length":64,"precision":null,"scale":null,"nullable":true,"primaryKey":false,"autoIncrement":false,"defaultValue":"","comment":"姓名"},{"name":"sex","dataType":"int2","length":null,"precision":null,"scale":null,"nullable":true,"primaryKey":false,"autoIncrement":false,"defaultValue":"","comment":"性别：1-男、2-女"},{"name":"birthday","dataType":"date","length":null,"precision":null,"scale":null,"nullable":true,"primaryKey":false,"autoIncrement":false,"defaultValue":"","comment":"出生日期"},{"name":"create_by","dataType":"varchar","length":32,"precision":null,"scale":null,"nullable":true,"primaryKey":false,"autoIncrement":false,"defaultValue":"","comment":"创建人"},{"name":"create_time","dataType":"timestamptz","length":null,"precision":null,"scale":null,"nullable":false,"primaryKey":false,"autoIncrement":false,"defaultValue":"now()","comment":"创建时间"},{"name":"update_by","dataType":"varchar","length":32,"precision":null,"scale":null,"nullable":true,"primaryKey":false,"autoIncrement":false,"defaultValue":"","comment":"更新人"},{"name":"update_time","dataType":"timestamptz","length":null,"precision":null,"scale":null,"nullable":true,"primaryKey":false,"autoIncrement":false,"defaultValue":"","comment":"更新时间"}],"indexes":[]}}', NULL, 0, NULL, 3, 'u01admin00000000000000000000001', 'admin', 'admin', 'o01platform00000000000000000001', '127.0.0.1', '本机', 'Chrome', 'Windows', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36', NULL, '779e31961c524aeb', '2026-12-17 16:09:07.498837+08');
+INSERT INTO "public"."sys_audit_log" VALUES ('791af5969e98ffae3a35911d9a91b625', 'oper', '创建表', 'INSERT', 'DynTableController.createTable', 'POST', '/api/sys/dyntable/table', '{"req":{"schema":"biz","tableName":"biz_demo","comment":"demo测试","columns":[{"name":"id","dataType":"varchar","length":32,"precision":null,"scale":null,"nullable":false,"primaryKey":true,"autoIncrement":true,"defaultValue":"","comment":"主键"},{"name":"name","dataType":"varchar","length":64,"precision":null,"scale":null,"nullable":true,"primaryKey":false,"autoIncrement":false,"defaultValue":"","comment":"姓名"},{"name":"sex","dataType":"int2","length":null,"precision":null,"scale":null,"nullable":true,"primaryKey":false,"autoIncrement":false,"defaultValue":"","comment":"性别：1-男、2-女"},{"name":"birthday","dataType":"date","length":null,"precision":null,"scale":null,"nullable":true,"primaryKey":false,"autoIncrement":false,"defaultValue":"","comment":"出生日期"},{"name":"create_by","dataType":"varchar","length":32,"precision":null,"scale":null,"nullable":true,"primaryKey":false,"autoIncrement":false,"defaultValue":"","comment":"创建人"},{"name":"create_time","dataType":"timestamptz","length":null,"precision":null,"scale":null,"nullable":false,"primaryKey":false,"autoIncrement":false,"defaultValue":"now()","comment":"创建时间"},{"name":"update_by","dataType":"varchar","length":32,"precision":null,"scale":null,"nullable":true,"primaryKey":false,"autoIncrement":false,"defaultValue":"","comment":"更新人"},{"name":"update_time","dataType":"timestamptz","length":null,"precision":null,"scale":null,"nullable":true,"primaryKey":false,"autoIncrement":false,"defaultValue":"","comment":"更新时间"}],"indexes":[]}}', NULL, 1, 'DataIntegrityViolationException: 
+### Error updating database.  Cause: org.postgresql.util.PSQLException: ERROR: identity column type must be smallint, integer, or bigint
+### The error may exist in com/hsrg/system/modules/dyntable/mapper/DynTableMapper.java (best guess)
+### The error may involve com.hsrg.system.modules.dyntable.mapper.DynTableMapper.executeDdl-Inline
+### The error occurred while setting parameters
+### SQL: CREATE TABLE "biz"."biz_demo" (   "id" varchar(32) NOT NULL GENERATED BY DEFAULT AS IDENTITY,   "name" varchar(64),   "sex" int2,   "birthday" date,   "create_by" varchar(32),   "create_time" timestamptz NOT NULL DEFAULT now(),   "update_by" varchar(32),   "update_time" timestamptz,   PRIMARY KEY ("id") )
+### Cause: org.postgresql.util.PSQLException: ERROR: identity column type must be smallint, integer, or bigint
+; ERROR: identity column type must be smallint, integer, or bigint
+org.springframework.dao.DataIntegrityViolationException: 
+### Error updating database.  Cause: org.postgresql.util.PSQLException: ERROR: identity column type must be smallint, integer, or bigint
+### The error may exist in com/hsrg/system/modules/dyntable/mapper/DynTableMapper.java (best guess)
+### The error may involve com.hsrg.system.modules.dyntable.mapper.DynTableMapper.executeDdl-Inline
+### The error occurred while setting parameters
+### SQL: CREATE TABLE "biz"."biz_demo" (   "id" varchar(32) NOT NULL GENERATED BY DEFAULT AS IDENTITY,   "name" varchar(64),   "sex" int2,   "birthday" date,   "create_by" varchar(32),   "create_time" timestamptz NOT NULL DEFAULT now(),   "update_by" varchar(32),   "update_time" timestamptz,   PRIMARY KEY ("id") )
+### Cause: org.postgresql.util.PSQLException: ERROR: identity column type must be smallint, integer, or bigint
+; ERROR: identity column type must be smallint, integer, or bigint
+	at org.springframework.jdbc.support.SQLStateSQLExceptionTranslator.doTranslate(SQLStateSQLExceptionTranslator.java:118)
+	at org.springframework.jdbc.support.AbstractFallbackSQLExceptionTranslator.translate(AbstractFallbackSQLExceptionTranslator.java:107)
+	at org.springframework.jdbc.support.AbstractFallbackSQLExceptionTranslator.translate(AbstractFallbackSQLExceptionTranslator.java:116)
+	at org.springframework.jdbc.support.AbstractFallbackSQLExceptionTranslator.translate(AbstractFallbackSQLExceptionTranslator.java:116)
+	at org.mybatis.spring.MyBatisExceptionTranslator.translateExceptionIfPossible(MyBatisExceptionTranslator.java:92)
+	at org.mybatis.spring.SqlSessionTemplate$SqlSessionInterceptor.invoke(SqlSessionTemplate.java:439)
+	at jdk.proxy2/jdk.proxy2.$Proxy160.update(Unknown Source)
+	at org.mybatis.spring.SqlSessionTemplate.update(SqlSessionTemplate.java:288)
+	at com.baomidou.mybatisplus.core.override.MybatisMapperMethod.execute(MybatisMapperMethod.java:64)
+	at com.baomidou.mybatisplus.core.override.MybatisMapperProxy$PlainMethodInvoker.invoke(MybatisMapperProxy.java:152)
+	at com.baomidou.mybatisplus.core.override.MybatisMapperProxy.invoke(MybatisMapperProxy.java:89)
+	at jdk.proxy2/jdk.proxy2.$Proxy190.executeDdl(Unknown Source)
+	at com.hsrg.system.modules.dyntable.dialect.PostgreSqlMetadataDialect.execute(PostgreSqlMetadataDialect.java:604)
+	at com.hsrg.system.modules.dyntable.service.impl.DynTableServiceImpl.createTable(DynTableServiceImpl.java:149)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at org.springframework.aop.support.AopUtils.invokeJoinpointUsingReflection(AopUtils.java:354)
+	at org.springframework.aop.framework.ReflectiveMethodInvocation.invokeJoinpoint(ReflectiveMethodInvocation.java:196)
+	at org.springframework.aop.framework.ReflectiveMethodInvocation.proceed(ReflectiveMethodInvocation.java:163)
+	at org.springframework.aop.framework.CglibAopProxy$CglibMethodInvocation.proceed(CglibAopProxy.java:768)
+	at org.springframework.transaction.int...(已截断)', 133, 'u01admin00000000000000000000001', 'admin', 'admin', 'o01platform00000000000000000001', '127.0.0.1', '本机', 'Chrome', 'Windows', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36', NULL, '7fd267e4a4364ef2', '2026-12-17 16:09:30.450764+08');
+INSERT INTO "public"."sys_audit_log" VALUES ('6943996c5c87f1926248216f08944a40', 'oper', '创建表', 'INSERT', 'DynTableController.createTable', 'POST', '/api/sys/dyntable/table', '{"req":{"schema":"biz","tableName":"biz_demo","comment":"demo测试","columns":[{"name":"id","dataType":"varchar","length":32,"precision":null,"scale":null,"nullable":false,"primaryKey":true,"autoIncrement":true,"defaultValue":"","comment":"主键"},{"name":"name","dataType":"varchar","length":64,"precision":null,"scale":null,"nullable":true,"primaryKey":false,"autoIncrement":false,"defaultValue":"","comment":"姓名"},{"name":"sex","dataType":"int2","length":null,"precision":null,"scale":null,"nullable":true,"primaryKey":false,"autoIncrement":false,"defaultValue":"","comment":"性别：1-男、2-女"},{"name":"birthday","dataType":"date","length":null,"precision":null,"scale":null,"nullable":true,"primaryKey":false,"autoIncrement":false,"defaultValue":"","comment":"出生日期"},{"name":"create_by","dataType":"varchar","length":32,"precision":null,"scale":null,"nullable":true,"primaryKey":false,"autoIncrement":false,"defaultValue":"","comment":"创建人"},{"name":"create_time","dataType":"timestamptz","length":null,"precision":null,"scale":null,"nullable":false,"primaryKey":false,"autoIncrement":false,"defaultValue":"now()","comment":"创建时间"},{"name":"update_by","dataType":"varchar","length":32,"precision":null,"scale":null,"nullable":true,"primaryKey":false,"autoIncrement":false,"defaultValue":"","comment":"更新人"},{"name":"update_time","dataType":"timestamptz","length":null,"precision":null,"scale":null,"nullable":true,"primaryKey":false,"autoIncrement":false,"defaultValue":"","comment":"更新时间"}],"indexes":[]}}', NULL, 1, 'DataIntegrityViolationException: 
+### Error updating database.  Cause: org.postgresql.util.PSQLException: ERROR: identity column type must be smallint, integer, or bigint
+### The error may exist in com/hsrg/system/modules/dyntable/mapper/DynTableMapper.java (best guess)
+### The error may involve com.hsrg.system.modules.dyntable.mapper.DynTableMapper.executeDdl-Inline
+### The error occurred while setting parameters
+### SQL: CREATE TABLE "biz"."biz_demo" (   "id" varchar(32) NOT NULL GENERATED BY DEFAULT AS IDENTITY,   "name" varchar(64),   "sex" int2,   "birthday" date,   "create_by" varchar(32),   "create_time" timestamptz NOT NULL DEFAULT now(),   "update_by" varchar(32),   "update_time" timestamptz,   PRIMARY KEY ("id") )
+### Cause: org.postgresql.util.PSQLException: ERROR: identity column type must be smallint, integer, or bigint
+; ERROR: identity column type must be smallint, integer, or bigint
+org.springframework.dao.DataIntegrityViolationException: 
+### Error updating database.  Cause: org.postgresql.util.PSQLException: ERROR: identity column type must be smallint, integer, or bigint
+### The error may exist in com/hsrg/system/modules/dyntable/mapper/DynTableMapper.java (best guess)
+### The error may involve com.hsrg.system.modules.dyntable.mapper.DynTableMapper.executeDdl-Inline
+### The error occurred while setting parameters
+### SQL: CREATE TABLE "biz"."biz_demo" (   "id" varchar(32) NOT NULL GENERATED BY DEFAULT AS IDENTITY,   "name" varchar(64),   "sex" int2,   "birthday" date,   "create_by" varchar(32),   "create_time" timestamptz NOT NULL DEFAULT now(),   "update_by" varchar(32),   "update_time" timestamptz,   PRIMARY KEY ("id") )
+### Cause: org.postgresql.util.PSQLException: ERROR: identity column type must be smallint, integer, or bigint
+; ERROR: identity column type must be smallint, integer, or bigint
+	at org.springframework.jdbc.support.SQLStateSQLExceptionTranslator.doTranslate(SQLStateSQLExceptionTranslator.java:118)
+	at org.springframework.jdbc.support.AbstractFallbackSQLExceptionTranslator.translate(AbstractFallbackSQLExceptionTranslator.java:107)
+	at org.springframework.jdbc.support.AbstractFallbackSQLExceptionTranslator.translate(AbstractFallbackSQLExceptionTranslator.java:116)
+	at org.springframework.jdbc.support.AbstractFallbackSQLExceptionTranslator.translate(AbstractFallbackSQLExceptionTranslator.java:116)
+	at org.mybatis.spring.MyBatisExceptionTranslator.translateExceptionIfPossible(MyBatisExceptionTranslator.java:92)
+	at org.mybatis.spring.SqlSessionTemplate$SqlSessionInterceptor.invoke(SqlSessionTemplate.java:439)
+	at jdk.proxy2/jdk.proxy2.$Proxy160.update(Unknown Source)
+	at org.mybatis.spring.SqlSessionTemplate.update(SqlSessionTemplate.java:288)
+	at com.baomidou.mybatisplus.core.override.MybatisMapperMethod.execute(MybatisMapperMethod.java:64)
+	at com.baomidou.mybatisplus.core.override.MybatisMapperProxy$PlainMethodInvoker.invoke(MybatisMapperProxy.java:152)
+	at com.baomidou.mybatisplus.core.override.MybatisMapperProxy.invoke(MybatisMapperProxy.java:89)
+	at jdk.proxy2/jdk.proxy2.$Proxy190.executeDdl(Unknown Source)
+	at com.hsrg.system.modules.dyntable.dialect.PostgreSqlMetadataDialect.execute(PostgreSqlMetadataDialect.java:604)
+	at com.hsrg.system.modules.dyntable.service.impl.DynTableServiceImpl.createTable(DynTableServiceImpl.java:149)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at org.springframework.aop.support.AopUtils.invokeJoinpointUsingReflection(AopUtils.java:354)
+	at org.springframework.aop.framework.ReflectiveMethodInvocation.invokeJoinpoint(ReflectiveMethodInvocation.java:196)
+	at org.springframework.aop.framework.ReflectiveMethodInvocation.proceed(ReflectiveMethodInvocation.java:163)
+	at org.springframework.aop.framework.CglibAopProxy$CglibMethodInvocation.proceed(CglibAopProxy.java:768)
+	at org.springframework.transaction.int...(已截断)', 17, 'u01admin00000000000000000000001', 'admin', 'admin', 'o01platform00000000000000000001', '127.0.0.1', '本机', 'Chrome', 'Windows', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36', NULL, '8eb7f0a05e2141b8', '2026-12-17 16:09:41.671002+08');
+INSERT INTO "public"."sys_audit_log" VALUES ('3d2c2d290c94ab9c2ea56a69ab9aacf8', 'login', '登录成功', 'LOGIN', NULL, 'POST', '/api/sys/login', NULL, NULL, 0, NULL, NULL, 'u01admin00000000000000000000001', 'admin', '超级管理员', 'o01platform00000000000000000001', '127.0.0.1', '本机', 'Chrome', 'Windows', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36', '登录成功', '13b801db675245e9', '2026-12-17 16:31:49.989467+08');
+INSERT INTO "public"."sys_audit_log" VALUES ('f92bbfd9188a205d28352695b052064a', 'oper', '解析建表 SQL', 'INSERT', 'DynTableController.parseCreateTable', 'POST', '/api/sys/dyntable/table/parse', '{"req":{"sql":"CREATE TABLE \"biz\".\"biz_demo\" (\n  \"id\" varchar(32) NOT NULL GENERATED BY DEFAULT AS IDENTITY,\n  \"name\" varchar(64),\n  \"sex\" int2,\n  \"birthday\" date,\n  PRIMARY KEY (\"id\")\n);\nCOMMENT ON TABLE \"biz\".\"biz_demo\" IS ''demo测试'';\nCOMMENT ON COLUMN \"biz\".\"biz_demo\".\"id\" IS ''主键'';\nCOMMENT ON COLUMN \"biz\".\"biz_demo\".\"name\" IS ''姓名'';\nCOMMENT ON COLUMN \"biz\".\"biz_demo\".\"sex\" IS ''性别：1-男、2-女'';\nCOMMENT ON COLUMN \"biz\".\"biz_demo\".\"birthday\" IS ''出生日期'';"}}', NULL, 0, NULL, 79, 'u01admin00000000000000000000001', 'admin', 'admin', 'o01platform00000000000000000001', '127.0.0.1', '本机', 'Chrome', 'Windows', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36', NULL, 'c3c56e6afe3045f8', '2026-12-17 16:13:37.067028+08');
+INSERT INTO "public"."sys_audit_log" VALUES ('96bba62cc0072764911a3060544e7c4f', 'oper', '预览建表 SQL', 'INSERT', 'DynTableController.previewCreateTable', 'POST', '/api/sys/dyntable/table/preview', '{"req":{"schema":"biz","tableName":"biz_demo","comment":"demo测试","columns":[{"name":"id","dataType":"varchar","length":32,"precision":null,"scale":null,"nullable":false,"primaryKey":true,"autoIncrement":false,"defaultValue":"","comment":"主键"},{"name":"name","dataType":"varchar","length":64,"precision":null,"scale":null,"nullable":true,"primaryKey":false,"autoIncrement":false,"defaultValue":"","comment":"姓名"},{"name":"sex","dataType":"int2","length":null,"precision":null,"scale":null,"nullable":true,"primaryKey":false,"autoIncrement":false,"defaultValue":"","comment":"性别：1-男、2-女"},{"name":"birthday","dataType":"date","length":null,"precision":null,"scale":null,"nullable":true,"primaryKey":false,"autoIncrement":false,"defaultValue":"","comment":"出生日期"},{"name":"create_by","dataType":"varchar","length":32,"precision":null,"scale":null,"nullable":true,"primaryKey":false,"autoIncrement":false,"defaultValue":"","comment":"创建人"},{"name":"create_time","dataType":"timestamptz","length":null,"precision":null,"scale":null,"nullable":false,"primaryKey":false,"autoIncrement":false,"defaultValue":"now()","comment":"创建时间"},{"name":"update_by","dataType":"varchar","length":32,"precision":null,"scale":null,"nullable":true,"primaryKey":false,"autoIncrement":false,"defaultValue":"","comment":"更新人"},{"name":"update_time","dataType":"timestamptz","length":null,"precision":null,"scale":null,"nullable":true,"primaryKey":false,"autoIncrement":false,"defaultValue":"","comment":"更新时间"}],"indexes":[]}}', NULL, 0, NULL, 11, 'u01admin00000000000000000000001', 'admin', 'admin', 'o01platform00000000000000000001', '127.0.0.1', '本机', 'Chrome', 'Windows', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36', NULL, '781a2db2f6134b14', '2026-12-17 16:14:56.322636+08');
+INSERT INTO "public"."sys_audit_log" VALUES ('044e76bea2c242476bb78e1d3fcad520', 'oper', '解析建表 SQL', 'INSERT', 'DynTableController.parseCreateTable', 'POST', '/api/sys/dyntable/table/parse', '{"req":{"sql":"CREATE TABLE \"biz\".\"biz_demo\" (\n  \"id\" varchar(32) NOT NULL GENERATED BY DEFAULT AS IDENTITY,\n  \"name\" varchar(64),\n  \"sex\" int2,\n  \"birthday\" date,\n  PRIMARY KEY (\"id\")\n);\nCOMMENT ON TABLE \"biz\".\"biz_demo\" IS ''demo测试'';\nCOMMENT ON COLUMN \"biz\".\"biz_demo\".\"id\" IS ''主键'';\nCOMMENT ON COLUMN \"biz\".\"biz_demo\".\"name\" IS ''姓名'';\nCOMMENT ON COLUMN \"biz\".\"biz_demo\".\"sex\" IS ''性别：1-男、2-女'';\nCOMMENT ON COLUMN \"biz\".\"biz_demo\".\"birthday\" IS ''出生日期'';"}}', NULL, 0, NULL, 67, 'u01admin00000000000000000000001', 'admin', 'admin', 'o01platform00000000000000000001', '127.0.0.1', '本机', 'Chrome', 'Windows', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36', NULL, 'c6665bf195ef451f', '2026-12-17 16:17:57.04723+08');
+INSERT INTO "public"."sys_audit_log" VALUES ('b314a5c15015b832eb04872edfc4d1e9', 'oper', '预览建表 SQL', 'INSERT', 'DynTableController.previewCreateTable', 'POST', '/api/sys/dyntable/table/preview', '{"req":{"schema":"biz","tableName":"biz_demo","comment":"demo测试","columns":[{"name":"id","dataType":"varchar","length":32,"precision":null,"scale":null,"nullable":false,"primaryKey":true,"autoIncrement":false,"defaultValue":"","comment":"主键"},{"name":"name","dataType":"varchar","length":64,"precision":null,"scale":null,"nullable":true,"primaryKey":false,"autoIncrement":false,"defaultValue":"","comment":"姓名"},{"name":"sex","dataType":"int2","length":null,"precision":null,"scale":null,"nullable":true,"primaryKey":false,"autoIncrement":false,"defaultValue":"","comment":"性别：1-男、2-女"},{"name":"birthday","dataType":"date","length":null,"precision":null,"scale":null,"nullable":true,"primaryKey":false,"autoIncrement":false,"defaultValue":"","comment":"出生日期"},{"name":"create_by","dataType":"varchar","length":32,"precision":null,"scale":null,"nullable":true,"primaryKey":false,"autoIncrement":false,"defaultValue":"","comment":"创建人"},{"name":"create_time","dataType":"timestamptz","length":null,"precision":null,"scale":null,"nullable":false,"primaryKey":false,"autoIncrement":false,"defaultValue":"now()","comment":"创建时间"},{"name":"update_by","dataType":"varchar","length":32,"precision":null,"scale":null,"nullable":true,"primaryKey":false,"autoIncrement":false,"defaultValue":"","comment":"更新人"},{"name":"update_time","dataType":"timestamptz","length":null,"precision":null,"scale":null,"nullable":true,"primaryKey":false,"autoIncrement":false,"defaultValue":"","comment":"更新时间"}],"indexes":[]}}', NULL, 0, NULL, 1, 'u01admin00000000000000000000001', 'admin', 'admin', 'o01platform00000000000000000001', '127.0.0.1', '本机', 'Chrome', 'Windows', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36', NULL, 'df874f4804774bd4', '2026-12-17 16:18:23.636572+08');
+INSERT INTO "public"."sys_audit_log" VALUES ('e39ea0f1beeea6d73b102a6b4ecc3b35', 'oper', '创建表', 'INSERT', 'DynTableController.createTable', 'POST', '/api/sys/dyntable/table', '{"req":{"schema":"biz","tableName":"biz_demo","comment":"demo测试","columns":[{"name":"id","dataType":"varchar","length":32,"precision":null,"scale":null,"nullable":false,"primaryKey":true,"autoIncrement":false,"defaultValue":"","comment":"主键"},{"name":"name","dataType":"varchar","length":64,"precision":null,"scale":null,"nullable":true,"primaryKey":false,"autoIncrement":false,"defaultValue":"","comment":"姓名"},{"name":"sex","dataType":"int2","length":null,"precision":null,"scale":null,"nullable":true,"primaryKey":false,"autoIncrement":false,"defaultValue":"","comment":"性别：1-男、2-女"},{"name":"birthday","dataType":"date","length":null,"precision":null,"scale":null,"nullable":true,"primaryKey":false,"autoIncrement":false,"defaultValue":"","comment":"出生日期"},{"name":"create_by","dataType":"varchar","length":32,"precision":null,"scale":null,"nullable":true,"primaryKey":false,"autoIncrement":false,"defaultValue":"","comment":"创建人"},{"name":"create_time","dataType":"timestamptz","length":null,"precision":null,"scale":null,"nullable":false,"primaryKey":false,"autoIncrement":false,"defaultValue":"now()","comment":"创建时间"},{"name":"update_by","dataType":"varchar","length":32,"precision":null,"scale":null,"nullable":true,"primaryKey":false,"autoIncrement":false,"defaultValue":"","comment":"更新人"},{"name":"update_time","dataType":"timestamptz","length":null,"precision":null,"scale":null,"nullable":true,"primaryKey":false,"autoIncrement":false,"defaultValue":"","comment":"更新时间"}],"indexes":[]}}', NULL, 0, NULL, 36, 'u01admin00000000000000000000001', 'admin', 'admin', 'o01platform00000000000000000001', '127.0.0.1', '本机', 'Chrome', 'Windows', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36', NULL, '58fd97fd87544a2f', '2026-12-17 16:18:30.075793+08');
 
 -- ----------------------------
 -- Table structure for sys_dict
@@ -220,17 +428,31 @@ CREATE TABLE "public"."sys_dict" (
   "update_time" timestamptz(6)
 )
 ;
+COMMENT ON COLUMN "public"."sys_dict"."id" IS '主键ID';
+COMMENT ON COLUMN "public"."sys_dict"."dict_name" IS '字典名称';
+COMMENT ON COLUMN "public"."sys_dict"."dict_code" IS '字典编码';
+COMMENT ON COLUMN "public"."sys_dict"."description" IS '描述/备注';
+COMMENT ON COLUMN "public"."sys_dict"."type" IS '字典类型';
+COMMENT ON COLUMN "public"."sys_dict"."status" IS '状态（1启用 0停用）';
+COMMENT ON COLUMN "public"."sys_dict"."default_item_id" IS '默认项ID';
+COMMENT ON COLUMN "public"."sys_dict"."use_default" IS '是否启用默认项';
+COMMENT ON COLUMN "public"."sys_dict"."del_flag" IS '删除标记（0正常 1删除）';
+COMMENT ON COLUMN "public"."sys_dict"."create_by" IS '创建人';
+COMMENT ON COLUMN "public"."sys_dict"."create_time" IS '创建时间';
+COMMENT ON COLUMN "public"."sys_dict"."update_by" IS '更新人';
+COMMENT ON COLUMN "public"."sys_dict"."update_time" IS '更新时间';
+COMMENT ON TABLE "public"."sys_dict" IS '数据字典';
 
 -- ----------------------------
 -- Records of sys_dict
 -- ----------------------------
-INSERT INTO "public"."sys_dict" VALUES ('d01orgcategory00000000000000001', '机构类型', 'org_category', '根机构/医院/科室/病区', 0, 1, NULL, false, 0, 'system', '2026-11-25 23:45:24.252107+08', NULL, NULL);
-INSERT INTO "public"."sys_dict" VALUES ('d02apptype000000000000000000001', '应用端类型', 'app_type', '多端授权', 0, 1, NULL, false, 0, 'system', '2026-11-25 23:45:24.252107+08', NULL, NULL);
-INSERT INTO "public"."sys_dict" VALUES ('d03userstatus000000000000000001', '用户状态', 'user_status', NULL, 0, 1, NULL, false, 0, 'system', '2026-11-25 23:45:24.252107+08', NULL, NULL);
-INSERT INTO "public"."sys_dict" VALUES ('d04menutype00000000000000000001', '菜单类型', 'menu_type', NULL, 0, 1, NULL, false, 0, 'system', '2026-11-25 23:45:24.252107+08', NULL, NULL);
-INSERT INTO "public"."sys_dict" VALUES ('d05sex0000000000000000000000001', '性别', 'sex', NULL, 0, 1, NULL, false, 0, 'system', '2026-11-25 23:45:24.252107+08', NULL, NULL);
-INSERT INTO "public"."sys_dict" VALUES ('d06enablestatus0000000000000001', '启用状态', 'enable_status', NULL, 0, 1, NULL, false, 0, 'system', '2026-11-25 23:45:24.252107+08', NULL, NULL);
-INSERT INTO "public"."sys_dict" VALUES ('d07usertype00000000000000000001', '用户类型', 'user_type', '如医生/治疗师/护士', 0, 1, NULL, false, 0, 'system', '2026-11-25 23:45:24.252107+08', NULL, NULL);
+INSERT INTO "public"."sys_dict" VALUES ('d01orgcategory00000000000000001', '机构类型', 'org_category', '根机构/医院/科室/病区', 0, 1, NULL, 'f', 0, 'system', '2026-11-25 23:45:24.252107+08', NULL, NULL);
+INSERT INTO "public"."sys_dict" VALUES ('d02apptype000000000000000000001', '应用端类型', 'app_type', '多端授权', 0, 1, NULL, 'f', 0, 'system', '2026-11-25 23:45:24.252107+08', NULL, NULL);
+INSERT INTO "public"."sys_dict" VALUES ('d03userstatus000000000000000001', '用户状态', 'user_status', NULL, 0, 1, NULL, 'f', 0, 'system', '2026-11-25 23:45:24.252107+08', NULL, NULL);
+INSERT INTO "public"."sys_dict" VALUES ('d04menutype00000000000000000001', '菜单类型', 'menu_type', NULL, 0, 1, NULL, 'f', 0, 'system', '2026-11-25 23:45:24.252107+08', NULL, NULL);
+INSERT INTO "public"."sys_dict" VALUES ('d05sex0000000000000000000000001', '性别', 'sex', NULL, 0, 1, NULL, 'f', 0, 'system', '2026-11-25 23:45:24.252107+08', NULL, NULL);
+INSERT INTO "public"."sys_dict" VALUES ('d06enablestatus0000000000000001', '启用状态', 'enable_status', NULL, 0, 1, NULL, 'f', 0, 'system', '2026-11-25 23:45:24.252107+08', NULL, NULL);
+INSERT INTO "public"."sys_dict" VALUES ('d07usertype00000000000000000001', '用户类型', 'user_type', '如医生/治疗师/护士', 0, 1, NULL, 'f', 0, 'system', '2026-11-25 23:45:24.252107+08', NULL, NULL);
 
 -- ----------------------------
 -- Table structure for sys_dict_item
@@ -252,6 +474,20 @@ CREATE TABLE "public"."sys_dict_item" (
   "update_time" timestamptz(6)
 )
 ;
+COMMENT ON COLUMN "public"."sys_dict_item"."id" IS '主键ID';
+COMMENT ON COLUMN "public"."sys_dict_item"."dict_id" IS '字典ID';
+COMMENT ON COLUMN "public"."sys_dict_item"."item_text" IS '显示文本';
+COMMENT ON COLUMN "public"."sys_dict_item"."item_value" IS '存储值';
+COMMENT ON COLUMN "public"."sys_dict_item"."description" IS '描述/备注';
+COMMENT ON COLUMN "public"."sys_dict_item"."sort_order" IS '排序';
+COMMENT ON COLUMN "public"."sys_dict_item"."status" IS '状态（1启用 0停用）';
+COMMENT ON COLUMN "public"."sys_dict_item"."org_id" IS '所属机构ID';
+COMMENT ON COLUMN "public"."sys_dict_item"."del_flag" IS '删除标记（0正常 1删除）';
+COMMENT ON COLUMN "public"."sys_dict_item"."create_by" IS '创建人';
+COMMENT ON COLUMN "public"."sys_dict_item"."create_time" IS '创建时间';
+COMMENT ON COLUMN "public"."sys_dict_item"."update_by" IS '更新人';
+COMMENT ON COLUMN "public"."sys_dict_item"."update_time" IS '更新时间';
+COMMENT ON TABLE "public"."sys_dict_item" IS '数据字典项';
 
 -- ----------------------------
 -- Records of sys_dict_item
@@ -278,6 +514,59 @@ INSERT INTO "public"."sys_dict_item" VALUES ('di19admin0000000000000000000001', 
 INSERT INTO "public"."sys_dict_item" VALUES ('di04webadmin0000000000000000001', 'd02apptype000000000000000000001', '后台管理', 'web_admin', NULL, 1, 1, NULL, 0, 'system', '2026-11-25 23:45:24+08', 'admin', '2026-12-10 21:52:35.012859+08');
 INSERT INTO "public"."sys_dict_item" VALUES ('4433032623de4d6bbc7fb321bff0b03a', 'd02apptype000000000000000000001', '前台系统', 'web', NULL, 2, 1, NULL, 0, 'system', '2026-11-25 23:45:24+08', 'admin', '2026-12-10 21:52:51.654779+08');
 
+-- ----------------------------
+-- Table structure for sys_login_log
+-- ----------------------------
+DROP TABLE IF EXISTS "public"."sys_login_log";
+CREATE TABLE "public"."sys_login_log" (
+  "id" varchar(32) COLLATE "pg_catalog"."default" NOT NULL,
+  "username" varchar(64) COLLATE "pg_catalog"."default",
+  "ip" varchar(64) COLLATE "pg_catalog"."default",
+  "location" varchar(100) COLLATE "pg_catalog"."default",
+  "browser" varchar(64) COLLATE "pg_catalog"."default",
+  "os" varchar(64) COLLATE "pg_catalog"."default",
+  "login_type" varchar(16) COLLATE "pg_catalog"."default" NOT NULL DEFAULT 'login'::character varying,
+  "status" int2 NOT NULL DEFAULT 0,
+  "msg" varchar(500) COLLATE "pg_catalog"."default",
+  "trace_id" varchar(32) COLLATE "pg_catalog"."default",
+  "create_time" timestamptz(6) NOT NULL DEFAULT now()
+)
+;
+
+-- ----------------------------
+-- Records of sys_login_log
+-- ----------------------------
+
+-- ----------------------------
+-- Table structure for sys_oper_log
+-- ----------------------------
+DROP TABLE IF EXISTS "public"."sys_oper_log";
+CREATE TABLE "public"."sys_oper_log" (
+  "id" varchar(32) COLLATE "pg_catalog"."default" NOT NULL,
+  "title" varchar(100) COLLATE "pg_catalog"."default" NOT NULL DEFAULT ''::character varying,
+  "business_type" varchar(20) COLLATE "pg_catalog"."default" NOT NULL DEFAULT 'OTHER'::character varying,
+  "method" varchar(200) COLLATE "pg_catalog"."default",
+  "request_method" varchar(10) COLLATE "pg_catalog"."default",
+  "oper_url" varchar(500) COLLATE "pg_catalog"."default",
+  "oper_ip" varchar(64) COLLATE "pg_catalog"."default",
+  "oper_location" varchar(100) COLLATE "pg_catalog"."default",
+  "oper_param" text COLLATE "pg_catalog"."default",
+  "json_result" text COLLATE "pg_catalog"."default",
+  "status" int2 NOT NULL DEFAULT 0,
+  "error_msg" text COLLATE "pg_catalog"."default",
+  "cost_time" int8 NOT NULL DEFAULT 0,
+  "oper_id" varchar(32) COLLATE "pg_catalog"."default",
+  "oper_name" varchar(50) COLLATE "pg_catalog"."default",
+  "org_id" varchar(32) COLLATE "pg_catalog"."default",
+  "user_agent" varchar(500) COLLATE "pg_catalog"."default",
+  "trace_id" varchar(32) COLLATE "pg_catalog"."default",
+  "create_time" timestamptz(6) NOT NULL DEFAULT now()
+)
+;
+
+-- ----------------------------
+-- Records of sys_oper_log
+-- ----------------------------
 
 -- ----------------------------
 -- Table structure for sys_org
@@ -304,6 +593,25 @@ CREATE TABLE "public"."sys_org" (
   "update_time" timestamptz(6)
 )
 ;
+COMMENT ON COLUMN "public"."sys_org"."id" IS '主键ID';
+COMMENT ON COLUMN "public"."sys_org"."parent_id" IS '父机构ID';
+COMMENT ON COLUMN "public"."sys_org"."org_name" IS '机构名称';
+COMMENT ON COLUMN "public"."sys_org"."org_name_abbr" IS '机构简称';
+COMMENT ON COLUMN "public"."sys_org"."org_category" IS '机构类型（字典）';
+COMMENT ON COLUMN "public"."sys_org"."org_code" IS '机构编码';
+COMMENT ON COLUMN "public"."sys_org"."code" IS '编码';
+COMMENT ON COLUMN "public"."sys_org"."sort_order" IS '排序';
+COMMENT ON COLUMN "public"."sys_org"."address" IS '地址';
+COMMENT ON COLUMN "public"."sys_org"."mobile" IS '联系电话';
+COMMENT ON COLUMN "public"."sys_org"."memo" IS '备注';
+COMMENT ON COLUMN "public"."sys_org"."icon" IS '图标';
+COMMENT ON COLUMN "public"."sys_org"."status" IS '状态（1启用 0停用）';
+COMMENT ON COLUMN "public"."sys_org"."del_flag" IS '删除标记（0正常 1删除）';
+COMMENT ON COLUMN "public"."sys_org"."create_by" IS '创建人';
+COMMENT ON COLUMN "public"."sys_org"."create_time" IS '创建时间';
+COMMENT ON COLUMN "public"."sys_org"."update_by" IS '更新人';
+COMMENT ON COLUMN "public"."sys_org"."update_time" IS '更新时间';
+COMMENT ON TABLE "public"."sys_org" IS '组织机构';
 
 -- ----------------------------
 -- Records of sys_org
@@ -330,6 +638,15 @@ CREATE TABLE "public"."sys_org_permission" (
   "update_time" timestamptz(6)
 )
 ;
+COMMENT ON COLUMN "public"."sys_org_permission"."id" IS '主键ID';
+COMMENT ON COLUMN "public"."sys_org_permission"."org_id" IS '所属机构ID';
+COMMENT ON COLUMN "public"."sys_org_permission"."permission_id" IS '权限ID';
+COMMENT ON COLUMN "public"."sys_org_permission"."data_rule_ids" IS '数据规则ID集合';
+COMMENT ON COLUMN "public"."sys_org_permission"."create_by" IS '创建人';
+COMMENT ON COLUMN "public"."sys_org_permission"."create_time" IS '创建时间';
+COMMENT ON COLUMN "public"."sys_org_permission"."update_by" IS '更新人';
+COMMENT ON COLUMN "public"."sys_org_permission"."update_time" IS '更新时间';
+COMMENT ON TABLE "public"."sys_org_permission" IS '机构-权限授权';
 
 -- ----------------------------
 -- Records of sys_org_permission
@@ -352,6 +669,17 @@ CREATE TABLE "public"."sys_org_role" (
   "update_time" timestamptz(6)
 )
 ;
+COMMENT ON COLUMN "public"."sys_org_role"."id" IS '主键ID';
+COMMENT ON COLUMN "public"."sys_org_role"."org_id" IS '所属机构ID';
+COMMENT ON COLUMN "public"."sys_org_role"."role_name" IS '角色名称';
+COMMENT ON COLUMN "public"."sys_org_role"."role_code" IS '角色编码';
+COMMENT ON COLUMN "public"."sys_org_role"."description" IS '描述/备注';
+COMMENT ON COLUMN "public"."sys_org_role"."del_flag" IS '删除标记（0正常 1删除）';
+COMMENT ON COLUMN "public"."sys_org_role"."create_by" IS '创建人';
+COMMENT ON COLUMN "public"."sys_org_role"."create_time" IS '创建时间';
+COMMENT ON COLUMN "public"."sys_org_role"."update_by" IS '更新人';
+COMMENT ON COLUMN "public"."sys_org_role"."update_time" IS '更新时间';
+COMMENT ON TABLE "public"."sys_org_role" IS '机构角色';
 
 -- ----------------------------
 -- Records of sys_org_role
@@ -375,6 +703,18 @@ CREATE TABLE "public"."sys_org_role_permission" (
   "update_time" timestamptz(6)
 )
 ;
+COMMENT ON COLUMN "public"."sys_org_role_permission"."id" IS '主键ID';
+COMMENT ON COLUMN "public"."sys_org_role_permission"."org_id" IS '所属机构ID';
+COMMENT ON COLUMN "public"."sys_org_role_permission"."org_role_id" IS '机构角色ID';
+COMMENT ON COLUMN "public"."sys_org_role_permission"."permission_id" IS '权限ID';
+COMMENT ON COLUMN "public"."sys_org_role_permission"."data_rule_ids" IS '数据规则ID集合';
+COMMENT ON COLUMN "public"."sys_org_role_permission"."operate_date" IS '操作时间';
+COMMENT ON COLUMN "public"."sys_org_role_permission"."operate_ip" IS '操作IP';
+COMMENT ON COLUMN "public"."sys_org_role_permission"."create_by" IS '创建人';
+COMMENT ON COLUMN "public"."sys_org_role_permission"."create_time" IS '创建时间';
+COMMENT ON COLUMN "public"."sys_org_role_permission"."update_by" IS '更新人';
+COMMENT ON COLUMN "public"."sys_org_role_permission"."update_time" IS '更新时间';
+COMMENT ON TABLE "public"."sys_org_role_permission" IS '机构角色-权限授权';
 
 -- ----------------------------
 -- Records of sys_org_role_permission
@@ -394,6 +734,14 @@ CREATE TABLE "public"."sys_org_role_user" (
   "update_time" timestamptz(6)
 )
 ;
+COMMENT ON COLUMN "public"."sys_org_role_user"."id" IS '主键ID';
+COMMENT ON COLUMN "public"."sys_org_role_user"."user_id" IS '用户ID';
+COMMENT ON COLUMN "public"."sys_org_role_user"."org_role_id" IS '机构角色ID';
+COMMENT ON COLUMN "public"."sys_org_role_user"."create_by" IS '创建人';
+COMMENT ON COLUMN "public"."sys_org_role_user"."create_time" IS '创建时间';
+COMMENT ON COLUMN "public"."sys_org_role_user"."update_by" IS '更新人';
+COMMENT ON COLUMN "public"."sys_org_role_user"."update_time" IS '更新时间';
+COMMENT ON TABLE "public"."sys_org_role_user" IS '机构角色-用户关联';
 
 -- ----------------------------
 -- Records of sys_org_role_user
@@ -434,6 +782,35 @@ CREATE TABLE "public"."sys_permission" (
   "update_time" timestamptz(6)
 )
 ;
+COMMENT ON COLUMN "public"."sys_permission"."id" IS '主键ID';
+COMMENT ON COLUMN "public"."sys_permission"."parent_id" IS '父级ID';
+COMMENT ON COLUMN "public"."sys_permission"."name" IS '名称';
+COMMENT ON COLUMN "public"."sys_permission"."perms" IS '权限标识';
+COMMENT ON COLUMN "public"."sys_permission"."perms_type" IS '权限类型';
+COMMENT ON COLUMN "public"."sys_permission"."icon" IS '图标';
+COMMENT ON COLUMN "public"."sys_permission"."component" IS '前端组件';
+COMMENT ON COLUMN "public"."sys_permission"."component_name" IS '组件名称';
+COMMENT ON COLUMN "public"."sys_permission"."url" IS '路由地址';
+COMMENT ON COLUMN "public"."sys_permission"."redirect" IS '重定向';
+COMMENT ON COLUMN "public"."sys_permission"."sort_no" IS '排序';
+COMMENT ON COLUMN "public"."sys_permission"."menu_type" IS '菜单类型（目录/菜单/按钮/页签）';
+COMMENT ON COLUMN "public"."sys_permission"."target_app" IS '归属端';
+COMMENT ON COLUMN "public"."sys_permission"."is_leaf" IS '是否叶子节点';
+COMMENT ON COLUMN "public"."sys_permission"."is_route" IS '是否路由';
+COMMENT ON COLUMN "public"."sys_permission"."keep_alive" IS '是否缓存';
+COMMENT ON COLUMN "public"."sys_permission"."hidden" IS '是否隐藏';
+COMMENT ON COLUMN "public"."sys_permission"."hide_tab" IS '是否隐藏标签';
+COMMENT ON COLUMN "public"."sys_permission"."always_show" IS '是否常显';
+COMMENT ON COLUMN "public"."sys_permission"."internal_or_external" IS '内外部（内链/外链/iframe）';
+COMMENT ON COLUMN "public"."sys_permission"."description" IS '描述/备注';
+COMMENT ON COLUMN "public"."sys_permission"."rule_flag" IS '是否数据规则';
+COMMENT ON COLUMN "public"."sys_permission"."status" IS '状态（1启用 0停用）';
+COMMENT ON COLUMN "public"."sys_permission"."del_flag" IS '删除标记（0正常 1删除）';
+COMMENT ON COLUMN "public"."sys_permission"."create_by" IS '创建人';
+COMMENT ON COLUMN "public"."sys_permission"."create_time" IS '创建时间';
+COMMENT ON COLUMN "public"."sys_permission"."update_by" IS '更新人';
+COMMENT ON COLUMN "public"."sys_permission"."update_time" IS '更新时间';
+COMMENT ON TABLE "public"."sys_permission" IS '菜单/权限（含按钮、页签）';
 
 -- ----------------------------
 -- Records of sys_permission
@@ -470,8 +847,10 @@ INSERT INTO "public"."sys_permission" VALUES ('w02patedt00000000000000000000000'
 INSERT INTO "public"."sys_permission" VALUES ('w02patdel00000000000000000000000', 'w02patient0000000000000000000000', '删除患者', 'sys:patient:delete', NULL, NULL, NULL, NULL, NULL, NULL, 0.00, 'button', 'web', 't', 'f', 't', 'f', 'f', 't', 'f', NULL, 0, 1, 0, 'system', '2026-11-27 00:00:00+08', NULL, NULL);
 INSERT INTO "public"."sys_permission" VALUES ('p01system0000000000000000000001', NULL, '系统管理', NULL, NULL, 'setting', 'RouteView', NULL, '/system', NULL, 1.00, 'catalog', 'web_admin', 'f', 'f', 't', 't', 'f', 't', 'f', NULL, 0, 1, 0, 'system', '2026-11-25 23:45:24.252107+08', NULL, NULL);
 INSERT INTO "public"."sys_permission" VALUES ('p09file0000000000000000000000001', 'p01system0000000000000000000001', '文件管理', NULL, NULL, 'folder', 'file/FileManager', NULL, '/file', NULL, 7.00, 'menu', 'web_admin', 't', 't', 't', 'f', 'f', 't', 'f', NULL, 0, 1, 0, 'system', '2026-12-10 00:00:00+08', NULL, NULL);
--- 审计日志：操作日志与登录日志合并为一张表，菜单只保留一个入口
 INSERT INTO "public"."sys_permission" VALUES ('p09auditlog000000000000000000000', 'p01system0000000000000000000001', '审计日志', NULL, NULL, 'file-search', 'system/AuditLogList', NULL, '/system/log', NULL, 8.00, 'menu', 'web_admin', 't', 't', 't', 'f', 'f', 't', 'f', NULL, 0, 1, 0, 'system', '2026-12-11 00:00:00+08', NULL, NULL);
+INSERT INTO "public"."sys_permission" VALUES ('p10table000000000000000000000001', 'p01system0000000000000000000001', '数据库管理', NULL, NULL, 'DatabaseOutlined', 'system/DatabaseManager', NULL, '/system/database', NULL, 9.00, 'menu', 'web_admin', 't', 't', 't', 'f', 'f', 't', 'f', '数据库与数据表管理（当前：数据表 Tab）', 0, 1, 0, 'system', '2026-12-17 13:43:25+08', NULL, NULL);
+INSERT INTO "public"."sys_permission" VALUES ('p11fieldpreset000000000000000000', 'p10table000000000000000000000001', '新建表默认字段', 'sys:dyntable:tab:fieldpreset', NULL, NULL, NULL, NULL, '/system/database?tab=field-presets', NULL, 1.00, 'tab', 'web_admin', 't', 'f', 't', 'f', 'f', 't', 'f', '新建表默认字段 Tab（可单独授权）', 0, 1, 0, 'system', '2026-12-17 15:00:00+08', NULL, NULL);
+INSERT INTO "public"."sys_permission" VALUES ('p12datatable00000000000000000000', 'p10table000000000000000000000001', '数据表', 'sys:dyntable:tab:table', NULL, NULL, NULL, NULL, '/system/database?tab=tables', NULL, 0.00, 'tab', 'web_admin', 't', 'f', 't', 'f', 'f', 't', 'f', '数据表 Tab（可单独授权）', 0, 1, 0, 'system', '2026-12-17 15:00:00+08', NULL, NULL);
 INSERT INTO "public"."sys_permission" VALUES ('p09auditdel000000000000000000000', 'p09auditlog000000000000000000000', '删除审计日志', 'sys:log:remove', NULL, NULL, NULL, NULL, NULL, NULL, 0.00, 'button', 'web_admin', 't', 'f', 't', 'f', 'f', 't', 'f', NULL, 0, 1, 0, 'system', '2026-12-11 00:00:00+08', NULL, NULL);
 INSERT INTO "public"."sys_permission" VALUES ('p09auditcln000000000000000000000', 'p09auditlog000000000000000000000', '清空审计日志', 'sys:log:clean', NULL, NULL, NULL, NULL, NULL, NULL, 0.00, 'button', 'web_admin', 't', 'f', 't', 'f', 'f', 't', 'f', NULL, 0, 1, 0, 'system', '2026-12-11 00:00:00+08', NULL, NULL);
 
@@ -494,6 +873,19 @@ CREATE TABLE "public"."sys_permission_data_rule" (
   "update_time" timestamptz(6)
 )
 ;
+COMMENT ON COLUMN "public"."sys_permission_data_rule"."id" IS '主键ID';
+COMMENT ON COLUMN "public"."sys_permission_data_rule"."permission_id" IS '权限ID';
+COMMENT ON COLUMN "public"."sys_permission_data_rule"."rule_name" IS '规则名称';
+COMMENT ON COLUMN "public"."sys_permission_data_rule"."rule_column" IS '规则字段';
+COMMENT ON COLUMN "public"."sys_permission_data_rule"."rule_conditions" IS '规则条件';
+COMMENT ON COLUMN "public"."sys_permission_data_rule"."rule_value" IS '规则值';
+COMMENT ON COLUMN "public"."sys_permission_data_rule"."status" IS '状态（1启用 0停用）';
+COMMENT ON COLUMN "public"."sys_permission_data_rule"."del_flag" IS '删除标记（0正常 1删除）';
+COMMENT ON COLUMN "public"."sys_permission_data_rule"."create_by" IS '创建人';
+COMMENT ON COLUMN "public"."sys_permission_data_rule"."create_time" IS '创建时间';
+COMMENT ON COLUMN "public"."sys_permission_data_rule"."update_by" IS '更新人';
+COMMENT ON COLUMN "public"."sys_permission_data_rule"."update_time" IS '更新时间';
+COMMENT ON TABLE "public"."sys_permission_data_rule" IS '权限数据规则';
 
 -- ----------------------------
 -- Records of sys_permission_data_rule
@@ -521,6 +913,22 @@ CREATE TABLE "public"."sys_quartz_job" (
   "update_time" timestamptz(6)
 )
 ;
+COMMENT ON COLUMN "public"."sys_quartz_job"."id" IS '主键ID';
+COMMENT ON COLUMN "public"."sys_quartz_job"."job_name" IS '任务名称';
+COMMENT ON COLUMN "public"."sys_quartz_job"."job_group" IS '任务组';
+COMMENT ON COLUMN "public"."sys_quartz_job"."invoke_target" IS '调用目标';
+COMMENT ON COLUMN "public"."sys_quartz_job"."cron_expression" IS 'Cron表达式';
+COMMENT ON COLUMN "public"."sys_quartz_job"."misfire_policy" IS '错过执行策略';
+COMMENT ON COLUMN "public"."sys_quartz_job"."concurrent" IS '是否并发';
+COMMENT ON COLUMN "public"."sys_quartz_job"."status" IS '状态（1启用 0停用）';
+COMMENT ON COLUMN "public"."sys_quartz_job"."parameter" IS '参数';
+COMMENT ON COLUMN "public"."sys_quartz_job"."description" IS '描述/备注';
+COMMENT ON COLUMN "public"."sys_quartz_job"."del_flag" IS '删除标记（0正常 1删除）';
+COMMENT ON COLUMN "public"."sys_quartz_job"."create_by" IS '创建人';
+COMMENT ON COLUMN "public"."sys_quartz_job"."create_time" IS '创建时间';
+COMMENT ON COLUMN "public"."sys_quartz_job"."update_by" IS '更新人';
+COMMENT ON COLUMN "public"."sys_quartz_job"."update_time" IS '更新时间';
+COMMENT ON TABLE "public"."sys_quartz_job" IS '定时任务';
 
 -- ----------------------------
 -- Records of sys_quartz_job
@@ -546,6 +954,18 @@ CREATE TABLE "public"."sys_quartz_job_log" (
   "create_time" timestamptz(6) NOT NULL DEFAULT now()
 )
 ;
+COMMENT ON COLUMN "public"."sys_quartz_job_log"."id" IS '主键ID';
+COMMENT ON COLUMN "public"."sys_quartz_job_log"."job_id" IS '任务ID';
+COMMENT ON COLUMN "public"."sys_quartz_job_log"."job_name" IS '任务名称';
+COMMENT ON COLUMN "public"."sys_quartz_job_log"."job_group" IS '任务组';
+COMMENT ON COLUMN "public"."sys_quartz_job_log"."invoke_target" IS '调用目标';
+COMMENT ON COLUMN "public"."sys_quartz_job_log"."job_message" IS '执行消息';
+COMMENT ON COLUMN "public"."sys_quartz_job_log"."status" IS '状态（1启用 0停用）';
+COMMENT ON COLUMN "public"."sys_quartz_job_log"."exception_info" IS '异常信息';
+COMMENT ON COLUMN "public"."sys_quartz_job_log"."start_time" IS '开始时间';
+COMMENT ON COLUMN "public"."sys_quartz_job_log"."end_time" IS '结束时间';
+COMMENT ON COLUMN "public"."sys_quartz_job_log"."create_time" IS '创建时间';
+COMMENT ON TABLE "public"."sys_quartz_job_log" IS '定时任务执行日志';
 
 -- ----------------------------
 -- Records of sys_quartz_job_log
@@ -618,6 +1038,22 @@ CREATE TABLE "public"."sys_recycle_archive" (
   "restored_by" varchar(32) COLLATE "pg_catalog"."default"
 )
 ;
+COMMENT ON COLUMN "public"."sys_recycle_archive"."id" IS '主键ID';
+COMMENT ON COLUMN "public"."sys_recycle_archive"."recycle_bin_id" IS '回收站记录ID';
+COMMENT ON COLUMN "public"."sys_recycle_archive"."table_name" IS '原表名';
+COMMENT ON COLUMN "public"."sys_recycle_archive"."record_id" IS '原记录ID';
+COMMENT ON COLUMN "public"."sys_recycle_archive"."record_name" IS '记录名称';
+COMMENT ON COLUMN "public"."sys_recycle_archive"."org_id" IS '所属机构ID';
+COMMENT ON COLUMN "public"."sys_recycle_archive"."cascade_group" IS '级联组';
+COMMENT ON COLUMN "public"."sys_recycle_archive"."deleted_by" IS '删除人';
+COMMENT ON COLUMN "public"."sys_recycle_archive"."deleted_by_name" IS '删除人名称';
+COMMENT ON COLUMN "public"."sys_recycle_archive"."deleted_at" IS '删除时间';
+COMMENT ON COLUMN "public"."sys_recycle_archive"."archived_at" IS '归档时间';
+COMMENT ON COLUMN "public"."sys_recycle_archive"."snapshot_json" IS '数据快照';
+COMMENT ON COLUMN "public"."sys_recycle_archive"."extra_json" IS '附加数据（JSON）';
+COMMENT ON COLUMN "public"."sys_recycle_archive"."restored_at" IS '恢复时间';
+COMMENT ON COLUMN "public"."sys_recycle_archive"."restored_by" IS '恢复人';
+COMMENT ON TABLE "public"."sys_recycle_archive" IS '回收站超期归档';
 
 -- ----------------------------
 -- Records of sys_recycle_archive
@@ -644,6 +1080,21 @@ CREATE TABLE "public"."sys_recycle_bin" (
   "create_time" timestamptz(6) NOT NULL DEFAULT now()
 )
 ;
+COMMENT ON COLUMN "public"."sys_recycle_bin"."id" IS '主键ID';
+COMMENT ON COLUMN "public"."sys_recycle_bin"."table_name" IS '原表名';
+COMMENT ON COLUMN "public"."sys_recycle_bin"."record_id" IS '原记录ID';
+COMMENT ON COLUMN "public"."sys_recycle_bin"."record_name" IS '记录名称';
+COMMENT ON COLUMN "public"."sys_recycle_bin"."org_id" IS '所属机构ID';
+COMMENT ON COLUMN "public"."sys_recycle_bin"."cascade_group" IS '级联组';
+COMMENT ON COLUMN "public"."sys_recycle_bin"."deleted_by" IS '删除人';
+COMMENT ON COLUMN "public"."sys_recycle_bin"."deleted_by_name" IS '删除人名称';
+COMMENT ON COLUMN "public"."sys_recycle_bin"."deleted_at" IS '删除时间';
+COMMENT ON COLUMN "public"."sys_recycle_bin"."expire_at" IS '过期时间';
+COMMENT ON COLUMN "public"."sys_recycle_bin"."status" IS '状态（1启用 0停用）';
+COMMENT ON COLUMN "public"."sys_recycle_bin"."snapshot_json" IS '数据快照';
+COMMENT ON COLUMN "public"."sys_recycle_bin"."extra_json" IS '附加数据（JSON）';
+COMMENT ON COLUMN "public"."sys_recycle_bin"."create_time" IS '创建时间';
+COMMENT ON TABLE "public"."sys_recycle_bin" IS '回收站';
 
 -- ----------------------------
 -- Records of sys_recycle_bin
@@ -668,6 +1119,18 @@ CREATE TABLE "public"."sys_role" (
   "update_time" timestamptz(6)
 )
 ;
+COMMENT ON COLUMN "public"."sys_role"."id" IS '主键ID';
+COMMENT ON COLUMN "public"."sys_role"."role_name" IS '角色名称';
+COMMENT ON COLUMN "public"."sys_role"."role_code" IS '角色编码';
+COMMENT ON COLUMN "public"."sys_role"."description" IS '描述/备注';
+COMMENT ON COLUMN "public"."sys_role"."org_id" IS '所属机构ID';
+COMMENT ON COLUMN "public"."sys_role"."scope_type" IS '作用范围';
+COMMENT ON COLUMN "public"."sys_role"."del_flag" IS '删除标记（0正常 1删除）';
+COMMENT ON COLUMN "public"."sys_role"."create_by" IS '创建人';
+COMMENT ON COLUMN "public"."sys_role"."create_time" IS '创建时间';
+COMMENT ON COLUMN "public"."sys_role"."update_by" IS '更新人';
+COMMENT ON COLUMN "public"."sys_role"."update_time" IS '更新时间';
+COMMENT ON TABLE "public"."sys_role" IS '角色';
 
 -- ----------------------------
 -- Records of sys_role
@@ -693,6 +1156,18 @@ CREATE TABLE "public"."sys_role_permission" (
   "update_time" timestamptz(6)
 )
 ;
+COMMENT ON COLUMN "public"."sys_role_permission"."id" IS '主键ID';
+COMMENT ON COLUMN "public"."sys_role_permission"."role_id" IS '角色ID';
+COMMENT ON COLUMN "public"."sys_role_permission"."permission_id" IS '权限ID';
+COMMENT ON COLUMN "public"."sys_role_permission"."data_rule_ids" IS '数据规则ID集合';
+COMMENT ON COLUMN "public"."sys_role_permission"."target_app" IS '归属端';
+COMMENT ON COLUMN "public"."sys_role_permission"."operate_date" IS '操作时间';
+COMMENT ON COLUMN "public"."sys_role_permission"."operate_ip" IS '操作IP';
+COMMENT ON COLUMN "public"."sys_role_permission"."create_by" IS '创建人';
+COMMENT ON COLUMN "public"."sys_role_permission"."create_time" IS '创建时间';
+COMMENT ON COLUMN "public"."sys_role_permission"."update_by" IS '更新人';
+COMMENT ON COLUMN "public"."sys_role_permission"."update_time" IS '更新时间';
+COMMENT ON TABLE "public"."sys_role_permission" IS '角色-权限授权';
 
 -- ----------------------------
 -- Records of sys_role_permission
@@ -741,6 +1216,54 @@ INSERT INTO "public"."sys_role_permission" VALUES ('acfeaa812ad94c52af262a26b6f4
 INSERT INTO "public"."sys_role_permission" VALUES ('76ca7d2d7a84fc923d4a2ab9bf9b212d', 'r01admin00000000000000000000001', 'p09auditlog000000000000000000000', NULL, NULL, NULL, NULL, 'system', '2026-12-11 00:00:00+08', NULL, NULL);
 INSERT INTO "public"."sys_role_permission" VALUES ('c0540069b9fcd13fcd9a63c513315865', 'r01admin00000000000000000000001', 'p09auditdel000000000000000000000', NULL, NULL, NULL, NULL, 'system', '2026-12-11 00:00:00+08', NULL, NULL);
 INSERT INTO "public"."sys_role_permission" VALUES ('deaf8437cdd0f39d0ef7a85c3d27160f', 'r01admin00000000000000000000001', 'p09auditcln000000000000000000000', NULL, NULL, NULL, NULL, 'system', '2026-12-11 00:00:00+08', NULL, NULL);
+INSERT INTO "public"."sys_role_permission" VALUES ('65c23078c8abf4611c270011aa86f8c9', 'r01admin00000000000000000000001', 'p10table000000000000000000000001', NULL, NULL, NULL, NULL, 'system', '2026-12-17 13:43:25+08', NULL, NULL);
+INSERT INTO "public"."sys_role_permission" VALUES ('1d598d8ba8134d219574f93428031b77', 'r01admin00000000000000000000001', 'p11fieldpreset000000000000000000', NULL, NULL, NULL, NULL, 'system', '2026-12-17 15:00:00+08', NULL, NULL);
+INSERT INTO "public"."sys_role_permission" VALUES ('8cc024bef3dd30a245740747b03c0a36', 'r01admin00000000000000000000001', 'p12datatable00000000000000000000', NULL, NULL, NULL, NULL, 'system', '2026-12-17 15:00:00+08', NULL, NULL);
+
+-- ----------------------------
+-- Table structure for sys_table_field_preset
+-- ----------------------------
+DROP TABLE IF EXISTS "public"."sys_table_field_preset";
+CREATE TABLE "public"."sys_table_field_preset" (
+  "id" varchar(32) COLLATE "pg_catalog"."default" NOT NULL,
+  "column_name" varchar(63) COLLATE "pg_catalog"."default" NOT NULL,
+  "data_type" varchar(32) COLLATE "pg_catalog"."default" NOT NULL,
+  "length" int4,
+  "precision" int4,
+  "scale" int4,
+  "nullable" bool NOT NULL DEFAULT true,
+  "default_value" varchar(255) COLLATE "pg_catalog"."default",
+  "comment" varchar(255) COLLATE "pg_catalog"."default",
+  "default_selected" bool NOT NULL DEFAULT false,
+  "sort_no" int4 NOT NULL DEFAULT 0,
+  "status" int2 NOT NULL DEFAULT 1,
+  "del_flag" int2 NOT NULL DEFAULT 0,
+  "create_by" varchar(32) COLLATE "pg_catalog"."default",
+  "create_time" timestamptz(6) NOT NULL DEFAULT now(),
+  "update_by" varchar(32) COLLATE "pg_catalog"."default",
+  "update_time" timestamptz(6)
+)
+;
+COMMENT ON COLUMN "public"."sys_table_field_preset"."column_name" IS '字段名';
+COMMENT ON COLUMN "public"."sys_table_field_preset"."data_type" IS '逻辑类型：varchar/char/text/int2/int4/int8/numeric/bool/date/timestamp/timestamptz/jsonb/uuid';
+COMMENT ON COLUMN "public"."sys_table_field_preset"."length" IS '长度（varchar/char）';
+COMMENT ON COLUMN "public"."sys_table_field_preset"."precision" IS '精度（numeric）';
+COMMENT ON COLUMN "public"."sys_table_field_preset"."scale" IS '小数位（numeric）';
+COMMENT ON COLUMN "public"."sys_table_field_preset"."nullable" IS '是否可空';
+COMMENT ON COLUMN "public"."sys_table_field_preset"."default_value" IS '默认值表达式，如 now()';
+COMMENT ON COLUMN "public"."sys_table_field_preset"."comment" IS '字段中文描述';
+COMMENT ON COLUMN "public"."sys_table_field_preset"."default_selected" IS '新建表时是否默认选中';
+COMMENT ON COLUMN "public"."sys_table_field_preset"."sort_no" IS '排序号';
+COMMENT ON COLUMN "public"."sys_table_field_preset"."status" IS '状态：1 启用，0 停用';
+COMMENT ON TABLE "public"."sys_table_field_preset" IS '建表预设字段配置';
+
+-- ----------------------------
+-- Records of sys_table_field_preset
+-- ----------------------------
+INSERT INTO "public"."sys_table_field_preset" VALUES ('fp_create_by', 'create_by', 'varchar', 32, NULL, NULL, 't', NULL, '创建人', 't', 1, 1, 0, 'system', '2026-12-17 15:17:45.849903+08', NULL, NULL);
+INSERT INTO "public"."sys_table_field_preset" VALUES ('fp_create_time', 'create_time', 'timestamptz', NULL, NULL, NULL, 'f', 'now()', '创建时间', 't', 2, 1, 0, 'system', '2026-12-17 15:17:45.849903+08', NULL, NULL);
+INSERT INTO "public"."sys_table_field_preset" VALUES ('fp_update_by', 'update_by', 'varchar', 32, NULL, NULL, 't', NULL, '更新人', 't', 3, 1, 0, 'system', '2026-12-17 15:17:45.849903+08', NULL, NULL);
+INSERT INTO "public"."sys_table_field_preset" VALUES ('fp_update_time', 'update_time', 'timestamptz', NULL, NULL, NULL, 't', NULL, '更新时间', 't', 4, 1, 0, 'system', '2026-12-17 15:17:45.849903+08', NULL, NULL);
 
 -- ----------------------------
 -- Table structure for sys_user
@@ -771,6 +1294,29 @@ CREATE TABLE "public"."sys_user" (
   "update_time" timestamptz(6)
 )
 ;
+COMMENT ON COLUMN "public"."sys_user"."id" IS '主键ID';
+COMMENT ON COLUMN "public"."sys_user"."username" IS '登录账号';
+COMMENT ON COLUMN "public"."sys_user"."realname" IS '真实姓名';
+COMMENT ON COLUMN "public"."sys_user"."password" IS '密码';
+COMMENT ON COLUMN "public"."sys_user"."salt" IS '加密盐';
+COMMENT ON COLUMN "public"."sys_user"."avatar" IS '头像';
+COMMENT ON COLUMN "public"."sys_user"."birthday" IS '生日';
+COMMENT ON COLUMN "public"."sys_user"."sex" IS '性别';
+COMMENT ON COLUMN "public"."sys_user"."email" IS '邮箱';
+COMMENT ON COLUMN "public"."sys_user"."phone" IS '手机号';
+COMMENT ON COLUMN "public"."sys_user"."org_id" IS '所属机构ID';
+COMMENT ON COLUMN "public"."sys_user"."status" IS '状态（1启用 0停用）';
+COMMENT ON COLUMN "public"."sys_user"."del_flag" IS '删除标记（0正常 1删除）';
+COMMENT ON COLUMN "public"."sys_user"."user_type" IS '用户类型';
+COMMENT ON COLUMN "public"."sys_user"."work_no" IS '工号';
+COMMENT ON COLUMN "public"."sys_user"."post" IS '岗位';
+COMMENT ON COLUMN "public"."sys_user"."user_identity" IS '用户身份';
+COMMENT ON COLUMN "public"."sys_user"."fail_times" IS '登录失败次数';
+COMMENT ON COLUMN "public"."sys_user"."create_by" IS '创建人';
+COMMENT ON COLUMN "public"."sys_user"."create_time" IS '创建时间';
+COMMENT ON COLUMN "public"."sys_user"."update_by" IS '更新人';
+COMMENT ON COLUMN "public"."sys_user"."update_time" IS '更新时间';
+COMMENT ON TABLE "public"."sys_user" IS '用户';
 
 -- ----------------------------
 -- Records of sys_user
@@ -792,6 +1338,15 @@ CREATE TABLE "public"."sys_user_org" (
   "update_time" timestamptz(6)
 )
 ;
+COMMENT ON COLUMN "public"."sys_user_org"."id" IS '主键ID';
+COMMENT ON COLUMN "public"."sys_user_org"."user_id" IS '用户ID';
+COMMENT ON COLUMN "public"."sys_user_org"."org_id" IS '所属机构ID';
+COMMENT ON COLUMN "public"."sys_user_org"."active" IS '是否启用';
+COMMENT ON COLUMN "public"."sys_user_org"."create_by" IS '创建人';
+COMMENT ON COLUMN "public"."sys_user_org"."create_time" IS '创建时间';
+COMMENT ON COLUMN "public"."sys_user_org"."update_by" IS '更新人';
+COMMENT ON COLUMN "public"."sys_user_org"."update_time" IS '更新时间';
+COMMENT ON TABLE "public"."sys_user_org" IS '用户-机构关联';
 
 -- ----------------------------
 -- Records of sys_user_org
@@ -812,6 +1367,14 @@ CREATE TABLE "public"."sys_user_role" (
   "update_time" timestamptz(6)
 )
 ;
+COMMENT ON COLUMN "public"."sys_user_role"."id" IS '主键ID';
+COMMENT ON COLUMN "public"."sys_user_role"."user_id" IS '用户ID';
+COMMENT ON COLUMN "public"."sys_user_role"."role_id" IS '角色ID';
+COMMENT ON COLUMN "public"."sys_user_role"."create_by" IS '创建人';
+COMMENT ON COLUMN "public"."sys_user_role"."create_time" IS '创建时间';
+COMMENT ON COLUMN "public"."sys_user_role"."update_by" IS '更新人';
+COMMENT ON COLUMN "public"."sys_user_role"."update_time" IS '更新时间';
+COMMENT ON TABLE "public"."sys_user_role" IS '用户-角色关联';
 
 -- ----------------------------
 -- Records of sys_user_role
@@ -906,15 +1469,15 @@ ALTER TABLE "public"."hs_patient" ADD CONSTRAINT "hs_patient_pkey" PRIMARY KEY (
 -- ----------------------------
 -- Indexes structure for table sys_audit_log
 -- ----------------------------
+CREATE INDEX "idx_sys_audit_log_org" ON "public"."sys_audit_log" USING btree (
+  "org_id" COLLATE "pg_catalog"."default" "pg_catalog"."text_ops" ASC NULLS LAST,
+  "create_time" "pg_catalog"."timestamptz_ops" DESC NULLS FIRST
+);
 CREATE INDEX "idx_sys_audit_log_time" ON "public"."sys_audit_log" USING btree (
   "create_time" "pg_catalog"."timestamptz_ops" DESC NULLS FIRST
 );
 CREATE INDEX "idx_sys_audit_log_type_time" ON "public"."sys_audit_log" USING btree (
   "log_type" COLLATE "pg_catalog"."default" "pg_catalog"."text_ops" ASC NULLS LAST,
-  "create_time" "pg_catalog"."timestamptz_ops" DESC NULLS FIRST
-);
-CREATE INDEX "idx_sys_audit_log_org" ON "public"."sys_audit_log" USING btree (
-  "org_id" COLLATE "pg_catalog"."default" "pg_catalog"."text_ops" ASC NULLS LAST,
   "create_time" "pg_catalog"."timestamptz_ops" DESC NULLS FIRST
 );
 CREATE INDEX "idx_sys_audit_log_user" ON "public"."sys_audit_log" USING btree (
@@ -950,6 +1513,42 @@ CREATE UNIQUE INDEX "uk_sys_dict_item" ON "public"."sys_dict_item" USING btree (
 -- Primary Key structure for table sys_dict_item
 -- ----------------------------
 ALTER TABLE "public"."sys_dict_item" ADD CONSTRAINT "sys_dict_item_pkey" PRIMARY KEY ("id");
+
+-- ----------------------------
+-- Indexes structure for table sys_login_log
+-- ----------------------------
+CREATE INDEX "idx_sys_login_log_time" ON "public"."sys_login_log" USING btree (
+  "create_time" "pg_catalog"."timestamptz_ops" DESC NULLS FIRST
+);
+CREATE INDEX "idx_sys_login_log_user" ON "public"."sys_login_log" USING btree (
+  "username" COLLATE "pg_catalog"."default" "pg_catalog"."text_ops" ASC NULLS LAST,
+  "create_time" "pg_catalog"."timestamptz_ops" DESC NULLS FIRST
+);
+
+-- ----------------------------
+-- Primary Key structure for table sys_login_log
+-- ----------------------------
+ALTER TABLE "public"."sys_login_log" ADD CONSTRAINT "sys_login_log_pkey" PRIMARY KEY ("id");
+
+-- ----------------------------
+-- Indexes structure for table sys_oper_log
+-- ----------------------------
+CREATE INDEX "idx_sys_oper_log_oper" ON "public"."sys_oper_log" USING btree (
+  "oper_id" COLLATE "pg_catalog"."default" "pg_catalog"."text_ops" ASC NULLS LAST,
+  "create_time" "pg_catalog"."timestamptz_ops" DESC NULLS FIRST
+);
+CREATE INDEX "idx_sys_oper_log_org" ON "public"."sys_oper_log" USING btree (
+  "org_id" COLLATE "pg_catalog"."default" "pg_catalog"."text_ops" ASC NULLS LAST,
+  "create_time" "pg_catalog"."timestamptz_ops" DESC NULLS FIRST
+);
+CREATE INDEX "idx_sys_oper_log_time" ON "public"."sys_oper_log" USING btree (
+  "create_time" "pg_catalog"."timestamptz_ops" DESC NULLS FIRST
+);
+
+-- ----------------------------
+-- Primary Key structure for table sys_oper_log
+-- ----------------------------
+ALTER TABLE "public"."sys_oper_log" ADD CONSTRAINT "sys_oper_log_pkey" PRIMARY KEY ("id");
 
 -- ----------------------------
 -- Indexes structure for table sys_org
@@ -1100,6 +1699,18 @@ CREATE UNIQUE INDEX "uk_sys_role_perm_app" ON "public"."sys_role_permission" USI
 -- Primary Key structure for table sys_role_permission
 -- ----------------------------
 ALTER TABLE "public"."sys_role_permission" ADD CONSTRAINT "sys_role_permission_pkey" PRIMARY KEY ("id");
+
+-- ----------------------------
+-- Indexes structure for table sys_table_field_preset
+-- ----------------------------
+CREATE UNIQUE INDEX "uk_sys_table_field_preset_name" ON "public"."sys_table_field_preset" USING btree (
+  "column_name" COLLATE "pg_catalog"."default" "pg_catalog"."text_ops" ASC NULLS LAST
+) WHERE del_flag = 0;
+
+-- ----------------------------
+-- Primary Key structure for table sys_table_field_preset
+-- ----------------------------
+ALTER TABLE "public"."sys_table_field_preset" ADD CONSTRAINT "sys_table_field_preset_pkey" PRIMARY KEY ("id");
 
 -- ----------------------------
 -- Indexes structure for table sys_user

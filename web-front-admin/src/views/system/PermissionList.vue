@@ -29,7 +29,8 @@
       :columns="columns"
       :data-source="filteredTree"
       :pagination="false"
-      :expand-icon-column-index="1"
+      :scroll="{ x: 1600, y: scrollY }"
+      :expand-icon-column-index="0"
       v-model:expandedRowKeys="expandedRowKeys"
     >
       <template #bodyCell="{ column, record }">
@@ -205,6 +206,12 @@
               <a-input v-model:value="form.perms" placeholder="如 sys:user:add" />
             </a-form-item>
           </a-col>
+          <a-col v-if="isTabType(form.menuType)" :span="24">
+            <a-form-item label="路径/链接（复制可直达该 Tab）" name="url">
+              <a-input v-model:value="form.url" placeholder="如 /system/database?tab=tables" />
+              <span class="form-tip">填写父页面路径 + ?tab=页签key，复制此地址可直接打开并定位到该 Tab</span>
+            </a-form-item>
+          </a-col>
         </a-row>
       </a-form>
     </a-modal>
@@ -212,10 +219,11 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, reactive, ref } from 'vue'
+import { computed, h, onMounted, reactive, ref } from 'vue'
 import { useAutoQuery } from '@/utils/useAutoQuery'
+import { useTableScrollY } from '@/utils/useTableScrollY'
 import type { TableColumnsType } from 'ant-design-vue'
-import { message } from 'ant-design-vue'
+import { message, Tooltip } from 'ant-design-vue'
 import { MinusSquareOutlined, PlusSquareOutlined } from '@ant-design/icons-vue'
 import { createPermission, deletePermission, listPermissionTree, updatePermission } from '@/api/permission'
 import { fetchDictOptions } from '@/api/dict'
@@ -253,6 +261,7 @@ interface PermRow {
 
 const viewModules = import.meta.glob('@/views/**/*.vue')
 
+const { scrollY } = useTableScrollY()
 const loading = ref(false)
 const saving = ref(false)
 const visible = ref(false)
@@ -314,8 +323,8 @@ const componentOptions = computed(() => {
 })
 
 const columns: TableColumnsType = [
-  { title: '序号', key: 'index', width: 88, align: 'left', ellipsis: true },
-  { title: '名称', dataIndex: 'name', key: 'name' },
+  { title: '序号', key: 'index', width: 140, align: 'left' },
+  { title: '名称', dataIndex: 'name', key: 'name', width: 220 },
   { title: '类型', dataIndex: 'menuType', key: 'menuType', width: 100 },
   {
     title: '归属端',
@@ -327,7 +336,17 @@ const columns: TableColumnsType = [
   { title: '打开方式', key: 'openMode', width: 100 },
   { title: '路径/链接', dataIndex: 'url', key: 'url', width: 200, ellipsis: true },
   { title: '组件', dataIndex: 'component', key: 'component', width: 160, ellipsis: true },
-  { title: '权限码', dataIndex: 'perms', key: 'perms', width: 140 },
+  {
+    title: '权限码',
+    dataIndex: 'perms',
+    key: 'perms',
+    width: 220,
+    ellipsis: true,
+    customRender: ({ text }) =>
+      text
+        ? h(Tooltip, { title: String(text) }, { default: () => h('span', { class: 'perms-cell' }, String(text)) })
+        : '—',
+  },
   { title: '排序', dataIndex: 'sortNo', key: 'sortNo', width: 80 },
   { title: '操作', key: 'action', width: 280 },
 ]
@@ -376,6 +395,10 @@ function isButtonType(t?: string) {
   return t === MENU_TYPE_BUTTON || t === MENU_TYPE_TAB
 }
 
+function isTabType(t?: string) {
+  return t === MENU_TYPE_TAB
+}
+
 function menuTypeLabel(t?: string) {
   const hit = menuTypeOptions.value.find((o) => o.value === t)
   return hit?.label || t || '-'
@@ -389,7 +412,8 @@ function onMenuTypeChange() {
   if (isButtonType(form.menuType)) {
     openMode.value = 'internal'
     form.component = ''
-    form.url = ''
+    // Tab 保留 url（用于「复制路径直达该 Tab」），Button 不需要 url
+    if (!isTabType(form.menuType)) form.url = ''
     form.internalOrExternal = false
   } else if (!form.component && openMode.value === 'internal') {
     form.component = form.menuType === MENU_TYPE_CATALOG ? 'RouteView' : undefined
@@ -633,10 +657,22 @@ onMounted(async () => {
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
+.perms-cell {
+  display: inline-block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  vertical-align: bottom;
+  font-family: 'SFMono-Regular', Consolas, monospace;
+  font-size: 12px;
+  color: var(--app-muted);
+}
 .name-cell {
   display: inline-flex;
   align-items: center;
   gap: 8px;
+  white-space: nowrap;
 }
 .row-icon {
   color: #1677ff;

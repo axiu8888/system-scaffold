@@ -171,4 +171,109 @@ com.hsrg.system.modules.<域>/
   dto/   # 可选
 ```
 
-当前域：`system`、`recycle`、`quartz`、`patient`（web-front 业务表用 `hs_` 前缀，后台表用 `sys_` 前缀）。
+当前域：`system`、`recycle`、`quartz`、`patient`（web-front 业务表用 `hs_` 前缀，后台表用 `sys_` 前缀）、`dyntable`（动态数据表管理）。
+
+## 动态数据表管理
+
+后台菜单「系统管理 → 数据库管理」（路由 `/system/database`）是一个容器页，当前含「数据表」Tab，后续可扩展「数据库实例」「备份恢复」等 Tab。数据表 Tab 提供：schema 选择与新建、**受保护 schema 只读**、表结构浏览、SQL 预览/拷贝，以及创建表、编辑表（加/删字段、加/删索引、改注释）、粘贴 DDL 解析回填。容器页在 `views/system/DatabaseManager.vue`，数据表 Tab 是 `views/system/TableManager.vue`。
+
+### 配置
+
+```yaml
+system:
+  dyntable:
+    enabled: true        # 总开关，false 时相关接口全部不可用
+    read-only: false     # true=仅预览不执行 DDL；false=允许建表/改表
+    dialect: postgresql  # 元数据方言标识，当前仅 postgresql
+    protected-schemas:   # 受保护 schema：可看不可改；系统 schema 自动保护
+      - public
+```
+
+- `protected-schemas`：列在此处的 schema（以及 `pg_*` / `information_schema`）在界面上标记「只读」，禁止建表/改表/删表；`public` 默认受保护，避免误碰 `sys_*` / `hs_*` 系统表。
+- 新建 schema 走接口 `POST /sys/dyntable/schema`，创建后即刻可编辑，无需改配置。
+- `read-only: true` 是总的安全闸：此时所有写接口拒绝执行，但预览/拷贝 SQL 仍可用。
+
+### 方言抽象（可扩展多数据库）
+
+当前只实现了 PostgreSQL，但已按方言模式做好抽象，新增数据库无需改动 service 与前端：
+
+| 层 | 职责 | 类 |
+|---|---|---|
+| 接口 | 定义元数据采集 + 类型映射 + DDL 生成 + 标识符引用 | `modules/dyntable/dialect/MetadataDialect` |
+| 实现 | PG 系统目录查询（`information_schema`/`pg_catalog`）、双引号标识符、PG DDL | `PostgreSqlMetadataDialect`（`id=postgresql`） |
+| 选择 | 按 `system.dyntable.dialect` 从容器挑选实现 | `MetadataDialectResolver` |
+| 编排 | 白名单/标识符校验 + 结果组装，不感知数据库 | `DynTableServiceImpl` |
+
+**新增一种数据库（例如 MySQL）的步骤：**
+
+1. 新增 `MysqlDialect implements MetadataDialect`，`id()` 返回 `mysql`，实现元数据查询（走 `information_schema.statistics` / `TABLE_COMMENT` 等）、反引号引用、MySQL DDL；
+2. 新建对应的 `MysqlDynTableMapper` + XML（或复用 mapper 接口用 MyBatis `databaseId` 区分 SQL）；
+3. `build.gradle` 加该库 JDBC 驱动；
+4. 把配置 `system.dyntable.dialect` 改为 `mysql`。
+
+service、Controller、前端均无需改动。
+
+### 实现要点
+
+- 元数据全部来自当前数据库系统目录（PostgreSQL 为 `information_schema` / `pg_catalog`），不自建元数据表，保证与真实结构一致。
+- 数据访问走 MyBatis-Plus 体系：`DynTableMapper` 接口 + `resources/mapper/DynTableMapper.xml`（与 `SysPermissionMapper` 同风格），SQL 全部归拢在 XML，service 只做业务编排；系统目录查询不对应业务实体，故直接用 VO 承载结果，不套 `BaseMapper`。
+- 表注释用 `obj_description`、字段注释用 `col_description` 读取（对应 `COMMENT ON`）。
+- 「建表 SQL」由当前结构反推生成（含主键、默认值、注释、索引），主键索引 `*_pkey` 不重复输出。
+- 所有标识符（schema / 表名）经白名单 + 正则 `^[A-Za-z_][A-Za-z0-9_]*$` 双重校验，查询参数一律绑定，杜绝注入。
+
+### 接口
+
+| 方法 | 路径 | 说明 |
+|------|------|------|
+| GET | `/sys/dyntable/schemas` | 全部 schema 列表（含表数量、是否可编辑） |
+| GET | `/sys/dyntable/tables?schema=&keyword=` | 表列表，keyword 输入即查询 |
+| GET | `/sys/dyntable/detail?schema=&table=` | 表详情 + 反推的建表 SQL |
+| GET | `/sys/dyntable/column-types` | 可选字段类型下拉 |
+| POST | `/sys/dyntable/table/parse` | 解析粘贴的建表 SQL 为表单结构（不执行，基于 JSqlParser） |
+
+> 粘贴 DDL 的解析使用 **JSqlParser**（`com.github.jsqlparser:jsqlparser`，已在 `build.gradle` 显式声明版本 4.6），支持带引号标识符、`GENERATED ... AS IDENTITY`、`COMMENT ON` 等；类型别名归一化仍由方言层处理。DDL 执行时的语句拆分保留手写按分号切分，避免 JSqlParser 重新序列化改写 SQL。
+>
+> 「SQL 预览」及执行确认弹窗的 SQL 使用 **highlight.js**（`highlight.js@^11`，仅按需注册 sql 语言）做语法高亮，统一封装在 `components/SqlCode.vue`。
+| POST | `/sys/dyntable/schema` | 新建 schema |
+| POST | `/sys/dyntable/table/preview` | 预览建表 SQL（含回滚） |
+| POST | `/sys/dyntable/table` | 创建表 |
+| POST | `/sys/dyntable/table/alter/preview` | 预览改表 SQL（含回滚） |
+| PUT | `/sys/dyntable/table` | 编辑表结构 |
+
+### 新建表默认字段
+
+「数据库管理」容器的第二个 Tab「新建表默认字段」用于配置**新建表时的可选字段**（默认种子：create_by / create_time / update_by / update_time）。可增删字段、设置类型/长度/默认值/描述/排序、启用停用，以及勾选「默认选中」（新建表弹窗会自动勾选默认选中的预设，追加在自定义字段末尾）。页面为 `views/system/TableFieldDefaults.vue`，不再作为独立菜单。
+
+两个 Tab 都是**可单独授权的元素权限**（`menu_type='tab'`、挂在 p10 下、不进侧边栏导航），权限码进入 `auth` 列表，前端用 `hasAuth(perms)` 控制 Tab 显隐（权限未加载时兜底显示）。在「角色管理」里给角色勾选/取消对应权限即可控制该 Tab 是否可见：
+
+| Tab | 权限项 ID | 权限码 | 直达路径 |
+|-----|-----------|--------|----------|
+| 数据表 | `p12datatable00000000000000000000` | `sys:dyntable:tab:table` | `/system/database?tab=tables` |
+| 新建表默认字段 | `p11fieldpreset000000000000000000` | `sys:dyntable:tab:fieldpreset` | `/system/database?tab=field-presets` |
+
+Tab 类型的 `url` 字段存「父页面路径 + `?tab=<key>`」：在菜单管理页可查看/复制，复制后直接访问即可打开并定位到对应 Tab；切换 Tab 时容器页 `DatabaseManager.vue` 会通过 `router.replace` 同步更新 URL 的 `tab` 参数，因此地址栏始终是 current Tab 的可分享链接。菜单管理页编辑 Tab 时允许填写该 url（Button 类型仍不需要 url）。
+
+| 方法 | 路径 | 说明 |
+|------|------|------|
+| GET | `/sys/table-field-preset/list` | 分页查询默认字段 |
+| GET | `/sys/table-field-preset/enabled` | 建表弹窗用：启用的默认字段（含默认选中） |
+| POST | `/sys/table-field-preset/add` | 新增默认字段 |
+| PUT | `/sys/table-field-preset/edit` | 编辑默认字段 |
+| DELETE | `/sys/table-field-preset/delete` | 删除默认字段 |
+| PUT | `/sys/table-field-preset/changeStatus` | 启用/停用 |
+
+> 说明：接口路径 `/sys/table-field-preset/*`、表名 `sys_table_field_preset` 及前端 api 文件 `fieldPreset.ts` 为后端技术契约，保持 `preset` 命名不变，仅 UI 名称统一为「新建表默认字段」。
+
+对应表 `sys_table_field_preset`，其建表与种子已包含在 `public.sql` / `init_rbac.sql` 中（以 `public.sql` 为准）。
+
+### 写操作安全机制
+
+- **三层校验**：功能开关 → schema 可编辑（受保护 schema 拒绝）→ 标识符正则 `^[A-Za-z_][A-Za-z0-9_]*$` + 长度 ≤63。
+- **两步走**：所有写操作先调 `preview` 生成 SQL 与回滚 SQL，前端展示确认后才执行；删字段/删索引再弹危险确认。
+- **事务**：建表/改表在事务内执行，SQL 按分号拆分逐条跑（感知字符串字面量内的分号），出错自动回滚。
+- **类型白名单**：字段类型只能从 `supportedTypes()` 选，长度/精度有范围校验；默认值拒绝分号与注释符，杜绝注入。
+- **注意**：DDL 由后端生成并拼接标识符，禁止前端传入任意 SQL。
+
+### 后续阶段（规划，未实现）
+
+DDL 变更审计表（谁在何时执行了什么 DDL）、建表前自动物理备份、多数据库方言（MySQL 等，按上文方言抽象扩展）。

@@ -34,6 +34,7 @@
       :columns="columns"
       :data-source="dataSource"
       :pagination="false"
+      :scroll="{ y: scrollY }"
       :expand-icon-column-index="1"
       v-model:expandedRowKeys="expandedRowKeys"
     >
@@ -171,6 +172,7 @@
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref } from 'vue'
 import { useAutoQuery } from '@/utils/useAutoQuery'
+import { useTableScrollY } from '@/utils/useTableScrollY'
 import type { TableColumnsType } from 'ant-design-vue'
 import { message } from 'ant-design-vue'
 import {
@@ -223,6 +225,7 @@ const iconOptions = [
   { value: 'TeamOutlined', label: '团队' },
 ]
 
+const { scrollY } = useTableScrollY()
 const loading = ref(false)
 const saving = ref(false)
 const visible = ref(false)

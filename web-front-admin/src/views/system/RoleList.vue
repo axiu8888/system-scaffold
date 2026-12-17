@@ -25,6 +25,7 @@
       :columns="columns"
       :data-source="dataSource"
       :pagination="pagination"
+      :scroll="{ y: scrollY }"
       @change="onTableChange"
     >
       <template #bodyCell="{ column, record, index }">
@@ -89,6 +90,7 @@
 <script setup lang="ts">
 import { onMounted, reactive, ref } from 'vue'
 import { useAutoQuery } from '@/utils/useAutoQuery'
+import { useTableScrollY } from '@/utils/useTableScrollY'
 import type { TableColumnsType, TablePaginationConfig } from 'ant-design-vue'
 import { message } from 'ant-design-vue'
 import { createRole, deleteRole, listRoles, updateRole } from '@/api/role'
@@ -102,6 +104,7 @@ interface RoleRow {
   description?: string
 }
 
+const { scrollY } = useTableScrollY()
 const loading = ref(false)
 const saving = ref(false)
 const visible = ref(false)

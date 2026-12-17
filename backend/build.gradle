@@ -13,6 +13,7 @@ ext {
 
     // 业务与工具库版本（子模块共用）
     mybatisPlusVersion = '3.5.5'
+    jsqlparserVersion = '4.6'          // SQL 解析（DDL 解析 / 语句拆分）
     jjwtVersion = '0.12.6'
     hutoolVersion = '5.8.40'
     guavaVersion = '33.0.0-jre'

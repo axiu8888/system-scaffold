@@ -1,6 +1,6 @@
 <template>
   <div class="page">
-    <a-tabs v-model:activeKey="tab">
+    <a-tabs v-model:activeKey="activeTab" @change="onTabChange">
       <a-tab-pane key="bin" tab="回收站">
         <div class="toolbar">
           <a-space>
@@ -17,6 +17,7 @@
           :data-source="binData"
           :row-selection="{ selectedRowKeys, onChange: onSelectChange }"
           :pagination="pagination"
+          :scroll="{ y: scrollY }"
           @change="onTableChange"
         >
           <template #bodyCell="{ column, record, index }">
@@ -50,6 +51,7 @@
           :data-source="archiveData"
           :row-selection="{ selectedRowKeys: archiveSelected, onChange: (keys: (string | number)[]) => (archiveSelected = keys as string[]) }"
           :pagination="archivePagination"
+          :scroll="{ y: scrollY }"
           @change="onArchiveTableChange"
         >
           <template #bodyCell="{ column, record, index }">
@@ -117,6 +119,8 @@
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref } from 'vue'
 import { useAutoQuery } from '@/utils/useAutoQuery'
+import { useTabSync } from '@/utils/useTabSync'
+import { useTableScrollY } from '@/utils/useTableScrollY'
 import type { TableColumnsType, TablePaginationConfig } from 'ant-design-vue'
 import { message } from 'ant-design-vue'
 import { listRecycle, restoreRecycle, listArchive, restoreArchive as restoreArchiveApi } from '@/api/recycle'
@@ -124,7 +128,12 @@ import { formatDateTime } from '@/utils/date'
 
 type RecycleRow = Record<string, unknown>
 
-const tab = ref('bin')
+// 页面内 Tab：深链 ?tab=bin/archive + 切换同步 URL；回收站无独立权限码故全部可见
+const { scrollY } = useTableScrollY()
+const { activeTab, onTabChange } = useTabSync({
+  keys: ['bin', 'archive'] as const,
+  defaultKey: 'bin',
+})
 const loading = ref(false)
 const archiveLoading = ref(false)
 const tableName = ref('')

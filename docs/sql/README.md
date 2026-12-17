@@ -2,8 +2,16 @@
 
 | 脚本 | 用途 |
 |------|------|
-| [public.sql](public.sql) | **唯一实际使用的脚本**：全量导出（表结构 + 索引约束 + 种子 + 运行期数据），新库、存量库都用它 |
+| [public.sql](public.sql) | **唯一实际使用的脚本**：全量导出（表结构 + 索引约束 + 种子 + 运行期数据 + 中文注释），新库、存量库都用它 |
 | [init_rbac.sql](init_rbac.sql) | 全新库一键初始化（`IF NOT EXISTS` / `ON CONFLICT` 幂等写法），与 `public.sql` 保持一致，作为精简版参考 |
+
+## 表/字段中文注释
+
+全部表与字段的中文 `COMMENT`（表注释 + 字段注释）已**直接包含在 `public.sql` 和 `init_rbac.sql` 中**，不单独维护临时脚本。
+
+- **新库**：直接用 `public.sql` 或 `init_rbac.sql`，注释已随脚本建好，无需额外操作。
+- 这些注释会被「系统管理 → 数据库管理 → 数据表」页面读取：字段列表展示中文描述，反推的「SQL 预览」也会带上 `COMMENT ON TABLE/COLUMN` 语句。
+- **改注释时两处同步**：`public.sql` 与 `init_rbac.sql` 的 COMMENT 段保持一致。
 
 ## 维护约定（改表必读）
 

@@ -17,6 +17,7 @@
     "dayjs": "^1.11.13",
     "element-plus": "^2.14.9",
     "epubjs": "^0.4.2",
+    "highlight.js": "^11.13.0",
     "marked": "^18.4.1",
     "pdf-lib": "^1.17.1",
     "pdfjs-dist": "^6.5.438",
