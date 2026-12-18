@@ -172,6 +172,16 @@ public final class DynTableDtos {
         private String sql;
     }
 
+    /** 表级操作请求（删除 / 改名） */
+    @Data
+    @NoArgsConstructor
+    public static class TableOpRequest {
+        private String schema;
+        private String table;
+        /** 改名时的新表名 */
+        private String newTable;
+    }
+
     /** 字段定义（建表 / 加字段共用） */
     @Data
     @NoArgsConstructor
@@ -186,6 +196,27 @@ public final class DynTableDtos {
         private boolean primaryKey = false;
         private boolean autoIncrement = false;
         private String defaultValue;
+        private String comment;
+    }
+
+    /**
+     * 修改现有字段的差异（前端对比原始快照算出，仅变化属性非 null）。
+     * 用 null 表示「未改」，因此 defaultValue/comment 的 "" 表示「清空」，nullable 用 Boolean 三态。
+     */
+    @Data
+    @NoArgsConstructor
+    public static class ModifiedColumn {
+        private String name;
+        /** 类型变化时的逻辑类型；null 表示类型未改 */
+        private String dataType;
+        private Integer length;
+        private Integer precision;
+        private Integer scale;
+        /** null=未改，true=改为可空，false=改为非空 */
+        private Boolean nullable;
+        /** null=未改，""=删除默认值，其他=设置默认值 */
+        private String defaultValue;
+        /** null=未改，""=删除注释，其他=设置注释 */
         private String comment;
     }
 
@@ -217,13 +248,28 @@ public final class DynTableDtos {
     public static class AlterTableRequest {
         private String schema;
         private String tableName;
+        /** 新表名；与 tableName 不同时在同一个事务内改名，为空或相同则不改名 */
+        private String newTableName;
         /** 表注释；为 null 表示不修改 */
         private String comment;
         /** 是否修改表注释（用于区分"不改"与"清空"） */
         private boolean commentChanged = false;
         private List<ColumnDef> addColumns;
+        /** 修改现有字段的差异列表（仅变化属性非 null） */
+        private List<ModifiedColumn> modifyColumns;
+        /**
+         * 目标主键列集合；null=不改动主键，空集合=去掉主键，非空=重建为这些列（支持联合主键）。
+         * 由前端勾选后全量提交，后端对比当前主键决定是否重建。
+         */
+        private List<String> primaryKeys;
+        /** 当前主键约束名（service 查元数据填入，方言据此 DROP；前端不传） */
+        private String currentPrimaryKeyName;
         private List<String> dropColumns;
         private List<IndexDef> addIndexes;
         private List<String> dropIndexes;
+        /** 新增外键（复用 ForeignKeyVO 结构：name/columns/refSchema/refTable/refColumns/onDelete/onUpdate） */
+        private List<ForeignKeyVO> addForeignKeys;
+        /** 待删除外键约束名 */
+        private List<String> dropForeignKeys;
     }
 }

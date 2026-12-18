@@ -74,6 +74,28 @@ public class FolderService {
         });
     }
 
+    /** 系统图标文件夹：固定放在当前用户机构根下，公开可预览。供菜单图标上传/复用。 */
+    public Folder ensureIconFolder() {
+        SecurityUtils.requireBrowse();
+        String orgId = SecurityUtils.currentOrgId();
+        Folder root = ensureOrgRoot();
+        return folderRepository.findByOrgIdAndFolderName(SecurityUtils.currentOrgId(), "系统图标")
+                .orElseGet(() -> {
+                    Folder f = new Folder();
+                    f.setFolderId(IdUtil.uuid());
+                    f.setFolderName("系统图标");
+                    f.setFolderParent(root.getFolderId());
+                    f.setFolderConstraint(0);
+                    f.setFolderCreationDate(IdUtil.now());
+                    f.setFolderCreator(SecurityUtils.currentUsername());
+                    f.setOrgId(SecurityUtils.currentOrgId());
+                    try { return folderRepository.saveAndFlush(f); }
+                    catch (DataIntegrityViolationException e) {
+                        return folderRepository.findByOrgIdAndFolderName(SecurityUtils.currentOrgId(), "系统图标").orElseThrow(() -> e);
+                    }
+                });
+    }
+
     public void checkAccess(Folder folder) {
         int c = folder.getFolderConstraint() == null ? 0 : folder.getFolderConstraint();
         // 约定：0 公开，≥1 需登录（文档未定义更严等级；旧的 c≥2 分支不可达）

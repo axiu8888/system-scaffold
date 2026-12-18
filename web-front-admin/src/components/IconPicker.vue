@@ -7,13 +7,6 @@
       </div>
       <div class="preview-actions">
         <a-button size="small" @click="open = true">选择图标</a-button>
-        <a-upload
-          :show-upload-list="false"
-          accept="image/png,image/jpeg,image/jpg,image/gif,image/webp,image/svg+xml,.ico"
-          :custom-request="handleUpload"
-        >
-          <a-button size="small" :loading="uploading">自定义上传</a-button>
-        </a-upload>
         <a-button v-if="modelValue" size="small" type="link" danger @click="emit('update:modelValue', '')">
           清除
         </a-button>
@@ -23,28 +16,45 @@
 
     <a-modal
       v-model:open="open"
-      title="选择菜单图标（Ant Design Icons）"
+      title="选择图标"
       :footer="null"
       width="920px"
       destroy-on-close
     >
       <div class="picker-toolbar">
-        <a-input
-          v-model:value="keyword"
-          allow-clear
-          placeholder="搜索图标，如 user / setting / medicine"
-          style="max-width: 320px"
-        />
-        <a-radio-group v-model:value="styleFilter" size="small" button-style="solid">
-          <a-radio-button value="Outlined">线框</a-radio-button>
-          <a-radio-button value="Filled">实心</a-radio-button>
-          <a-radio-button value="TwoTone">双色</a-radio-button>
-          <a-radio-button value="all">全部</a-radio-button>
+        <a-radio-group v-model:value="sourceTab" size="small" button-style="solid">
+          <a-radio-button value="builtin">内置图标</a-radio-button>
+          <a-radio-button value="uploaded">我的上传</a-radio-button>
         </a-radio-group>
-        <span class="count">共 {{ filteredIcons.length }} 个</span>
+        <template v-if="sourceTab === 'builtin'">
+          <a-input
+            v-model:value="keyword"
+            allow-clear
+            placeholder="搜索图标，如 user / setting / medicine"
+            style="max-width: 260px"
+          />
+          <a-radio-group v-model:value="styleFilter" size="small" button-style="solid">
+            <a-radio-button value="Outlined">线框</a-radio-button>
+            <a-radio-button value="Filled">实心</a-radio-button>
+            <a-radio-button value="TwoTone">双色</a-radio-button>
+            <a-radio-button value="all">全部</a-radio-button>
+          </a-radio-group>
+          <span class="count">共 {{ filteredIcons.length }} 个</span>
+        </template>
+        <template v-else>
+          <span class="count">共 {{ uploadedFiles.length }} 张</span>
+          <a-upload
+            :show-upload-list="false"
+            accept="image/png,image/jpeg,image/jpg,image/gif,image/webp,image/svg+xml,.ico"
+            :custom-request="handleUpload"
+          >
+            <a-button size="small" type="dashed" :loading="uploading">自定义上传</a-button>
+          </a-upload>
+        </template>
       </div>
 
-      <div class="icon-grid">
+      <!-- 内置图标网格 -->
+      <div v-if="sourceTab === 'builtin'" class="icon-grid">
         <button
           v-for="item in filteredIcons"
           :key="item.value"
@@ -59,15 +69,47 @@
         </button>
         <div v-if="!filteredIcons.length" class="empty">没有匹配的图标</div>
       </div>
+
+      <!-- 我的上传网格 -->
+      <div v-else class="icon-grid">
+        <div
+          v-for="f in uploadedFiles"
+          :key="f.fileId"
+          class="icon-cell upload-cell"
+          :class="{ active: modelValue === 'filedesk:' + f.fileId }"
+        >
+          <img :src="iconSrc(f.fileId)" class="icon-img" :title="'预览：' + f.fileName" @click="openPreview(f)" />
+          <a-button type="text" size="small" class="cell-del" title="删除" @click.stop="removeIcon(f)">
+            <DeleteOutlined />
+          </a-button>
+          <span class="icon-label" :title="f.fileName">{{ f.fileName }}</span>
+          <a-button size="small" type="link" class="cell-use" @click="pick('filedesk:' + f.fileId)">
+            {{ modelValue === 'filedesk:' + f.fileId ? '已选用' : '选用' }}
+          </a-button>
+        </div>
+        <div v-if="!uploadedFiles.length" class="empty">
+          {{ uploadedLoading ? '加载中…' : '还没有上传过图片，点上方「自定义上传」添加' }}
+        </div>
+      </div>
+    </a-modal>
+
+    <!-- 图片大图预览 -->
+    <a-modal v-model:open="previewVisible" :title="previewName" :footer="null" width="640px">
+      <div class="preview-large-wrap">
+        <img v-if="previewFileId" :src="iconSrc(previewFileId)" class="preview-large" />
+      </div>
     </a-modal>
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { message } from 'ant-design-vue'
 import type { UploadRequestOption } from 'ant-design-vue/es/vc-upload/interface'
-import { uploadFile } from '@/api/file'
+import http from '@/filedesk/api/http'
+import { DeleteOutlined } from '@ant-design/icons-vue'
+
+interface IconFile { fileId: string; fileName: string }
 import {
   allIcons,
   isImageIcon,
@@ -75,7 +117,7 @@ import {
   resolveIconSrc,
 } from '@/utils/icons'
 
-defineProps<{
+const props = defineProps<{
   modelValue?: string
 }>()
 
@@ -87,6 +129,49 @@ const open = ref(false)
 const uploading = ref(false)
 const keyword = ref('')
 const styleFilter = ref<'Outlined' | 'Filled' | 'TwoTone' | 'all'>('Outlined')
+const sourceTab = ref<'builtin' | 'uploaded'>('builtin')
+const uploadedFiles = ref<IconFile[]>([])
+const uploadedLoading = ref(false)
+// 大图预览
+const previewVisible = ref(false)
+const previewFileId = ref('')
+const previewName = ref('图片预览')
+function openPreview(f: IconFile) {
+  previewFileId.value = f.fileId
+  previewName.value = f.fileName
+  previewVisible.value = true
+}
+// 删除图标
+async function removeIcon(f: IconFile) {
+  try {
+    await http.delete(`/disk/icon/${encodeURIComponent(f.fileId)}`)
+    if (props.modelValue === `filedesk:${f.fileId}`) emit('update:modelValue', '')
+    message.success('已删除')
+    loadUploaded()
+  } catch (e: unknown) {
+    message.error('删除失败：' + ((e as Error)?.message || '请重试'))
+  }
+}
+
+/** 图标预览地址（公开接口，<img> 直接可显示） */
+function iconSrc(fileId: string) { return `/api/preview/icon/${encodeURIComponent(fileId)}` }
+
+async function loadUploaded() {
+  uploadedLoading.value = true
+  try {
+    const { data } = await http.get<{ code: number; data: IconFile[] }>('/disk/icon/list')
+    uploadedFiles.value = data.data ?? []
+  } catch (e: unknown) {
+    uploadedFiles.value = []
+    message.error('加载已上传图片失败：' + ((e as Error)?.message || '请确认后端已重启'))
+  } finally {
+    uploadedLoading.value = false
+  }
+}
+
+// 打开弹窗时加载已上传图片；切到「我的上传」也刷新一次
+watch(open, (v) => { if (v) loadUploaded() })
+watch(sourceTab, (v) => { if (v === 'uploaded') loadUploaded() })
 
 const filteredIcons = computed(() => {
   const kw = keyword.value.trim().toLowerCase()
@@ -109,12 +194,14 @@ async function handleUpload(option: UploadRequestOption) {
   if (!file) return
   uploading.value = true
   try {
-    const { data } = await uploadFile(file)
-    const result = (data.result ?? data.data) as { url?: string } | undefined
-    const url = result?.url
-    if (!url) throw new Error(data.message || data.msg || '上传失败')
-    emit('update:modelValue', url)
+    const form = new FormData()
+    form.append('file', file)
+    const { data } = await http.post<{ code: number; data: { fileId: string }; message: string }>('/disk/icon/upload', form)
+    const fileId = data.data?.fileId
+    if (!fileId) throw new Error(data.message || '上传失败')
+    emit('update:modelValue', `filedesk:${fileId}`)
     message.success('上传成功')
+    loadUploaded()
     option.onSuccess?.(data)
   } catch (e: unknown) {
     const err = e as Error
@@ -190,11 +277,27 @@ async function handleUpload(option: UploadRequestOption) {
 .icon-grid {
   display: grid;
   grid-template-columns: repeat(8, minmax(0, 1fr));
+  grid-auto-rows: min-content;
+  align-content: start;
   gap: 8px;
+  min-height: 480px;
   max-height: 480px;
   overflow: auto;
   padding-right: 4px;
 }
+
+/* 我的上传格子：图片预览/删除/选用 */
+.upload-cell { position: relative; gap: 6px; }
+.upload-cell .icon-img { cursor: zoom-in; }
+.cell-del {
+  position: absolute; top: 2px; right: 2px;
+  width: 20px !important; height: 20px !important;
+  padding: 0 !important; color: #ff4d4f;
+}
+.cell-use { padding: 0 !important; height: 20px !important; }
+
+.preview-large-wrap { display: flex; align-items: center; justify-content: center; min-height: 240px; background: #fafbfc; border-radius: 8px; }
+.preview-large { max-width: 100%; max-height: 480px; object-fit: contain; }
 
 .icon-cell {
   display: flex;
@@ -223,6 +326,12 @@ async function handleUpload(option: UploadRequestOption) {
 
 .icon-glyph {
   font-size: 18px;
+}
+
+.icon-img {
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
 }
 
 .icon-label {

@@ -6,7 +6,7 @@
           <a-form-item>
             <a-input
               v-model:value="query.orgName"
-              placeholder="机构名称（输入即查询）"
+              placeholder="机构名称"
               allow-clear
               style="width: 200px"
             />
@@ -329,6 +329,11 @@ async function loadCategories() {
   }
 }
 
+/** 默认只展开第一层：顶层中有子项的节点 */
+function collectFirstLevelIds(nodes: OrgRow[]): string[] {
+  return nodes.filter((n) => n.children?.length && n.id).map((n) => n.id!)
+}
+
 function collectExpandableIds(nodes: OrgRow[]): string[] {
   const ids: string[] = []
   const walk = (list: OrgRow[]) => {
@@ -386,7 +391,8 @@ async function loadData() {
       tree = filter(tree)
     }
     dataSource.value = tree
-    expandedRowKeys.value = collectExpandableIds(tree)
+    // 有搜索时展开命中分支便于查看；无搜索时默认只展开第一层
+    expandedRowKeys.value = query.orgName ? collectExpandableIds(tree) : collectFirstLevelIds(tree)
   } catch (e: unknown) {
     message.error((e as Error)?.message || '加载机构失败')
   } finally {

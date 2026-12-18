@@ -94,7 +94,8 @@ function buildRoute(node: MenuNode): RouteRecordRaw | null {
     route.redirect = node.redirect
   }
 
-  if (hasChildren) {
+  const isTabGroup = String((node.meta?.elementType as string) || '') === 'tabgroup'
+  if (hasChildren && !isTabGroup) {
     route.children = generateRoutes(node.children!)
     if (!node.component && !frameSrc) {
       route.component = RouteView

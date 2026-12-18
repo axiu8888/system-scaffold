@@ -8,6 +8,7 @@ import com.hsrg.system.modules.dyntable.dto.DynTableDtos.CreateTableRequest;
 import com.hsrg.system.modules.dyntable.dto.DynTableDtos.ForeignKeyVO;
 import com.hsrg.system.modules.dyntable.dto.DynTableDtos.IndexDef;
 import com.hsrg.system.modules.dyntable.dto.DynTableDtos.IndexVO;
+import com.hsrg.system.modules.dyntable.dto.DynTableDtos.ModifiedColumn;
 import com.hsrg.system.modules.dyntable.dto.DynTableDtos.ParsedTableVO;
 import com.hsrg.system.modules.dyntable.dto.DynTableDtos.TableVO;
 import com.hsrg.system.modules.dyntable.dto.DynTableDtos.TypeOptionVO;
@@ -52,6 +53,9 @@ public class PostgreSqlMetadataDialect implements MetadataDialect {
             "bool", "date", "timestamp", "timestamptz", "jsonb", "uuid");
     /** PostgreSQL 只有整数类型支持 GENERATED ... AS IDENTITY 自增 */
     private static final Set<String> INTEGER_TYPES = Set.of("int2", "int4", "int8", "smallint", "integer", "bigint");
+    /** 外键 ON DELETE / ON UPDATE 规则白名单 */
+    private static final Set<String> FK_RULES = Set.of(
+            "NO ACTION", "RESTRICT", "CASCADE", "SET NULL", "SET DEFAULT");
 
     private final DynTableMapper dynTableMapper;
 
@@ -431,6 +435,35 @@ public class PostgreSqlMetadataDialect implements MetadataDialect {
         return sb.toString();
     }
 
+    /** 校验外键定义的各标识符与规则，防注入 */
+    private void validateForeignKey(ForeignKeyVO fk) {
+        if (fk == null) throw new BizException("外键定义不能为空");
+        requireIdentifier(fk.getName(), "外键约束名");
+        for (String c : splitIdentList(fk.getColumns())) requireIdentifier(c, "外键本表列");
+        requireIdentifier(fk.getRefTable(), "外键引用表");
+        for (String c : splitIdentList(fk.getRefColumns())) requireIdentifier(c, "外键引用列");
+        validateFkRule(fk.getOnDelete(), "ON DELETE");
+        validateFkRule(fk.getOnUpdate(), "ON UPDATE");
+    }
+
+    private List<String> splitIdentList(String s) {
+        List<String> out = new ArrayList<>();
+        if (!StringUtils.hasText(s)) return out;
+        for (String part : s.split(",")) {
+            String p = part.trim();
+            if (!p.isEmpty()) out.add(p);
+        }
+        if (out.isEmpty()) throw new BizException("外键列不能为空");
+        return out;
+    }
+
+    private void validateFkRule(String rule, String label) {
+        if (!StringUtils.hasText(rule)) return;
+        if (!FK_RULES.contains(rule.trim().toUpperCase(Locale.ROOT))) {
+            throw new BizException("外键 " + label + " 规则不合法：" + rule);
+        }
+    }
+
     /** 由外键 VO 生成 ADD CONSTRAINT ... FOREIGN KEY ... REFERENCES ... */
     private String buildForeignKeyDdl(String qualified, ForeignKeyVO fk) {
         StringBuilder sb = new StringBuilder();
@@ -542,6 +575,54 @@ public class PostgreSqlMetadataDialect implements MetadataDialect {
             }
         }
 
+        // 改字段（仅前端对比出的变化属性生成 ALTER；null 表示未改）
+        for (ModifiedColumn col : nonNull(req.getModifyColumns())) {
+            requireIdentifier(col.getName(), "字段名");
+            String cn = quote(col.getName());
+            if (StringUtils.hasText(col.getDataType())) {
+                String ddlType = columnTypeString(col.getDataType(), col.getLength(), col.getPrecision(), col.getScale());
+                // USING 显式转换，避免 PG 报「无法自动转换」
+                sb.append("ALTER TABLE ").append(qualified)
+                        .append(" ALTER COLUMN ").append(cn).append(" TYPE ").append(ddlType)
+                        .append(" USING ").append(cn).append("::").append(ddlType).append(";\n");
+            }
+            if (col.getNullable() != null) {
+                sb.append("ALTER TABLE ").append(qualified).append(" ALTER COLUMN ").append(cn)
+                        .append(col.getNullable() ? " DROP NOT NULL;\n" : " SET NOT NULL;\n");
+            }
+            if (col.getDefaultValue() != null) {
+                sb.append("ALTER TABLE ").append(qualified).append(" ALTER COLUMN ").append(cn);
+                sb.append(StringUtils.hasText(col.getDefaultValue())
+                        ? " SET DEFAULT " + sanitizeExpression(col.getDefaultValue())
+                        : " DROP DEFAULT");
+                sb.append(";\n");
+            }
+            if (col.getComment() != null) {
+                sb.append("COMMENT ON COLUMN ").append(qualified).append('.').append(cn).append(" IS ")
+                        .append(StringUtils.hasText(col.getComment()) ? "'" + escapeLiteral(col.getComment()) + "'" : "NULL")
+                        .append(";\n");
+            }
+        }
+
+        // 改主键：先 DROP 旧约束（存在才删），再按目标列重建（支持联合主键；空集合=去掉主键）
+        if (req.getPrimaryKeys() != null) {
+            if (StringUtils.hasText(req.getCurrentPrimaryKeyName())) {
+                requireIdentifier(req.getCurrentPrimaryKeyName(), "主键约束名");
+                sb.append("ALTER TABLE ").append(qualified).append(" DROP CONSTRAINT ")
+                        .append(quote(req.getCurrentPrimaryKeyName())).append(";\n");
+            }
+            List<String> pks = req.getPrimaryKeys();
+            if (!pks.isEmpty()) {
+                List<String> pkParts = new ArrayList<>();
+                for (String pk : pks) {
+                    requireIdentifier(pk, "主键字段");
+                    pkParts.add(quote(pk));
+                }
+                sb.append("ALTER TABLE ").append(qualified).append(" ADD PRIMARY KEY (")
+                        .append(String.join(", ", pkParts)).append(");\n");
+            }
+        }
+
         // 删字段
         for (String col : nonNull(req.getDropColumns())) {
             sb.append("ALTER TABLE ").append(qualified)
@@ -558,12 +639,32 @@ public class PostgreSqlMetadataDialect implements MetadataDialect {
             sb.append("DROP INDEX IF EXISTS ").append(quote(schema)).append('.').append(quote(idxName)).append(";\n");
         }
 
+        // 删外键
+        for (String fkName : nonNull(req.getDropForeignKeys())) {
+            requireIdentifier(fkName, "待删除外键名");
+            sb.append("ALTER TABLE ").append(qualified).append(" DROP CONSTRAINT IF EXISTS ")
+                    .append(quote(fkName)).append(";\n");
+        }
+
+        // 加外键
+        for (ForeignKeyVO fk : nonNull(req.getAddForeignKeys())) {
+            validateForeignKey(fk);
+            sb.append(buildForeignKeyDdl(qualified, fk)).append('\n');
+        }
+
         // 改表注释
         if (req.isCommentChanged()) {
             String comment = req.getComment();
             sb.append("COMMENT ON TABLE ").append(qualified).append(" IS ")
                     .append(StringUtils.hasText(comment) ? "'" + escapeLiteral(comment) + "'" : "NULL")
                     .append(";\n");
+        }
+
+        // 改名放最后：上面的 ALTER 都基于旧表名，全部完成后再改名
+        String newTable = req.getNewTableName();
+        if (StringUtils.hasText(newTable) && !newTable.equals(table)) {
+            requireIdentifier(newTable, "新表名");
+            sb.append(buildRenameTableSql(schema, table, newTable)).append('\n');
         }
         return sb.length() == 0 ? "-- 无变更" : sb.toString();
     }
@@ -575,6 +676,12 @@ public class PostgreSqlMetadataDialect implements MetadataDialect {
         StringBuilder sb = new StringBuilder();
         String qualified = quote(schema) + '.' + quote(table);
 
+        // 回滚：若改了表名，先把名字改回来
+        String newTable = req.getNewTableName();
+        if (StringUtils.hasText(newTable) && !newTable.equals(table)) {
+            sb.append(buildRenameTableSql(schema, newTable, table)).append('\n');
+        }
+
         // 回滚：删除新增的字段
         for (ColumnDef col : nonNull(req.getAddColumns())) {
             sb.append("ALTER TABLE ").append(qualified)
@@ -583,6 +690,10 @@ public class PostgreSqlMetadataDialect implements MetadataDialect {
         // 回滚：恢复被删字段需要原始定义，这里只给出提示（无法自动还原）
         for (String col : nonNull(req.getDropColumns())) {
             sb.append("-- 需手动恢复字段 ").append(col).append("（原定义未随请求保存）\n");
+        }
+        // 回滚：改字段无法自动还原原定义，给出提示
+        for (ModifiedColumn col : nonNull(req.getModifyColumns())) {
+            sb.append("-- 需手动还原字段 ").append(col.getName()).append(" 的原类型/默认值/注释（原定义未随请求保存）\n");
         }
         // 回滚：删除新增索引
         for (IndexDef idx : nonNull(req.getAddIndexes())) {
@@ -593,6 +704,17 @@ public class PostgreSqlMetadataDialect implements MetadataDialect {
             sb.append("-- 需手动恢复索引 ").append(idxName).append("（原定义未随请求保存）\n");
         }
         return sb.length() == 0 ? "" : sb.toString();
+    }
+
+    @Override
+    public String buildDropTableSql(String schema, String table) {
+        return "DROP TABLE IF EXISTS " + quote(schema) + '.' + quote(table) + " CASCADE;";
+    }
+
+    @Override
+    public String buildRenameTableSql(String schema, String oldTable, String newTable) {
+        return "ALTER TABLE " + quote(schema) + '.' + quote(oldTable)
+                + " RENAME TO " + quote(newTable) + ";";
     }
 
     @Override
@@ -624,29 +746,35 @@ public class PostgreSqlMetadataDialect implements MetadataDialect {
 
     /** 逻辑类型 + 参数 → PG DDL 类型串 */
     private String columnType(ColumnDef col) {
-        String type = col.getDataType() == null ? "text" : col.getDataType().toLowerCase(Locale.ROOT);
+        return columnTypeString(col.getDataType(), col.getLength(), col.getPrecision(), col.getScale(), col.getName());
+    }
+
+    /** 逻辑类型 + 参数 → PG DDL 类型串（建表/加字段/改字段共用） */
+    private String columnTypeString(String rawType, Integer length, Integer precision, Integer scale, String label) {
+        String type = rawType == null ? "text" : rawType.toLowerCase(Locale.ROOT);
         if (!LOGICAL_TYPES.contains(type)) {
-            throw new BizException("不支持的字段类型：" + col.getDataType());
+            throw new BizException("不支持的字段类型：" + rawType);
         }
         switch (type) {
             case "varchar":
             case "char":
-                int len = col.getLength() == null ? 255 : col.getLength();
+                int len = length == null ? 255 : length;
                 if (len < 1 || len > 10000) {
-                    throw new BizException("字段长度须在 1~10000 之间：" + col.getName());
+                    throw new BizException("字段长度须在 1~10000 之间：" + label);
                 }
                 return type + "(" + len + ")";
             case "numeric":
-                if (col.getPrecision() == null) {
-                    return "numeric";
-                }
-                if (col.getScale() == null) {
-                    return "numeric(" + col.getPrecision() + ")";
-                }
-                return "numeric(" + col.getPrecision() + "," + col.getScale() + ")";
+                if (precision == null) return "numeric";
+                if (scale == null) return "numeric(" + precision + ")";
+                return "numeric(" + precision + "," + scale + ")";
             default:
                 return type;
         }
+    }
+
+    /** 改字段场景的便捷重载（无字段名做标签） */
+    private String columnTypeString(String rawType, Integer length, Integer precision, Integer scale) {
+        return columnTypeString(rawType, length, precision, scale, rawType);
     }
 
     private String buildIndexSql(String schema, String table, IndexDef idx) {

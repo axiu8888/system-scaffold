@@ -6,7 +6,7 @@
           <a-form-item>
             <a-input
               v-model:value="query.keyword"
-              placeholder="字段名 / 描述（输入即查询）"
+              placeholder="字段名 / 描述"
               allow-clear
               style="width: 240px"
             />

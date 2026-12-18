@@ -29,7 +29,7 @@
           <div class="table-toolbar">
             <a-input
               v-model:value="query.keyword"
-              placeholder="表名关键字（输入即查询）"
+              placeholder="表名关键字"
               allow-clear
             />
             <a-tooltip title="刷新列表">
@@ -50,14 +50,27 @@
                 @click="selectTable(item)"
               >
                 <a-list-item-meta>
-                  <template #title><div class="table-name">{{ item.tableName }}</div></template>
+                  <template #title>
+                    <a-tooltip v-if="item.comment" :title="item.comment" :overlay-inner-style="{ whiteSpace: 'pre-wrap', maxWidth: '420px' }">
+                      <div class="table-name">{{ item.tableName }}</div>
+                    </a-tooltip>
+                    <div v-else class="table-name">{{ item.tableName }}</div>
+                  </template>
                   <template #description>
-                    <div class="table-meta">
-                      {{ item.comment || '无描述' }} · {{ item.columnCount }} 字段
-                    </div>
+                    <a-tooltip v-if="item.comment" :title="item.comment" :overlay-inner-style="{ whiteSpace: 'pre-wrap', maxWidth: '420px' }">
+                      <div class="table-meta">{{ oneLine(item.comment) }} · {{ item.columnCount }} 字段</div>
+                    </a-tooltip>
+                    <div v-else class="table-meta">无描述 · {{ item.columnCount }} 字段</div>
                   </template>
                 </a-list-item-meta>
-                <template #actions><RightOutlined class="arrow" /></template>
+                <template #actions>
+                  <template v-if="currentSchemaEditable">
+                    <a-tooltip title="删除表">
+                      <a-button type="text" size="small" danger @click.stop="requestDrop(item)"><DeleteOutlined /></a-button>
+                    </a-tooltip>
+                  </template>
+                  <RightOutlined v-else class="arrow" />
+                </template>
               </a-list-item>
             </template>
             <template #empty>
@@ -82,7 +95,7 @@
                 class="edit-btn"
                 @click="openEditTable"
               >
-                <EditOutlined /> 编辑表结构
+                <EditOutlined /> 编辑表
               </a-button>
             </div>
           </template>
@@ -117,8 +130,8 @@
                         <span class="mono">{{ record.fullType }}</span>
                       </template>
                       <template v-else-if="column.key === 'nullable'">
-                        <a-tag :color="record.nullable ? 'default' : 'red'">
-                          {{ record.nullable ? '是' : '否' }}
+                        <a-tag :color="!record.nullable ? 'red' : 'default'">
+                          {{ !record.nullable ? '是' : '否' }}
                         </a-tag>
                       </template>
                       <template v-else-if="column.key === 'defaultValue'">
@@ -228,81 +241,273 @@
     >
       <template #title>
         <div class="modal-title-row">
-          <span>{{ tableMode === 'create' ? '新建表' : '编辑表结构' }}</span>
+          <span>{{ tableMode === 'create' ? '新建表' : '编辑表' }}</span>
           <a-button v-if="tableMode === 'create'" type="link" size="small" @click="openSqlImport">
             <ImportOutlined /> 粘贴 SQL 解析
           </a-button>
         </div>
       </template>
-      <a-alert
-        v-if="tableMode === 'edit'"
-        type="info"
-        show-icon
-        message="编辑为增量变更：填写要新增的字段/索引，或勾选要删除的字段/索引；不填即保持不变。"
-        class="edit-alert"
-      />
-
       <a-form layout="vertical" class="table-form">
         <a-row :gutter="12">
           <a-col :span="12">
-            <a-form-item :label="tableMode === 'create' ? '表名' : '表名（不可修改）'">
-              <a-input v-model:value="tableForm.tableName" :disabled="tableMode === 'edit'" placeholder="例如 biz_order" />
+            <a-form-item label="表名">
+              <a-tooltip v-if="tableMode === 'edit' && tableForm.tableName !== originalTableName" :title="`原表名：${originalTableName}`">
+                <a-input v-model:value="tableForm.tableName" placeholder="例如 biz_order" class="changed-highlight" />
+              </a-tooltip>
+              <a-input v-else v-model:value="tableForm.tableName" placeholder="例如 biz_order" />
+              <span v-if="tableMode === 'edit' && tableForm.tableName !== originalTableName" class="form-hint">
+                改名将在保存时与其他结构变更在同一事务内完成
+              </span>
             </a-form-item>
           </a-col>
           <a-col :span="12">
-            <a-form-item :label="tableMode === 'create' ? '表注释' : '表注释（勾选后修改）'">
-              <a-input
-                v-model:value="tableForm.comment"
-                placeholder="表的中文描述（可选）"
-              />
-              <a-checkbox
-                v-if="tableMode === 'edit'"
-                v-model:checked="tableForm.commentChanged"
-                class="comment-check"
-              >修改此注释</a-checkbox>
+            <a-form-item label="表注释">
+              <a-tooltip
+                :title="tableForm.comment || undefined"
+                :overlay-inner-style="{ whiteSpace: 'pre-wrap', maxWidth: '420px' }"
+              >
+                <a-input
+                  :value="commentSummary"
+                  readonly
+                  placeholder="点击编辑表注释（支持多行）"
+                  class="comment-trigger"
+                  :class="{ 'changed-highlight': tableMode === 'edit' && tableForm.comment !== originalComment }"
+                  @click="openCommentModal"
+                >
+                  <template #suffix><EditOutlined class="dim" /></template>
+                </a-input>
+              </a-tooltip>
             </a-form-item>
           </a-col>
         </a-row>
 
-        <!-- 编辑模式：删除现有字段 / 索引 -->
-        <template v-if="tableMode === 'edit'">
-          <a-divider orientation="left" class="sec-divider">删除字段 / 索引（勾选即删除）</a-divider>
-          <a-row :gutter="12">
-            <a-col :span="12">
-              <div class="sec-label">删除字段</div>
-              <a-checkbox-group v-model:value="tableForm.dropColumns" class="check-col">
-                <a-checkbox v-for="c in detail?.columns || []" :key="c.name" :value="c.name">
-                  {{ c.name }} <span class="mono dim">({{ c.fullType }})</span>
-                </a-checkbox>
-                <span v-if="!detail?.columns?.length" class="dim">无字段</span>
-              </a-checkbox-group>
-            </a-col>
-            <a-col :span="12">
-              <div class="sec-label">删除索引</div>
-              <a-checkbox-group v-model:value="tableForm.dropIndexes" class="check-col">
-                <a-checkbox
-                  v-for="i in (detail?.indexes || []).filter(x => !x.name.endsWith('_pkey'))"
-                  :key="i.name"
-                  :value="i.name"
-                >
-                  {{ i.name }}
-                </a-checkbox>
-                <span v-if="!(detail?.indexes || []).some(x => !x.name.endsWith('_pkey'))" class="dim">无索引</span>
-              </a-checkbox-group>
-            </a-col>
-          </a-row>
-        </template>
+        <!-- ==================== 编辑模式：Tab 分组（字段 / 索引） ==================== -->
+        <a-tabs v-if="tableMode === 'edit'" v-model:activeKey="editTab" class="edit-tabs">
+          <a-tab-pane key="columns" tab="字段">
+            <div class="field-toolbar">
+              <span class="sec-label">现有字段（勾选后点「删除选中」）</span>
+              <a-popconfirm
+                title="确认删除选中的字段？删除不可恢复。"
+                ok-text="确认删除"
+                cancel-text="取消"
+                ok-type="danger"
+                :disabled="!pendingDropSelection.length"
+                @confirm="confirmDropColumns"
+              >
+                <a-button type="primary" danger size="small" :disabled="!pendingDropSelection.length">
+                  <DeleteOutlined /> 删除选中（{{ pendingDropSelection.length }}）
+                </a-button>
+              </a-popconfirm>
+            </div>
+            <a-table
+              row-key="name"
+              size="small"
+              :columns="existingColumnColumns"
+              :data-source="existingFields"
+              :pagination="false"
+              :row-selection="{ selectedRowKeys: pendingDropSelection, onChange: onDropColumnChange, getCheckboxProps: onDropCheckboxProps }"
+            >
+              <template #bodyCell="{ column, record }">
+                <template v-if="column.key === 'index'"><span class="dim">{{ existingFields.indexOf(record as EditableField) + 1 }}</span></template>
+                <template v-else-if="column.key === 'name'"><span class="col-name" :class="{ 'line-through': tableForm.dropColumns.includes(record.name) }">{{ record.name }}</span><a-tag v-if="tableForm.dropColumns.includes(record.name)" color="red" class="mini-tag">待删除</a-tag></template>
+                <template v-else-if="column.key === 'dataType'">
+                  <a-tooltip v-if="fldChanged(record.name, 'dataType') || fldChanged(record.name, 'length')" :title="`原类型：${origFld(record.name, 'dataType')}  原长度：${origFld(record.name, 'length')}`">
+                    <a-select v-model:value="record.dataType" size="small" style="width:100%" class="changed-highlight" :disabled="tableForm.dropColumns.includes(record.name)">
+                      <a-select-option v-for="t in columnTypes" :key="t.value" :value="t.value">{{ t.value }}</a-select-option>
+                    </a-select>
+                  </a-tooltip>
+                  <a-select v-else v-model:value="record.dataType" size="small" style="width:100%" :disabled="tableForm.dropColumns.includes(record.name)">
+                    <a-select-option v-for="t in columnTypes" :key="t.value" :value="t.value">{{ t.value }}</a-select-option>
+                  </a-select>
+                </template>
+                <template v-else-if="column.key === 'length'">
+                  <a-tooltip v-if="fldChanged(record.name, 'dataType') || fldChanged(record.name, 'length')" :title="`原长度：${origFld(record.name, 'length')}`">
+                    <a-input v-model:value="record.length" size="small" placeholder="-" class="changed-highlight" :disabled="tableForm.dropColumns.includes(record.name) || !needsParam(record.dataType)" />
+                  </a-tooltip>
+                  <a-input v-else v-model:value="record.length" size="small" placeholder="-" :disabled="tableForm.dropColumns.includes(record.name) || !needsParam(record.dataType)" />
+                </template>
+                <template v-else-if="column.key === 'nullable'">
+                  <a-tooltip v-if="fldChanged(record.name, 'nullable')" :title="`原非空：${!originalFields.find(o => o.name === record.name)?.nullable ? '是' : '否'}`">
+                    <span class="changed-highlight inline-changed"><a-checkbox :checked="!record.nullable" :disabled="tableForm.dropColumns.includes(record.name) || record.primaryKey" @change="onEditNotNullChange(record as EditableField, $event.target.checked)" /></span>
+                  </a-tooltip>
+                  <a-checkbox v-else :checked="!record.nullable" :disabled="tableForm.dropColumns.includes(record.name) || record.primaryKey" @change="onEditNotNullChange(record as EditableField, $event.target.checked)" />
+                </template>
+                <template v-else-if="column.key === 'defaultValue'">
+                  <a-auto-complete
+                    v-model:value="record.defaultValue"
+                    size="small"
+                    placeholder="默认值"
+                    :options="defaultValueOptions(record.dataType)"
+                    :get-popup-container="popupToBody"
+                    :dropdown-match-select-width="false"
+                    dropdown-class-name="default-value-dropdown"
+                    :class="fldChanged(record.name, 'defaultValue') ? 'changed-highlight' : ''"
+                    :disabled="tableForm.dropColumns.includes(record.name)"
+                    allow-clear
+                  />
+                </template>
+                <template v-else-if="column.key === 'comment'">
+                  <a-tooltip v-if="fldChanged(record.name, 'comment')" :title="`原注释：${origFld(record.name, 'comment')}`">
+                    <a-input v-model:value="record.comment" size="small" placeholder="-" class="changed-highlight" :disabled="tableForm.dropColumns.includes(record.name)" />
+                  </a-tooltip>
+                  <a-input v-else v-model:value="record.comment" size="small" placeholder="-" :disabled="tableForm.dropColumns.includes(record.name)" />
+                </template>
+                <template v-else-if="column.key === 'primaryKey'">
+                  <a-tooltip v-if="pkChanged(record.name)" :title="`原主键：${originalPrimaryKeys.includes(record.name) ? '是' : '否'}`">
+                    <span class="changed-highlight inline-changed"><a-checkbox v-model:checked="record.primaryKey" :disabled="tableForm.dropColumns.includes(record.name)" @change="onEditPkChange(record as EditableField)" /></span>
+                  </a-tooltip>
+                  <a-checkbox v-else v-model:checked="record.primaryKey" :disabled="tableForm.dropColumns.includes(record.name)" @change="onEditPkChange(record as EditableField)" />
+                </template>
+              </template>
+            </a-table>
 
+            <a-divider orientation="left" class="sec-divider">新增字段</a-divider>
+            <div class="col-editor">
+              <div class="col-head col-head-sortable">
+                <span></span><span>字段名</span><span>类型</span><span>长度/精度</span><span>非空</span>
+                <span>主键</span><span>主键生成</span><span>默认值</span><span>描述</span><span></span>
+              </div>
+              <draggable v-model="tableForm.columns" item-key="__uid" handle=".drag-handle" ghost-class="col-ghost" :animation="150">
+                <template #item="{ element: col, index: idx }">
+              <div :key="col.__uid" class="col-row">
+                <span class="drag-handle" title="拖拽调整顺序"><HolderOutlined /></span>
+                <a-input v-model:value="col.name" placeholder="字段名" />
+                <a-select v-model:value="col.dataType" placeholder="类型" @change="onColumnTypeChange(col)">
+                  <a-select-option v-for="t in columnTypes" :key="t.value" :value="t.value">{{ t.value }}</a-select-option>
+                </a-select>
+                <a-input v-model:value="col.length" placeholder="n 或 p,s" :disabled="!needsParam(col.dataType)" />
+                <a-checkbox :checked="!col.nullable" :disabled="col.primaryKey" @change="onNotNullChange(col, $event.target.checked)" />
+                <a-checkbox v-model:checked="col.primaryKey" @change="onPrimaryKeyChange(col)" />
+                <a-select
+                  :value="pkStrategyOf(col)"
+                  size="small"
+                  placeholder="生成方式"
+                  style="width:100%"
+                  :disabled="!col.primaryKey"
+                  @change="onPkStrategyChange(col, $event)"
+                >
+                  <a-select-option value="none">无（手动）</a-select-option>
+                  <a-select-option value="identity">自增</a-select-option>
+                  <a-select-option value="uuid">UUID</a-select-option>
+                </a-select>
+                <a-auto-complete
+                  v-model:value="col.defaultValue"
+                  placeholder="默认值(可选)"
+                  :options="defaultValueOptions(col.dataType)"
+                  :get-popup-container="popupToBody"
+                  :dropdown-match-select-width="false"
+                  dropdown-class-name="default-value-dropdown"
+                  :disabled="col.autoIncrement"
+                  allow-clear
+                />
+                <a-input v-model:value="col.comment" placeholder="描述" />
+                <span class="col-actions">
+                  <a-tooltip title="上移"><a-button type="text" size="small" :disabled="idx === 0" @click="moveColumn(idx, -1)"><UpOutlined /></a-button></a-tooltip>
+                  <a-tooltip title="下移"><a-button type="text" size="small" :disabled="idx === tableForm.columns.length - 1" @click="moveColumn(idx, 1)"><DownOutlined /></a-button></a-tooltip>
+                  <a-button type="text" danger @click="removeColumn(idx)"><DeleteOutlined /></a-button>
+                </span>
+              </div>
+                </template>
+              </draggable>
+              <a-button type="dashed" class="add-row" @click="addColumn"><PlusOutlined /> 添加字段</a-button>
+            </div>
+          </a-tab-pane>
+
+          <a-tab-pane key="indexes" tab="索引">
+            <div class="sec-label">现有索引（勾选要删除的）</div>
+            <a-checkbox-group v-model:value="tableForm.dropIndexes" class="check-col">
+              <a-checkbox
+                v-for="i in (detail?.indexes || []).filter(x => !x.name.endsWith('_pkey'))"
+                :key="i.name"
+                :value="i.name"
+              >{{ i.name }}</a-checkbox>
+              <span v-if="!(detail?.indexes || []).some(x => !x.name.endsWith('_pkey'))" class="dim">无索引</span>
+            </a-checkbox-group>
+
+            <a-divider orientation="left" class="sec-divider">新增索引</a-divider>
+            <div class="col-editor">
+              <div class="col-head idx-head">
+                <span>索引名(可空)</span><span>字段(逗号分隔)</span><span>唯一</span><span>方法</span><span></span>
+              </div>
+              <div v-for="(idx, i) in tableForm.indexes" :key="i" class="col-row idx-row">
+                <a-input v-model:value="idx.name" placeholder="自动生成" />
+                <a-input v-model:value="idxColumnsModel[i]" placeholder="col1,col2" />
+                <a-checkbox v-model:checked="idx.unique" />
+                <a-select v-model:value="idx.method">
+                  <a-select-option value="btree">btree</a-select-option>
+                  <a-select-option value="hash">hash</a-select-option>
+                  <a-select-option value="gin">gin</a-select-option>
+                  <a-select-option value="gist">gist</a-select-option>
+                </a-select>
+                <a-button type="text" danger @click="removeIndex(i)"><DeleteOutlined /></a-button>
+              </div>
+              <a-button type="dashed" class="add-row" @click="addIndex"><PlusOutlined /> 添加索引</a-button>
+            </div>
+          </a-tab-pane>
+
+          <a-tab-pane key="fk" tab="外键">
+            <div class="sec-label">现有外键（勾选要删除的）</div>
+            <a-checkbox-group v-model:value="tableForm.dropForeignKeys" class="check-col">
+              <a-checkbox v-for="fk in (detail?.foreignKeys || [])" :key="fk.name" :value="fk.name">
+                {{ fk.name }} <span class="mono dim">→ {{ fk.refSchema }}.{{ fk.refTable }}({{ fk.refColumns }})</span>
+              </a-checkbox>
+              <span v-if="!(detail?.foreignKeys || []).length" class="dim">无外键</span>
+            </a-checkbox-group>
+
+            <a-divider orientation="left" class="sec-divider">新增外键</a-divider>
+            <div class="col-editor">
+              <div v-for="(fk, i) in tableForm.foreignKeys" :key="i" class="fk-editor-item">
+                <a-row :gutter="8">
+                  <a-col :span="8">
+                    <a-input v-model:value="fk.name" placeholder="约束名（可空自动生成）" />
+                  </a-col>
+                  <a-col :span="16">
+                    <a-input v-model:value="fk.columns" placeholder="本表列（逗号分隔，多列用逗号）" />
+                  </a-col>
+                </a-row>
+                <a-row :gutter="8" class="fk-row2">
+                  <a-col :span="7">
+                    <a-input v-model:value="fk.refSchema" placeholder="引用 schema" />
+                  </a-col>
+                  <a-col :span="7">
+                    <a-input v-model:value="fk.refTable" placeholder="引用表" />
+                  </a-col>
+                  <a-col :span="6">
+                    <a-input v-model:value="fk.refColumns" placeholder="引用列" />
+                  </a-col>
+                  <a-col :span="2">
+                    <a-button type="text" danger @click="removeForeignKey(i)"><DeleteOutlined /></a-button>
+                  </a-col>
+                </a-row>
+                <a-row :gutter="8" class="fk-row2">
+                  <a-col :span="12">
+                    删除规则：<a-select v-model:value="fk.onDelete" style="width: calc(100% - 70px)" :options="fkRuleOptions" />
+                  </a-col>
+                  <a-col :span="12">
+                    更新规则：<a-select v-model:value="fk.onUpdate" style="width: calc(100% - 70px)" :options="fkRuleOptions" />
+                  </a-col>
+                </a-row>
+              </div>
+              <a-button type="dashed" class="add-row" @click="addForeignKey"><PlusOutlined /> 添加外键</a-button>
+            </div>
+          </a-tab-pane>
+        </a-tabs>
+
+        <!-- ==================== 新建模式：字段 / 审计 / 索引 平铺 ==================== -->
+        <template v-if="tableMode === 'create'">
         <!-- 字段定义 -->
         <a-divider orientation="left" class="sec-divider">
           {{ tableMode === 'create' ? '字段定义' : '新增字段' }}
         </a-divider>
         <div class="col-editor">
-          <div class="col-head">
-            <span>字段名</span><span>类型</span><span>长度/精度</span><span>可空</span>
-            <span>主键</span><span>自增</span><span>默认值</span><span>描述</span><span></span>
+          <div class="col-head col-head-sortable">
+            <span></span><span>字段名</span><span>类型</span><span>长度/精度</span><span>非空</span>
+            <span>主键</span><span>主键生成</span><span>默认值</span><span>描述</span><span></span>
           </div>
-          <div v-for="(col, idx) in tableForm.columns" :key="idx" class="col-row">
+          <draggable v-model="tableForm.columns" item-key="__uid" handle=".drag-handle" ghost-class="col-ghost" :animation="150">
+            <template #item="{ element: col, index: idx }">
+          <div :key="col.__uid" class="col-row">
+            <span class="drag-handle" title="拖拽调整顺序"><HolderOutlined /></span>
             <a-input v-model:value="col.name" placeholder="字段名" />
             <a-select v-model:value="col.dataType" placeholder="类型" @change="onColumnTypeChange(col)">
               <a-select-option v-for="t in columnTypes" :key="t.value" :value="t.value">{{ t.value }}</a-select-option>
@@ -312,18 +517,43 @@
               placeholder="n 或 p,s"
               :disabled="!needsParam(col.dataType)"
             />
-            <a-checkbox v-model:checked="col.nullable" />
-            <a-checkbox v-model:checked="col.primaryKey" />
-            <a-tooltip v-if="!supportsAutoIncrement(col.dataType)" title="自增仅支持整数类型（int2/int4/int8），请先把类型改为整数">
-              <a-checkbox :checked="false" disabled />
-            </a-tooltip>
-            <a-checkbox v-else v-model:checked="col.autoIncrement" />
-            <a-input v-model:value="col.defaultValue" placeholder="-" />
+            <a-checkbox :checked="!col.nullable" :disabled="col.primaryKey" @change="onNotNullChange(col, $event.target.checked)" />
+            <a-checkbox v-model:checked="col.primaryKey" @change="onPrimaryKeyChange(col)" />
+            <a-select
+              :value="pkStrategyOf(col)"
+              size="small"
+              placeholder="生成方式"
+              style="width:100%"
+              :disabled="!col.primaryKey"
+              @change="onPkStrategyChange(col, $event)"
+            >
+              <a-select-option value="none">无（手动）</a-select-option>
+              <a-select-option value="identity">自增</a-select-option>
+              <a-select-option value="uuid">UUID</a-select-option>
+            </a-select>
+            <a-auto-complete
+              v-model:value="col.defaultValue"
+              placeholder="默认值(可选)"
+              :options="defaultValueOptions(col.dataType)"
+              :get-popup-container="popupToBody"
+              :dropdown-match-select-width="false"
+              dropdown-class-name="default-value-dropdown"
+              :disabled="col.autoIncrement"
+              allow-clear
+            />
             <a-input v-model:value="col.comment" placeholder="描述" />
-            <a-button type="text" danger @click="removeColumn(idx)">
-              <DeleteOutlined />
-            </a-button>
+            <span class="col-actions">
+              <a-tooltip title="上移">
+                <a-button type="text" size="small" :disabled="idx === 0" @click="moveColumn(idx, -1)"><UpOutlined /></a-button>
+              </a-tooltip>
+              <a-tooltip title="下移">
+                <a-button type="text" size="small" :disabled="idx === tableForm.columns.length - 1" @click="moveColumn(idx, 1)"><DownOutlined /></a-button>
+              </a-tooltip>
+              <a-button type="text" danger @click="removeColumn(idx)"><DeleteOutlined /></a-button>
+            </span>
           </div>
+            </template>
+          </draggable>
           <a-button type="dashed" class="add-row" @click="addColumn">
             <PlusOutlined /> 添加字段
           </a-button>
@@ -370,6 +600,7 @@
             <PlusOutlined /> 添加索引
           </a-button>
         </div>
+        </template>
       </a-form>
     </a-modal>
 
@@ -383,6 +614,7 @@
       cancel-text="返回修改"
       :confirm-loading="executing"
       @ok="confirmExecute"
+      @cancel="onBackToEdit"
     >
       <a-alert
         v-if="preview?.warning"
@@ -426,27 +658,64 @@
         class="sql-import-area"
       />
     </a-modal>
+
+    <!-- ============ 表注释编辑弹窗（支持多行） ============ -->
+    <a-modal
+      v-model:open="commentModalVisible"
+      title="编辑表注释"
+      :width="640"
+      ok-text="确定"
+      cancel-text="取消"
+      @ok="confirmComment"
+    >
+      <a-alert
+        v-if="tableMode === 'edit' && originalComment"
+        type="info"
+        show-icon
+        class="edit-alert"
+        :message="`原注释：${originalComment}`"
+      />
+      <a-textarea
+        v-model:value="commentDraft"
+        :rows="10"
+        placeholder="输入表的中文描述，支持换行"
+        class="sql-import-area"
+      />
+      <div class="preview-footer">
+        <a-button size="small" v-if="commentDraft" @click="commentDraft = ''">清空</a-button>
+        <span class="dim">可输入多行，保存时写入 COMMENT ON TABLE</span>
+      </div>
+    </a-modal>
+
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed, reactive, ref } from 'vue'
+import { computed, h, reactive, ref } from 'vue'
 import { message, Modal } from 'ant-design-vue'
+import draggable from 'vuedraggable'
 import {
   CopyOutlined,
   DeleteOutlined,
+  ExclamationCircleFilled,
+  DownOutlined,
   DownloadOutlined,
   EditOutlined,
+  HolderOutlined,
   ImportOutlined,
   PlusOutlined,
   ReloadOutlined,
   RightOutlined,
+  UpOutlined,
 } from '@ant-design/icons-vue'
 import SqlCode from '@/components/SqlCode.vue'
 import {
   alterTable,
   createSchema,
   createTable,
+  dropTable,
+  previewDropTable,
+  type TableOpPayload,
   getTableDetail,
   listColumnTypes,
   listSchemas,
@@ -456,8 +725,10 @@ import {
   previewCreateTable,
   type AlterTablePayload,
   type ColumnDef,
+  type ColumnItem,
   type CreateTablePayload,
   type IndexDef,
+  type ModifyColumn,
   type SchemaItem,
   type SqlPreview,
   type TableDetail,
@@ -493,10 +764,168 @@ const columnColumns = [
   { title: '#', key: 'index', width: 48, customRender: ({ index }: { index: number }) => index + 1 },
   { title: '字段名', key: 'name', width: 180 },
   { title: '类型', key: 'fullType', width: 150 },
-  { title: '可空', key: 'nullable', width: 80 },
+  { title: '非空', key: 'nullable', width: 80 },
   { title: '默认值', key: 'defaultValue', width: 150 },
   { title: '描述', key: 'comment' },
 ]
+/** 编辑表结构时可编辑字段模型（现有字段的可编辑副本 + 改动标记） */
+interface EditableField {
+  name: string
+  dataType: string        // 逻辑类型（前端下拉值）
+  length: string          // 长度/精度字符串，如 64 或 10,2
+  nullable: boolean
+  defaultValue: string
+  comment: string
+  primaryKey: boolean
+  autoIncrement: boolean
+}
+
+/** 编辑表结构：主键强制非空；取消非空则取消主键 */
+function onEditPkChange(f: EditableField) {
+  if (f.primaryKey) f.nullable = false
+}
+/** checked=true 表示勾选「非空」-> nullable=false */
+function onEditNotNullChange(f: EditableField, checked: boolean) {
+  f.nullable = !checked
+  if (!checked && f.primaryKey) f.primaryKey = false
+}
+type FieldSnapshot = Omit<EditableField, 'primaryKey' | 'autoIncrement'>
+const existingFields = ref<EditableField[]>([])
+// 原始快照：提交时对比出真正变化的属性，无需在每次输入时打标记
+const originalFields = ref<FieldSnapshot[]>([])
+// 原始主键列集合：对比出主键是否被改动
+const originalPrimaryKeys = ref<string[]>([])
+
+// PG information_schema 原始类型 -> 前端逻辑类型
+function normalizeDbType(raw: string): string {
+  const t = (raw || '').toLowerCase()
+  if (t.includes('character varying') || t === 'varchar') return 'varchar'
+  if (t === 'character' || t === 'char') return 'char'
+  if (t === 'text') return 'text'
+  if (t === 'smallint') return 'int2'
+  if (t === 'integer' || t === 'int') return 'int4'
+  if (t === 'bigint') return 'int8'
+  if (t === 'numeric' || t === 'decimal') return 'numeric'
+  if (t === 'boolean' || t === 'bool') return 'bool'
+  if (t === 'date') return 'date'
+  if (t.includes('without time zone')) return 'timestamp'
+  if (t.includes('with time zone')) return 'timestamptz'
+  if (t === 'jsonb' || t === 'json') return 'jsonb'
+  if (t === 'uuid') return 'uuid'
+  return t
+}
+
+/** 编辑表结构时展示现有字段的列（可编辑类型/长度/非空/默认值/注释） */
+const existingColumnColumns = [
+  { title: '#', key: 'index', width: 40, customRender: ({ index }: { index: number }) => index + 1 },
+  { title: '字段名', key: 'name', width: 130 },
+  { title: '类型', key: 'dataType', width: 110 },
+  { title: '长度/精度', key: 'length', width: 90 },
+  { title: '非空', key: 'nullable', width: 56 },
+  { title: '默认值', key: 'defaultValue', width: 110 },
+  { title: '注释', key: 'comment', width: 150 },
+  { title: '主键', key: 'primaryKey', width: 56 },
+]
+// 勾选是「待删除」的临时态，点删除按钮后才真正移入 dropColumns
+const pendingDropSelection = ref<string[]>([])
+function onDropColumnChange(keys: readonly (string | number)[]) {
+  pendingDropSelection.value = keys.map(String)
+}
+// 已标记删除的字段禁用再次勾选
+function onDropCheckboxProps(record: { name: string }) {
+  return { disabled: tableForm.dropColumns.includes(record.name) }
+}
+function confirmDropColumns() {
+  const set = new Set([...tableForm.dropColumns, ...pendingDropSelection.value])
+  tableForm.dropColumns = [...set]
+  pendingDropSelection.value = []
+}
+
+/** 现有字段进入编辑态：从详情字段复制一份可编辑副本 */
+function initExistingFields() {
+  const fields: EditableField[] = (detail.value?.columns || []).map((c: ColumnItem) => {
+    const dtype = normalizeDbType(c.dataType)
+    let length = ''
+    if (dtype === 'numeric' && c.precision != null) {
+      length = c.scale != null ? `${c.precision},${c.scale}` : String(c.precision)
+    } else if (c.maxLength != null) {
+      length = String(c.maxLength)
+    }
+    return {
+      name: c.name, dataType: dtype, length,
+      nullable: !!c.nullable, defaultValue: c.defaultValue || '', comment: c.comment || '',
+      primaryKey: !!c.primaryKey, autoIncrement: !!c.autoIncrement,
+    }
+  })
+  existingFields.value = fields
+  originalFields.value = fields.map((f) => ({
+    name: f.name, dataType: f.dataType, length: f.length,
+    nullable: f.nullable, defaultValue: f.defaultValue, comment: f.comment,
+  }))
+  originalPrimaryKeys.value = fields.filter((f) => f.primaryKey).map((f) => f.name)
+}
+
+// ============ 改动高亮（编辑时直观看到改了什么） ============
+const origFieldMap = computed(() => new Map(originalFields.value.map((o) => [o.name, o])))
+/** 字段某属性是否相对原始值变化；prop 为 FieldSnapshot 的键 */
+function fldChanged(name: string, prop: keyof FieldSnapshot): boolean {
+  const o = origFieldMap.value.get(name)
+  if (!o) return false
+  const f = existingFields.value.find((x) => x.name === name)
+  if (!f) return false
+  return (f as unknown as Record<string, unknown>)[prop] !== (o as unknown as Record<string, unknown>)[prop]
+}
+/** 字段原始值（用于 tooltip 显示） */
+function origFld(name: string, prop: keyof FieldSnapshot): string {
+  const o = origFieldMap.value.get(name)
+  if (!o) return ''
+  const v = (o as unknown as Record<string, unknown>)[prop]
+  return prop === 'nullable' ? (v ? '可空' : '非空') : (v === '' || v == null ? '（空）' : String(v))
+}
+/** 主键勾选是否变化 */
+function pkChanged(name: string): boolean {
+  const f = existingFields.value.find((x) => x.name === name)
+  if (!f) return false
+  return f.primaryKey !== originalPrimaryKeys.value.includes(name)
+}
+/** 主键变动才提交目标主键列；未变返回 undefined（后端不动主键） */
+function buildPrimaryKeys(): string[] | undefined {
+  const current = existingFields.value.filter((f) => f.primaryKey && !tableForm.dropColumns.includes(f.name)).map((f) => f.name)
+  const orig = originalPrimaryKeys.value
+  const changed = current.length !== orig.length || current.some((k) => !orig.includes(k))
+  return changed ? current : undefined
+}
+
+/** 对比原始快照，只提交真正变化的属性（未变的属性省略，后端视为不改） */
+function buildModifyColumns(): ModifyColumn[] {
+  const origMap = new Map(originalFields.value.map((o) => [o.name, o]))
+  const mods: ModifyColumn[] = []
+  for (const f of existingFields.value) {
+    if (tableForm.dropColumns.includes(f.name)) continue
+    const o = origMap.get(f.name)
+    if (!o) continue
+    const m: ModifyColumn = { name: f.name }
+    let changed = false
+    // 类型 + 长度/精度视为一组变化
+    if (f.dataType !== o.dataType || f.length !== o.length) {
+      m.dataType = f.dataType
+      if (f.dataType === 'numeric') {
+        const parts = (f.length || '').split(',').map((x) => Number(x.trim())).filter((n) => !isNaN(n))
+        m.precision = parts[0] ?? null
+        m.scale = parts[1] ?? null
+      } else {
+        m.length = f.length ? Number(f.length) : null
+      }
+      changed = true
+    }
+    if (f.nullable !== o.nullable) { m.nullable = f.nullable; changed = true }
+    if (f.defaultValue !== o.defaultValue) { m.defaultValue = f.defaultValue; changed = true }
+    if (f.comment !== o.comment) { m.comment = f.comment; changed = true }
+    if (changed) mods.push(m)
+  }
+  return mods
+}
+
 const indexColumns = [
   { title: '索引名', key: 'name', width: 220 },
   { title: '类型', key: 'unique', width: 100 },
@@ -544,14 +973,26 @@ async function submitSchema() {
 type TableMode = 'create' | 'edit'
 const tableModalVisible = ref(false)
 const tableMode = ref<TableMode>('create')
+/** 编辑模式 Tab：columns=字段，indexes=索引，fk=外键 */
+const editTab = ref('columns')
+type FkFormItem = { name: string; columns: string; refSchema: string; refTable: string; refColumns: string; onDelete: string; onUpdate: string }
+const fkRuleOptions = [
+  { label: 'NO ACTION', value: 'NO ACTION' }, { label: 'RESTRICT', value: 'RESTRICT' },
+  { label: 'CASCADE', value: 'CASCADE' }, { label: 'SET NULL', value: 'SET NULL' },
+  { label: 'SET DEFAULT', value: 'SET DEFAULT' },
+]
+function newForeignKey(): FkFormItem {
+  return { name: '', columns: '', refSchema: 'public', refTable: '', refColumns: 'id', onDelete: 'NO ACTION', onUpdate: 'NO ACTION' }
+}
 const tableForm = reactive({
   tableName: '',
   comment: '',
-  commentChanged: false,
   columns: [] as ColumnDef[],
   indexes: [] as IndexDef[],
+  foreignKeys: [] as FkFormItem[],
   dropColumns: [] as string[],
   dropIndexes: [] as string[],
+  dropForeignKeys: [] as string[],
 })
 // 索引字段用字符串编辑，单独维护，提交时拆分
 const idxColumnsModel = reactive<Record<number, string>>({})
@@ -579,8 +1020,15 @@ function auditLabel(name: string): string {
   return preset.dataType
 }
 
+let columnUidSeq = 0
+function nextColumnUid() {
+  columnUidSeq += 1
+  return `col-${Date.now()}-${columnUidSeq}`
+}
+
 function newColumn(): ColumnDef {
   return {
+    __uid: nextColumnUid(),
     name: '', dataType: 'varchar', length: 64, precision: null, scale: null,
     nullable: true, primaryKey: false, autoIncrement: false, defaultValue: '', comment: '',
   }
@@ -593,13 +1041,88 @@ function needsParam(type: string) {
   return ['varchar', 'char', 'numeric'].includes(type)
 }
 
+/** 下拉挂到 body，避免被弹窗/表格的 overflow 裁剪导致显示不全 */
+function popupToBody() { return document.body }
+
+/** 默认值快捷选项：按字段类型给出常用值，仍可直接输入任意表达式 */
+function defaultValueOptions(type: string): Array<{ value: string; label: string }> {
+  const t = (type || '').toLowerCase()
+  const opts: Array<{ value: string; label: string }> = [
+    { value: "''", label: '空字符串  \'\'' },
+    { value: "' '", label: '空格  \' \'' },
+  ]
+  if (['int2', 'int4', 'int8', 'smallint', 'integer', 'bigint', 'numeric'].includes(t)) {
+    opts.push({ value: '0', label: '数字 0' })
+  }
+  if (t === 'bool') {
+    opts.push({ value: 'false', label: 'false' }, { value: 'true', label: 'true' })
+  }
+  if (['date', 'timestamp', 'timestamptz'].includes(t)) {
+    opts.push({ value: 'now()', label: '当前时间 now()' })
+  }
+  if (t === 'uuid') {
+    opts.push({ value: 'gen_random_uuid()', label: 'UUID  gen_random_uuid()' })
+  }
+  return opts
+}
+
 /** PostgreSQL 只有整数类型支持自增（IDENTITY） */
 const INTEGER_TYPES = ['int2', 'int4', 'int8', 'smallint', 'integer', 'bigint']
 function supportsAutoIncrement(type: string) {
   return INTEGER_TYPES.includes((type || '').toLowerCase())
 }
 
-/** 字段类型改为非整数时，自动取消自增（PG 自增列仅支持整数类型） */
+type PkStrategy = 'none' | 'identity' | 'uuid'
+
+/** 从字段当前状态反推主键生成策略（不加冗余字段） */
+function pkStrategyOf(col: ColumnDef): PkStrategy {
+  if (col.autoIncrement) return 'identity'
+  if ((col.defaultValue || '').toLowerCase().includes('gen_random_uuid')) return 'uuid'
+  return 'none'
+}
+
+/** 选择主键生成策略：自动配好类型/默认值/自增/非空 */
+function onPkStrategyChange(col: ColumnDef, strategy: string) {
+  if (strategy === 'identity') {
+    // 自增仅支持整数类型；非整数自动切 int8
+    if (!supportsAutoIncrement(col.dataType)) col.dataType = 'int8'
+    col.autoIncrement = true
+    col.defaultValue = ''
+    col.nullable = false
+  } else if (strategy === 'uuid') {
+    // UUID 用 PG 原生 uuid 类型 + gen_random_uuid()，最规范
+    col.dataType = 'uuid'
+    col.length = null
+    col.precision = null
+    col.scale = null
+    col.autoIncrement = false
+    col.defaultValue = 'gen_random_uuid()'
+    col.nullable = false
+  } else {
+    col.autoIncrement = false
+    if ((col.defaultValue || '').toLowerCase().includes('gen_random_uuid')) col.defaultValue = ''
+  }
+}
+
+/** 勾选主键则强制非空；取消主键则清掉生成策略 */
+function onPrimaryKeyChange(col: ColumnDef) {
+  if (col.primaryKey) {
+    col.nullable = false
+  } else if (pkStrategyOf(col) !== 'none') {
+    onPkStrategyChange(col, 'none')
+  }
+}
+
+/** checked=true 表示勾选「非空」-> nullable=false；取消非空时若为主键则取消主键 */
+function onNotNullChange(col: ColumnDef, checked: boolean) {
+  col.nullable = !checked
+  if (!checked && col.primaryKey) {
+    col.primaryKey = false
+    if (pkStrategyOf(col) !== 'none') onPkStrategyChange(col, 'none')
+  }
+}
+
+/** 手动改类型时：自增列改成非整数则取消自增 */
 function onColumnTypeChange(col: ColumnDef) {
   if (col.autoIncrement && !supportsAutoIncrement(col.dataType)) {
     col.autoIncrement = false
@@ -610,7 +1133,6 @@ function openCreateTable() {
   tableMode.value = 'create'
   tableForm.tableName = ''
   tableForm.comment = ''
-  tableForm.commentChanged = false
   tableForm.columns = [newColumn()]
   tableForm.columns[0].primaryKey = true
   tableForm.columns[0].nullable = false
@@ -620,6 +1142,9 @@ function openCreateTable() {
   tableForm.indexes = []
   tableForm.dropColumns = []
   tableForm.dropIndexes = []
+  tableForm.foreignKeys = []
+  tableForm.dropForeignKeys = []
+  pendingDropSelection.value = []
   Object.keys(idxColumnsModel).forEach((k) => delete idxColumnsModel[Number(k)])
   loadAuditPresets()
   tableModalVisible.value = true
@@ -627,14 +1152,20 @@ function openCreateTable() {
 
 function openEditTable() {
   if (!detail.value) return
+  editTab.value = 'columns'
   tableMode.value = 'edit'
+  originalTableName.value = detail.value.tableName
   tableForm.tableName = detail.value.tableName
+  originalComment.value = detail.value.comment || ''
   tableForm.comment = detail.value.comment || ''
-  tableForm.commentChanged = false
   tableForm.columns = []
   tableForm.indexes = []
   tableForm.dropColumns = []
   tableForm.dropIndexes = []
+  tableForm.foreignKeys = []
+  tableForm.dropForeignKeys = []
+  pendingDropSelection.value = []
+  initExistingFields()
   Object.keys(idxColumnsModel).forEach((k) => delete idxColumnsModel[Number(k)])
   tableModalVisible.value = true
 }
@@ -644,6 +1175,12 @@ function addColumn() {
 }
 function removeColumn(idx: number) {
   tableForm.columns.splice(idx, 1)
+}
+function moveColumn(idx: number, delta: number) {
+  const target = idx + delta
+  if (target < 0 || target >= tableForm.columns.length) return
+  const list = tableForm.columns
+  ;[list[idx], list[target]] = [list[target], list[idx]]
 }
 function addIndex() {
   const i = tableForm.indexes.length
@@ -656,6 +1193,25 @@ function removeIndex(i: number) {
   tableForm.indexes.forEach((_, j) => { rest[j] = idxColumnsModel[j > i ? j + 1 : j] || '' })
   Object.keys(idxColumnsModel).forEach((k) => delete idxColumnsModel[Number(k)])
   Object.assign(idxColumnsModel, rest)
+}
+function addForeignKey() { tableForm.foreignKeys.push(newForeignKey()) }
+function removeForeignKey(i: number) { tableForm.foreignKeys.splice(i, 1) }
+
+/** 组装新增外键：约束名为空时按表名+列生成默认值（PG 的 ADD CONSTRAINT 必须有名字） */
+function buildForeignKeys() {
+  return tableForm.foreignKeys.map((fk) => {
+    const cols = fk.columns.trim()
+    const name = fk.name.trim() || `fk_${tableForm.tableName}_${cols.replace(/[^A-Za-z0-9_]+/g, '_')}`
+    return {
+      name,
+      columns: cols,
+      refSchema: fk.refSchema.trim() || 'public',
+      refTable: fk.refTable.trim(),
+      refColumns: fk.refColumns.trim() || 'id',
+      onDelete: fk.onDelete,
+      onUpdate: fk.onUpdate,
+    }
+  })
 }
 
 // ---- 粘贴 SQL 解析 ----
@@ -696,6 +1252,7 @@ async function doImportSql() {
         length = c.length
       }
       return {
+        __uid: nextColumnUid(),
         name: c.name,
         dataType: c.dataType,
         length,
@@ -731,7 +1288,8 @@ async function doImportSql() {
 /** 把索引字段字符串拆成数组，并把长度/精度字符串拆成 number */
 function buildColumns(): ColumnDef[] {
   const cols = tableForm.columns.map((c) => {
-    const col: ColumnDef = { ...c }
+    const { __uid, ...rest } = c
+    const col: ColumnDef = { ...rest }
     if (typeof c.length === 'string') {
       const parts = (c.length as unknown as string).split(',').map((x) => Number(x.trim())).filter((n) => !isNaN(n))
       if (c.dataType === 'numeric') {
@@ -785,22 +1343,27 @@ async function submitTablePreview() {
       }
       const { data } = await previewCreateTable(payload)
       pendingCreate = payload
-      pendingAlter = null
+      pendingAlter = null; pendingDrop = null
       applyPreview(data.result ?? data.data ?? null)
     } else {
       const payload: AlterTablePayload = {
         schema: currentSchema.value,
-        tableName: tableForm.tableName,
+        tableName: originalTableName.value,
+        newTableName: tableForm.tableName !== originalTableName.value ? tableForm.tableName : undefined,
         comment: tableForm.comment,
-        commentChanged: tableForm.commentChanged,
+        commentChanged: tableForm.comment !== originalComment.value,
         addColumns: buildColumns(),
+        modifyColumns: buildModifyColumns(),
+        primaryKeys: buildPrimaryKeys(),
         dropColumns: [...tableForm.dropColumns],
         addIndexes: buildIndexes(),
         dropIndexes: [...tableForm.dropIndexes],
+        addForeignKeys: buildForeignKeys(),
+        dropForeignKeys: [...tableForm.dropForeignKeys],
       }
       const { data } = await previewAlterTable(payload)
       pendingAlter = payload
-      pendingCreate = null
+      pendingCreate = null; pendingDrop = null
       applyPreview(data.result ?? data.data ?? null)
     }
   } catch (e) {
@@ -814,6 +1377,43 @@ const preview = ref<SqlPreview | null>(null)
 const executing = ref(false)
 let pendingCreate: CreateTablePayload | null = null
 let pendingAlter: AlterTablePayload | null = null
+let pendingDrop: TableOpPayload | null = null
+
+/** 打开编辑弹窗时的原始表名，用于判断改名与提示 */
+const originalTableName = ref('')
+/** 打开编辑弹窗时的原始表注释，用于判断注释是否被改动（含清空） */
+const originalComment = ref('')
+
+// ---- 表注释编辑弹窗（支持多行） ----
+const commentModalVisible = ref(false)
+const commentDraft = ref('')
+/** 表单里只读展示的注释摘要：换行显示为 ↵，多行为空则显示空提示 */
+/** 把多行注释压成单行摘要（换行/制表替换为空格并折叠） */
+function oneLine(text: string | null | undefined): string {
+  return (text || '').replace(/[\r\n\t]+/g, ' ').trim()
+}
+const commentSummary = computed(() => {
+  if (!tableForm.comment) return ''
+  return tableForm.comment.replace(/\r/g, '').replace(/\n/g, ' ↵ ')
+})
+function openCommentModal() {
+  commentDraft.value = tableForm.comment || ''
+  commentModalVisible.value = true
+}
+function confirmComment() {
+  tableForm.comment = commentDraft.value
+  commentModalVisible.value = false
+}
+
+async function requestDrop(item: TableItem) {
+  try {
+    const payload: TableOpPayload = { schema: currentSchema.value, table: item.tableName }
+    const { data } = await previewDropTable(payload)
+    pendingDrop = payload
+    pendingCreate = null; pendingAlter = null
+    applyPreview(data.result ?? data.data ?? null)
+  } catch (e) { message.error('预览失败：' + (e as Error).message) }
+}
 
 function applyPreview(data: SqlPreview | null) {
   if (!data) {
@@ -825,8 +1425,21 @@ function applyPreview(data: SqlPreview | null) {
   previewVisible.value = true
 }
 
+/** 预览弹窗点「返回修改」：重新打开编辑弹窗，tableForm 保持用户上次的修改原样 */
+function onBackToEdit() {
+  previewVisible.value = false
+  tableModalVisible.value = true
+}
+
 function confirmExecute() {
-  const danger = (pendingAlter?.dropColumns?.length || 0) > 0 || (pendingAlter?.dropIndexes?.length || 0) > 0
+  const renamed = !!pendingAlter?.newTableName
+  // 删除表 / 表改名 / 删字段索引 都视为危险操作，执行前弹醒目的红色警告
+  const danger = (pendingAlter?.dropColumns?.length || 0) > 0
+          || (pendingAlter?.dropIndexes?.length || 0) > 0
+          || (pendingAlter?.dropForeignKeys?.length || 0) > 0
+          || pendingAlter?.primaryKeys != null
+          || renamed
+          || !!pendingDrop
   const doIt = async () => {
     executing.value = true
     try {
@@ -835,12 +1448,19 @@ function confirmExecute() {
         message.success('建表成功')
       } else if (pendingAlter) {
         await alterTable(pendingAlter)
-        message.success('表结构更新成功')
+        message.success(renamed ? '表结构与改名已保存' : '表结构更新成功')
+      } else if (pendingDrop) {
+        await dropTable(pendingDrop)
+        message.success('表已删除')
+        if (detail.value && detail.value.tableName === pendingDrop.table) clearDetail()
       }
       previewVisible.value = false
-      await reloadTables()
+      // 建/删/改名都会改变表数量，需连同 schema 统计一起刷新
+      await loadSchemas()
       if (detail.value && pendingAlter) {
-        await selectTable({ tableName: pendingAlter.tableName } as TableItem)
+        // 改名后用新表名重新定位
+        const nextName = pendingAlter.newTableName || pendingAlter.tableName
+        await selectTable({ tableName: nextName } as TableItem)
       }
     } catch (e) {
       message.error('执行失败：' + (e as Error).message)
@@ -849,12 +1469,28 @@ function confirmExecute() {
     }
   }
   if (danger) {
+    let title = '危险操作确认'
+    let content = ''
+    if (pendingDrop) {
+      title = '⚠ 警告：删除数据表不可逆'
+      content = `即将永久删除表「${pendingDrop.schema}.${pendingDrop.table}」及其全部数据，`
+              + '依赖该表的视图/外键也会一并删除，操作不可撤销！请确认已备份。'
+    } else if (renamed) {
+      title = '⚠ 警告：表改名影响依赖对象'
+      content = `即将把表「${pendingAlter?.schema}.${originalTableName.value}」改名为「${pendingAlter?.newTableName}」。`
+              + '改名后，引用旧表名的视图、外键、逻辑菜单数据源可能失效，请确认已同步调整。其他结构变更将一并执行。'
+    } else {
+      title = '⚠ 警告：结构变更不可恢复'
+      content = '该变更包含删除字段/索引/外键或主键重建，可能造成数据不可恢复。请确认已备份后再执行。'
+    }
     Modal.confirm({
-      title: '危险操作确认',
-      content: '该变更包含删除字段/索引，数据不可恢复。确定继续执行吗？',
-      okText: '确定执行',
-      cancelText: '再想想',
+      title: () => h('span', { style: { color: '#dc2626', fontWeight: 700 } }, title),
+      icon: () => h(ExclamationCircleFilled, { style: { color: '#dc2626' } }),
+      content,
+      okText: pendingDrop ? '确认删除' : (renamed ? '确认改名并保存' : '确认执行'),
+      cancelText: '取消',
       okType: 'danger',
+      width: 520,
       onOk: doIt,
     })
   } else {
@@ -987,9 +1623,31 @@ listColumnTypes().then(({ data }) => { columnTypes.value = data.result ?? data.d
 .edit-alert { margin-bottom: 16px; }
 .sec-divider { margin: 12px 0 16px; font-size: 15px; }
 .sec-label { font-size: 14px; color: var(--app-ink); margin-bottom: 10px; font-weight: 600; }
+.field-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
+.field-toolbar .sec-label { margin-bottom: 0; }
+.line-through { text-decoration: line-through; opacity: 0.6; }
+.comment-trigger { cursor: pointer; }
+.comment-trigger input { cursor: pointer; }
+/* 编辑时标记「已改动」的控件：淡黄底 + 橙框，悬浮 tooltip 显示原值 */
+.changed-highlight {
+  background: #fff7e6 !important;
+  border-color: #ffa940 !important;
+  box-shadow: 0 0 0 2px rgba(255, 169, 64, 0.15) !important;
+}
+.changed-highlight:focus,
+.changed-highlight-focused { border-color: #ff7a45 !important; }
+.inline-changed {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 6px;
+  border-radius: 4px;
+  line-height: 1;
+}
 .check-col { display: flex; flex-direction: column; gap: 8px; max-height: 150px; overflow: auto; font-size: 14px; }
 /* 内部表单区滚动，弹窗外层固定不滚（高度留给 :deep 版控制） */
 .table-form { flex: 1; min-height: 0; overflow-y: auto; padding-right: 10px; font-size: 14px; }
+.edit-tabs :deep(.ant-tabs-content-holder) { min-height: 320px; }
+.edit-tabs :deep(.ant-tabs-bar), .edit-tabs :deep(.ant-tabs-nav) { margin-bottom: 12px; }
 .table-form :deep(.ant-form-item-label > label) { font-size: 14px; }
 .table-form :deep(.ant-input),
 .table-form :deep(.ant-select-selection-item),
@@ -997,11 +1655,18 @@ listColumnTypes().then(({ data }) => { columnTypes.value = data.result ?? data.d
 .col-editor { border: 1px solid var(--app-line); border-radius: 8px; padding: 14px; }
 .col-head, .col-row {
   display: grid;
-  grid-template-columns: 1.1fr 1fr 1fr 56px 56px 56px 1fr 1fr 40px;
+  /* 手柄 | 字段名 | 类型 | 长度/精度 | 非空 | 主键 | 主键生成(下拉需较宽) | 默认值 | 描述 | 操作 */
+  grid-template-columns: 20px 1.1fr 1fr 1fr 48px 48px 112px 1fr 1fr 88px;
   gap: 10px; align-items: center; margin-bottom: 10px;
 }
 .col-head { font-size: 13px; color: var(--app-muted); font-weight: 600; }
 .idx-head, .idx-row { grid-template-columns: 1.2fr 1.6fr 72px 1fr 40px; }
+.fk-editor-item { border: 1px solid var(--app-line); border-radius: 8px; padding: 10px; margin-bottom: 10px; }
+.fk-row2 { margin-top: 8px; }
+.drag-handle { cursor: grab; color: var(--app-muted); display: inline-flex; align-items: center; justify-content: center; font-size: 15px; user-select: none; }
+.drag-handle:active { cursor: grabbing; }
+.col-ghost { opacity: 0.4; background: var(--app-primary-soft); border-radius: 6px; }
+.col-actions { display: inline-flex; align-items: center; gap: 0; white-space: nowrap; }
 .add-row { width: 100%; margin-top: 8px; height: 36px; font-size: 14px; }
 .type-hint { color: var(--app-muted); font-size: 13px; margin-top: 12px; }
 .audit-box { border: 1px solid var(--app-line); border-radius: 8px; padding: 14px; margin-top: 16px; }
@@ -1012,7 +1677,6 @@ listColumnTypes().then(({ data }) => { columnTypes.value = data.result ?? data.d
 .preview-label { font-size: 13px; font-weight: 600; margin: 10px 0 6px; }
 .preview-alert { margin-bottom: 12px; }
 .preview-footer { display: flex; align-items: center; gap: 12px; margin-top: 10px; }
-.comment-check { margin-top: 6px; font-size: 12px; color: var(--app-muted); }
 </style>
 
 <!-- 建表弹窗被 teleport 到 body，需非 scoped 样式按类名精确控制：外层固定、仅表单区滚动 -->
@@ -1049,5 +1713,12 @@ listColumnTypes().then(({ data }) => { columnTypes.value = data.result ?? data.d
   flex: 1;
   min-height: 0;
   overflow-y: auto;
+}
+/* 默认值快捷下拉：挂到 body 后独立宽度，完整显示选项文字 */
+.default-value-dropdown .ant-select-item-option-content {
+  white-space: nowrap;
+}
+.default-value-dropdown.ant-select-dropdown {
+  min-width: 180px;
 }
 </style>

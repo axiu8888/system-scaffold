@@ -171,7 +171,7 @@ com.hsrg.system.modules.<域>/
   dto/   # 可选
 ```
 
-当前域：`system`、`recycle`、`quartz`、`patient`（web-front 业务表用 `hs_` 前缀，后台表用 `sys_` 前缀）、`dyntable`（动态数据表管理）。
+当前域：`system`、`recycle`、`quartz`、`patient`（web-front 业务表用 `hs_` 前缀，后台表用 `sys_` 前缀）、`dyntable`（动态数据表管理）、`logicmenu`（配置驱动的通用 CRUD 逻辑菜单）。
 
 ## 动态数据表管理
 
@@ -239,6 +239,10 @@ service、Controller、前端均无需改动。
 | POST | `/sys/dyntable/table` | 创建表 |
 | POST | `/sys/dyntable/table/alter/preview` | 预览改表 SQL（含回滚） |
 | PUT | `/sys/dyntable/table` | 编辑表结构 |
+| POST | `/sys/dyntable/table/drop/preview` | 预览删除表（含反推的回滚建表 SQL） |
+| DELETE | `/sys/dyntable/table` | 删除表（危险操作，级联，事务内执行） |
+| POST | `/sys/dyntable/table/rename/preview` | 预览表改名（含回滚 SQL） |
+| PUT | `/sys/dyntable/table/rename` | 表改名（事务内执行） |
 
 ### 新建表默认字段
 
@@ -277,3 +281,60 @@ Tab 类型的 `url` 字段存「父页面路径 + `?tab=<key>`」：在菜单管
 ### 后续阶段（规划，未实现）
 
 DDL 变更审计表（谁在何时执行了什么 DDL）、建表前自动物理备份、多数据库方言（MySQL 等，按上文方言抽象扩展）。
+
+## 逻辑菜单（配置驱动的通用 CRUD 列表）
+
+逻辑菜单是「菜单管理」里的一种菜单类型（`menu_type='logic'`），不是独立入口：**在「系统管理 → 菜单管理」新建菜单时选「逻辑菜单」类型，菜单本体（名称/图标/父级/排序/归属端/授权）和「数据配置」在同一个弹窗里一起配置**。菜单本体存 `sys_permission`，数据配置存 `sys_logic_menu`，通过 `menu_id` 关联。这样逻辑菜单的顺序、父子层级、授权与普适菜单完全一致，不再有独立的「逻辑菜单管理」入口。
+
+### 数据模型
+
+| 表 | 说明 |
+|---|---|
+| `sys_permission` | 菜单本体（所有菜单共用）：logic 类型的 `component='logic/LogicDataView'`、`url='/logic/{code}'`、`perms='sys:logic:{code}'` |
+| `sys_logic_menu` | 数据配置：`menu_id`(关联菜单本体) / `code` / `table_schema` / `table_name` / `pk_column` / `status` |
+| `sys_logic_menu_column` | 列显示配置：字段/表头名/宽度/渲染类型(text/number/date/datetime/dict/relation/image/tag)/字典码/关联ID |
+| `sys_logic_menu_query` | 搜索配置：字段/控件(input/select/date/date-range)/匹配方式(like/eq/gt/gte/lt/lte/range)/字典码 |
+| `sys_logic_menu_relation` | 关联配置：本表外键字段 → 关联表.键.显示字段（列表 JOIN 显示名称、编辑用下拉） |
+
+菜单类型字典 `menu_type` 含 `logic` 项；原独立菜单 p13 已删除。
+
+### 配置流程（菜单管理页）
+
+1. 「菜单管理 → 新增菜单」，类型选「逻辑菜单」→ 填名称/图标/父级/排序/归属端（web/admin/both→RBAC target_app）。
+2. 弹窗下方出现「数据配置」区（`components/LogicDataConfig.vue`，4 步）：数据源（编码/schema/表/主键）→ 显示列 → 搜索条件 → 关联配置。
+3. 保存：`SysPermissionController.add/edit` 存菜单本体（add 返回新 id）→ 前端用 code 生成 url/perms → 调 `/sys/logicMenu/configByMenuId` 存数据配置。
+4. 删除 logic 菜单：`PermissionServiceImpl.delete` 级联调用 `logicMenuService.deleteByMenuId` 清理配置。
+
+**配置接口** `/sys/logicMenu`：
+
+| 方法 | 路径 | 说明 |
+|---|---|---|
+| GET | `/configByMenuId?menuId=` | 按菜单本体ID取配置（含列/搜索/关联；null 表示未配置） |
+| POST | `/configByMenuId` | 保存配置（菜单管理页联动，整体覆盖子表，事务） |
+| GET | `/configByCode?code=` | 渲染页读取启用配置 |
+| GET/PUT | `/publicSource` | public 数据源开关查询/切换（仅超管可切，按钮在菜单管理页工具栏） |
+
+### 关键约定
+
+- **职责分离**：菜单本体（名称/图标/父级/排序/归属端/授权）归 `sys_permission` + 菜单管理；数据配置（数据源/列/搜索/关联）归 `sys_logic_menu` + 数据配置区。
+- **数据源安全**：`requireTableAllowed` 校验 schema/表标识符合法、表存在；`public` 作为数据源默认关闭，仅超管可通过 `publicSource` 开关开启。
+- **字典复用**：渲染类型 `dict`、搜索控件 `select` 直接复用 `sys_dict`。
+- **关联 id**：关联记录 id 由前端生成，保存时沿用，供列的 `relation_id` 引用不失效。
+
+### 通用数据引擎与渲染
+
+通用数据接口 `/sys/logicData`（挂 `@AopWebPointCut` 审计）：
+
+| 方法 | 路径 | 说明 |
+|---|---|---|
+| POST | `/list` | 分页查询（动态 SQL + 搜索 + 关联 JOIN + 排序） |
+| POST | `/get` | 按主键查一条 |
+| POST | `/add` / PUT `/edit` | 新增 / 编辑（字段白名单） |
+| DELETE | `/delete` / `/deleteBatch` | 删除 / 批量删 |
+| GET | `/relationOptions` | 关联字段下拉（key/display） |
+
+**动态 SQL 安全模型**：表名/列名运行时确定，`LogicDataMapper` 用 `${sql}`（同 `DynTableMapper.executeDdl`）；service 层生成 SQL 时——标识符正则校验 `^[A-Za-z_][A-Za-z0-9_]*$`、值安全转义（字符串禁 `;`/`--`/`/*`、单引号翻倍、数字布尔直写、null→NULL）、写字段走配置白名单。关联用 `LEFT JOIN` 别名 `r0/r1...`，显示列取别名 `列名__label`。字典/关联渲染由前端按列配置完成。
+
+**通用列表组件**：`views/logic/LogicDataView.vue`（admin + web-front 各一份）。动态渲染搜索表单（input/select/date/date-range）、表格列（text/number/date/dict/relation）、增删改弹窗（关联字段用下拉）。web-front 通过 `router/index.ts` 的通配路由 `logic/:code` 承载；admin 由动态路由生成器按 component 解析。
+
+**注意**：web-front 新增了精简 `api/dict.ts`（复用后端 `/sys/dict/getDictItems/{code}`）供字典渲染。

@@ -1,8 +1,8 @@
-package com.hsrg.system.modules.patient.service;
+package com.hsrg.system.modules.biz.patient.service;
 
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.hsrg.system.modules.patient.entity.HsPatient;
+import com.hsrg.system.modules.biz.patient.entity.HsPatient;
 
 import java.util.List;
 

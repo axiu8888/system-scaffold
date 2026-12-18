@@ -13,6 +13,7 @@ import com.hsrg.system.modules.system.entity.SysPermissionDataRule;
 import com.hsrg.system.modules.system.entity.SysRolePermission;
 import com.hsrg.system.modules.system.mapper.SysOrgPermissionMapper;
 import com.hsrg.system.modules.system.mapper.SysPermissionDataRuleMapper;
+import com.hsrg.system.modules.logicmenu.service.LogicMenuService;
 import com.hsrg.system.modules.system.mapper.SysPermissionMapper;
 import com.hsrg.system.modules.system.mapper.SysRolePermissionMapper;
 import com.hsrg.system.modules.system.service.PermissionService;
@@ -31,15 +32,19 @@ public class PermissionServiceImpl implements PermissionService {
 
     private final SysPermissionMapper permissionMapper;
     private final SysRolePermissionMapper rolePermissionMapper;
+    private final SysOrgRolePermissionMapper orgRolePermissionMapper;
     private final SysOrgPermissionMapper orgPermissionMapper;
     private final SysPermissionDataRuleMapper dataRuleMapper;
     private final RecycleService recycleService;
+    private final LogicMenuService logicMenuService;
 
     /** 菜单类型（字典 menu_type）：语义化字符串，见 docs/rbac-design-v2.md */
     private static final String MENU_TYPE_CATALOG = "catalog";
     private static final String MENU_TYPE_MENU = "menu";
     private static final String MENU_TYPE_BUTTON = "button";
     private static final String MENU_TYPE_TAB = "tab";
+    private static final String MENU_TYPE_LOGIC = "logic";
+    private static final String MENU_TYPE_TABGROUP = "tabgroup";
 
     /** 判断权限项是否为指定菜单类型之一 */
     private boolean isMenuType(SysPermission p, String... types) {
@@ -74,13 +79,13 @@ public class PermissionServiceImpl implements PermissionService {
                 }
             }
         }
-        // 按归属端裁剪，再按元素类型分流：菜单/Tab 进菜单树，按钮/Tab 进权限码
+        // 按归属端裁剪，再按元素类型分流：菜单/Tab/逻辑菜单 进菜单树，按钮/Tab/逻辑菜单 进权限码
         permissions = filterByTargetApp(permissions, targetApp);
         List<SysPermission> menus = permissions.stream()
-                .filter(p -> isMenuType(p, MENU_TYPE_CATALOG, MENU_TYPE_MENU, MENU_TYPE_TAB))
+                .filter(p -> isMenuType(p, MENU_TYPE_CATALOG, MENU_TYPE_MENU, MENU_TYPE_TAB, MENU_TYPE_LOGIC, MENU_TYPE_TABGROUP))
                 .collect(Collectors.toList());
         List<Map<String, Object>> auth = permissions.stream()
-                .filter(p -> isMenuType(p, MENU_TYPE_BUTTON, MENU_TYPE_TAB))
+                .filter(p -> isMenuType(p, MENU_TYPE_BUTTON, MENU_TYPE_TAB, MENU_TYPE_LOGIC))
                 .filter(p -> StringUtils.hasText(p.getPerms()))
                 .map(p -> {
                     Map<String, Object> m = new LinkedHashMap<>();
@@ -160,9 +165,42 @@ public class PermissionServiceImpl implements PermissionService {
             throw new BizException("请先删除子菜单");
         }
         String group = IdUtils.simpleUuid();
+        // 逻辑菜单：把数据配置一并存入回收站（同 cascadeGroup），恢复时连同菜单一起还原
+        var logicCfg = MENU_TYPE_LOGIC.equals(permission.getMenuType())
+                ? logicMenuService.getByMenuId(id) : null;
+        if (MENU_TYPE_LOGIC.equals(permission.getMenuType())) {
+            logicMenuService.deleteByMenuId(id);
+        }
         recycleService.moveToRecycle("sys_permission", permission.getId(), permission.getName(),
                 null, group, permission);
+        if (logicCfg != null && logicCfg.getMenu() != null) {
+            recycleService.moveToRecycle("sys_logic_menu", logicCfg.getMenu().getId(),
+                    permission.getName() + "（数据配置）", null, group, logicCfg.getMenu());
+            if (logicCfg.getColumns() != null) {
+                for (var col : logicCfg.getColumns()) {
+                    recycleService.moveToRecycle("sys_logic_menu_column", col.getId(),
+                            col.getLabel(), null, group, col);
+                }
+            }
+            if (logicCfg.getQueries() != null) {
+                for (var q : logicCfg.getQueries()) {
+                    recycleService.moveToRecycle("sys_logic_menu_query", q.getId(),
+                            q.getLabel(), null, group, q);
+                }
+            }
+        }
         permissionMapper.deleteById(id);
+        // 清理挂在该菜单上的授权/规则，避免菜单删除后权限记录残留（重建同 code 菜单时权限"复活"）
+        cleanPermissionRefs(id);
+    }
+
+    /** 物理清理菜单关联的角色授权、机构角色授权、数据规则 */
+    private void cleanPermissionRefs(String permissionId) {
+        rolePermissionMapper.delete(new LambdaQueryWrapper<SysRolePermission>()
+                .eq(SysRolePermission::getPermissionId, permissionId));
+        orgRolePermissionMapper.delete(new LambdaQueryWrapper<SysOrgRolePermission>()
+                .eq(SysOrgRolePermission::getPermissionId, permissionId));
+        dataRuleMapper.deleteByPermissionIdPhysical(permissionId);
     }
 
     @Override
@@ -344,7 +382,12 @@ public class PermissionServiceImpl implements PermissionService {
                 m.put("path", "/iframe/" + p.getId());
                 m.put("component", "system/Iframe");
             } else {
-                m.put("path", rawUrl);
+                // Tab 容器：路径由系统统一为 /tab-group/{id}，与前端静态路由/动态生成约定一致
+                if (MENU_TYPE_TABGROUP.equals(p.getMenuType())) {
+                    m.put("path", "/tab-group/" + p.getId());
+                } else {
+                    m.put("path", rawUrl);
+                }
                 m.put("component", normalizeComponent(p.getComponent()));
             }
             m.put("redirect", p.getRedirect());
@@ -368,6 +411,28 @@ public class PermissionServiceImpl implements PermissionService {
             }
             if (external && httpUrl) {
                 meta.put("link", rawUrl);
+            }
+            // Tab 容器：把子菜单整理成 tabs 元数据供前端 TabGroupView 渲染（逻辑菜单带 code，普通页带 component）
+            if (MENU_TYPE_TABGROUP.equals(p.getMenuType()) && p.getChildren() != null) {
+                List<Map<String, Object>> tabs = new ArrayList<>();
+                for (SysPermission child : p.getChildren()) {
+                    if (!Boolean.TRUE.equals(child.getStatus()) && child.getStatus() != null) continue;
+                    Map<String, Object> tab = new LinkedHashMap<>();
+                    tab.put("id", child.getId());
+                    tab.put("key", child.getId());
+                    tab.put("title", child.getName());
+                    tab.put("elementType", child.getMenuType());
+                    tab.put("perms", child.getPerms());
+                    String childUrl = StringUtils.hasText(child.getUrl()) ? child.getUrl() : "";
+                    String childComp = normalizeComponent(child.getComponent());
+                    tab.put("component", childComp);
+                    // 逻辑菜单：从 /logic/{code} 解析 code
+                    if (MENU_TYPE_LOGIC.equals(child.getMenuType()) && childUrl.startsWith("/logic/")) {
+                        tab.put("code", childUrl.substring("/logic/".length()));
+                    }
+                    tabs.add(tab);
+                }
+                meta.put("tabs", tabs);
             }
             m.put("meta", meta);
             if (p.getChildren() != null && !p.getChildren().isEmpty()) {

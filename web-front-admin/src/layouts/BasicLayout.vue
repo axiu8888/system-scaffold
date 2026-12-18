@@ -87,6 +87,14 @@ const breadcrumbs = computed(() => {
     .filter(Boolean)
 })
 
+// 浏览器标签页标题跟随当前菜单名（动态路由 meta.title 即菜单名，逻辑菜单也是真实名称）。
+// 仅在有标题且非隐藏路由时同步，避免覆盖 filedesk 等自行按文件名设置标题的详情页。
+watch(
+  () => ({ title: route.meta?.title, hidden: route.meta?.hidden }),
+  ({ title, hidden }) => { if (!hidden && title) document.title = String(title) },
+  { immediate: true },
+)
+
 function resolveMenuKey(node: MenuNode): string {
   const raw = String(node.path || (node as { url?: string }).url || '')
   const external = !!(node.internalOrExternal || node.meta?.internalOrExternal || node.meta?.link)
@@ -108,8 +116,8 @@ function toMenuItems(nodes: MenuNode[]): Array<Record<string, unknown>> {
   for (const node of nodes) {
     const type = String(node.meta?.elementType || '')
     if (type === 'tab' || type === 'button') continue
-    // children 是过滤掉 button/tab/隐藏项后的可见子菜单，计数以它为准
-    const children = node.children?.length ? toMenuItems(node.children) : undefined
+    // Tab 容器的 children 是 Tab 页签，在页面内部渲染，不进侧边栏
+    const children = type === 'tabgroup' ? undefined : (node.children?.length ? toMenuItems(node.children) : undefined)
     // 隐藏的一级目录（如系统管理）不出现在侧边栏，子菜单提升到当前层级
     if (isHiddenMenu(node)) {
       if (children?.length) items.push(...children)

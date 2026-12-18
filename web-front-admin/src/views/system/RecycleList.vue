@@ -4,7 +4,7 @@
       <a-tab-pane key="bin" tab="回收站">
         <div class="toolbar">
           <a-space>
-            <a-input v-model:value="tableName" placeholder="表名，如 sys_user（输入即查询）" allow-clear style="width: 200px" />
+            <a-input v-model:value="tableName" placeholder="表名，如 sys_user" allow-clear style="width: 200px" />
             <a-button @click="resetTableName">重置</a-button>
             <a-button :disabled="!selectedRowKeys.length" @click="restoreSelected">还原选中</a-button>
           </a-space>
@@ -82,6 +82,7 @@
       <a-descriptions v-if="snapshotMeta" size="small" bordered :column="2" class="snapshot-meta">
         <a-descriptions-item label="表名">{{ snapshotMeta.tableName || '-' }}</a-descriptions-item>
         <a-descriptions-item label="记录名">{{ snapshotMeta.recordName || '-' }}</a-descriptions-item>
+        <a-descriptions-item label="关联分组">{{ snapshotMeta.cascadeGroup || '-' }}</a-descriptions-item>
         <a-descriptions-item label="记录 ID" :span="2">
           <a-typography-text :copyable="{ text: String(snapshotMeta.recordId || '') }">
             {{ snapshotMeta.recordId || '-' }}
@@ -94,6 +95,7 @@
           <a-radio-group v-model:value="snapshotView" size="small" button-style="solid">
             <a-radio-button value="fields">字段视图</a-radio-button>
             <a-radio-button value="json">JSON</a-radio-button>
+            <a-radio-button value="group">同组明细</a-radio-button>
           </a-radio-group>
           <a-button size="small" type="primary" @click="copySnapshot">复制全部</a-button>
         </a-space>
@@ -111,19 +113,47 @@
           </a-descriptions-item>
         </a-descriptions>
       </div>
-      <pre v-else class="snapshot-json">{{ prettySnapshot }}</pre>
+      <pre v-else-if="snapshotView === 'json'" class="snapshot-json">{{ prettySnapshot }}</pre>
+      <!-- 同组明细：cascadeGroup 关联的全部记录 -->
+      <div v-else class="snapshot-group">
+        <a-spin :spinning="groupLoading">
+          <a-empty v-if="!groupSnapshots.length" description="该记录无关联的同组数据" />
+          <a-collapse v-else :default-active-key="groupSnapshots[0]?.id as string" size="small">
+            <a-collapse-panel
+              v-for="(row, idx) in groupSnapshots"
+              :key="String(row.id ?? idx)"
+              :header="`${row.tableName || '表'} · ${row.recordName || '-'}`"
+            >
+              <a-descriptions size="small" bordered :column="1">
+                <a-descriptions-item label="记录 ID">
+                  <a-typography-text :copyable="{ text: String(row.recordId || '') }">
+                    {{ row.recordId || '-' }}
+                  </a-typography-text>
+                </a-descriptions-item>
+                <a-descriptions-item v-for="[key, val] in snapshotEntriesOf(row)" :key="key" :label="key">
+                  <a-typography-paragraph
+                    :copyable="{ text: formatFieldValue(val) }"
+                    :content="formatFieldValue(val)"
+                    class="field-value"
+                  />
+                </a-descriptions-item>
+              </a-descriptions>
+            </a-collapse-panel>
+          </a-collapse>
+        </a-spin>
+      </div>
     </a-modal>
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, reactive, ref } from 'vue'
+import { computed, onMounted, reactive, ref, watch } from 'vue'
 import { useAutoQuery } from '@/utils/useAutoQuery'
 import { useTabSync } from '@/utils/useTabSync'
 import { useTableScrollY } from '@/utils/useTableScrollY'
 import type { TableColumnsType, TablePaginationConfig } from 'ant-design-vue'
 import { message } from 'ant-design-vue'
-import { listRecycle, restoreRecycle, listArchive, restoreArchive as restoreArchiveApi } from '@/api/recycle'
+import { listRecycle, listSnapshots, restoreRecycle, listArchive, restoreArchive as restoreArchiveApi } from '@/api/recycle'
 import { formatDateTime } from '@/utils/date'
 
 type RecycleRow = Record<string, unknown>
@@ -143,9 +173,36 @@ const selectedRowKeys = ref<string[]>([])
 const archiveSelected = ref<string[]>([])
 
 const snapshotVisible = ref(false)
-const snapshotView = ref<'fields' | 'json'>('fields')
+const snapshotView = ref<'fields' | 'json' | 'group'>('fields')
 const snapshotMeta = ref<RecycleRow | null>(null)
 const snapshotObj = ref<Record<string, unknown> | null>(null)
+// 同组明细：cascadeGroup 关联的全部记录（含列表隐藏的配置子表）
+const groupSnapshots = ref<RecycleRow[]>([])
+const groupLoading = ref(false)
+
+async function loadGroupSnapshots() {
+  const group = snapshotMeta.value?.cascadeGroup
+  if (!group) { message.warning('该记录没有关联分组'); groupSnapshots.value = []; return }
+  groupLoading.value = true
+  try {
+    const { data } = await listSnapshots(String(group))
+    groupSnapshots.value = data.result ?? data.data ?? []
+  } catch (e: unknown) {
+    groupSnapshots.value = []
+    message.error('加载同组明细失败：' + ((e as Error)?.message || '请确认后端已重启'))
+  } finally {
+    groupLoading.value = false
+  }
+}
+// 切到「同组明细」自动加载（watch 比 radio @change 可靠）
+watch(snapshotView, (v) => { if (v === 'group') loadGroupSnapshots() })
+/** 解析某条快照的字段明细 */
+function snapshotEntriesOf(row: RecycleRow): Array<[string, unknown]> {
+  try {
+    const o = typeof row.snapshotJson === 'string' ? JSON.parse(row.snapshotJson) : (row.snapshotJson || {})
+    return o && typeof o === 'object' ? Object.entries(o) : []
+  } catch { return [] }
+}
 
 const pagination = reactive({
   current: 1,
@@ -225,11 +282,17 @@ function openSnapshot(record: RecycleRow) {
   snapshotMeta.value = record
   snapshotObj.value = parseSnapshot(record.snapshotJson)
   snapshotView.value = 'fields'
+  groupSnapshots.value = []
   snapshotVisible.value = true
 }
 
 async function copySnapshot() {
-  const text = prettySnapshot.value
+  // 同组视图复制整组 JSON（含所有明细），其余复制当前记录快照
+  const text = snapshotView.value === 'group'
+    ? JSON.stringify(groupSnapshots.value.map((r) => ({
+        tableName: r.tableName, recordName: r.recordName, recordId: r.recordId, data: parseSnapshot(r.snapshotJson),
+      })), null, 2)
+    : prettySnapshot.value
   try {
     await navigator.clipboard.writeText(text)
     message.success('已复制到剪贴板')
@@ -293,7 +356,11 @@ function onArchiveTableChange(p: TablePaginationConfig) {
 }
 
 async function restoreSelected() {
-  await restoreRecycle({ ids: selectedRowKeys.value })
+  // 逻辑菜单等成组删除的记录：带 cascadeGroup 连同子配置一起还原
+  const groups = binData.value
+    .filter((r) => selectedRowKeys.value.includes(String(r.id)))
+    .map((r) => r.cascadeGroup).filter(Boolean)
+  await restoreRecycle({ ids: selectedRowKeys.value, cascadeGroup: groups[0] as string | undefined })
   message.success('还原成功')
   selectedRowKeys.value = []
   await loadBin()
@@ -328,6 +395,10 @@ onMounted(() => {
   margin-bottom: 12px;
 }
 .snapshot-fields {
+  max-height: 480px;
+  overflow: auto;
+}
+.snapshot-group {
   max-height: 480px;
   overflow: auto;
 }

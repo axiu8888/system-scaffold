@@ -40,6 +40,14 @@ public class RecycleController {
         return R.ok(recycleService.list(page, tableName, orgId, status == null ? 0 : status));
     }
 
+    @Operation(summary = "查看同组明细快照", description = "按 cascadeGroup 返回同组全部记录（含列表隐藏的配置子表）的原始快照")
+    @GetMapping("/snapshots")
+    public R<?> snapshots(
+            @Parameter(description = "级联分组") @RequestParam String cascadeGroup,
+            @Parameter(description = "状态：0 在回收站（默认）") @RequestParam(defaultValue = "0") int status) {
+        return R.ok(recycleService.listByCascadeGroup(cascadeGroup, status));
+    }
+
     @Operation(summary = "从回收站还原", description = "按记录 ID 还原；可指定 cascadeGroup 级联还原")
     @io.swagger.v3.oas.annotations.parameters.RequestBody(description = "还原请求：ids 与可选 cascadeGroup")
     @PostMapping("/restore")

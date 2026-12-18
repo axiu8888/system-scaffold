@@ -8,7 +8,7 @@
               <a-form-item>
                 <a-input
                   v-model:value="dictQuery.keyword"
-                  placeholder="名称 / 编码（输入即查询）"
+                  placeholder="名称 / 编码"
                   allow-clear
                   style="width: 160px"
                 />

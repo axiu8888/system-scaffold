@@ -80,6 +80,7 @@ CREATE TABLE IF NOT EXISTS sys_org (
   memo            varchar(255),
   icon            varchar(255),
   status          smallint     NOT NULL DEFAULT 1,
+  buttons         text,
   del_flag        smallint     NOT NULL DEFAULT 0,
   create_by       varchar(32),
   create_time     timestamptz  NOT NULL DEFAULT now(),
@@ -212,6 +213,80 @@ CREATE TABLE IF NOT EXISTS sys_table_field_preset (
 );
 CREATE UNIQUE INDEX IF NOT EXISTS uk_sys_table_field_preset_name
   ON sys_table_field_preset(column_name) WHERE del_flag = 0;
+
+-- ========== 逻辑菜单配置（4 张表） ==========
+CREATE TABLE IF NOT EXISTS sys_logic_menu (
+  id              varchar(32) PRIMARY KEY,
+  menu_id         varchar(32),
+  code            varchar(64)  NOT NULL,
+  table_schema    varchar(63)  NOT NULL,
+  table_name      varchar(63)  NOT NULL,
+  pk_column       varchar(63)  NOT NULL DEFAULT 'id',
+  status          smallint     NOT NULL DEFAULT 1,
+  del_flag        smallint     NOT NULL DEFAULT 0,
+  create_by       varchar(32),
+  create_time     timestamptz  NOT NULL DEFAULT now(),
+  update_by       varchar(32),
+  update_time     timestamptz
+);
+CREATE UNIQUE INDEX IF NOT EXISTS uk_logic_menu_menuid
+  ON sys_logic_menu(menu_id) WHERE menu_id IS NOT NULL;
+CREATE UNIQUE INDEX IF NOT EXISTS uk_logic_menu_code ON sys_logic_menu(code) WHERE del_flag = 0;
+
+CREATE TABLE IF NOT EXISTS sys_logic_menu_column (
+  id           varchar(32) PRIMARY KEY,
+  menu_id      varchar(32)  NOT NULL,
+  column_name  varchar(63)  NOT NULL,
+  label        varchar(100) NOT NULL,
+  width        integer      DEFAULT 120,
+  align        varchar(16)  DEFAULT 'left',
+  render_type  varchar(24)  NOT NULL DEFAULT 'text',
+  dict_code    varchar(64),
+  relation_id  varchar(32),
+  editable     boolean      NOT NULL DEFAULT false,
+  required     boolean      NOT NULL DEFAULT false,
+  form_widget  varchar(24)  DEFAULT 'input',
+  validate_rule varchar(32),
+  form_max_length int4,
+  custom_options text,
+  default_value varchar(255),
+  value_generate varchar(16) DEFAULT 'none',
+  ref_schema   varchar(63),
+  ref_table    varchar(63),
+  ref_key      varchar(63),
+  ref_display  varchar(63),
+  virtual      boolean      NOT NULL DEFAULT false,
+  ref_column   varchar(63),
+  header_align varchar(16),
+  display_style varchar(16)  DEFAULT 'text',
+  style_config text,
+  visible      boolean      NOT NULL DEFAULT true,
+  sort_no      numeric(10,2) DEFAULT 0,
+  del_flag     smallint     NOT NULL DEFAULT 0,
+  create_by    varchar(32),
+  create_time  timestamptz  NOT NULL DEFAULT now(),
+  update_by    varchar(32),
+  update_time  timestamptz
+);
+CREATE INDEX IF NOT EXISTS idx_logic_menu_column_menu ON sys_logic_menu_column(menu_id);
+
+CREATE TABLE IF NOT EXISTS sys_logic_menu_query (
+  id          varchar(32) PRIMARY KEY,
+  menu_id     varchar(32)  NOT NULL,
+  column_name varchar(63)  NOT NULL,
+  label       varchar(100) NOT NULL,
+  widget      varchar(24)  NOT NULL DEFAULT 'input',
+  match_type  varchar(16)  NOT NULL DEFAULT 'like',
+  dict_code   varchar(64),
+  sort_no     numeric(10,2) DEFAULT 0,
+  del_flag    smallint     NOT NULL DEFAULT 0,
+  create_by   varchar(32),
+  create_time timestamptz  NOT NULL DEFAULT now(),
+  update_by   varchar(32),
+  update_time timestamptz
+);
+CREATE INDEX IF NOT EXISTS idx_logic_menu_query_menu ON sys_logic_menu_query(menu_id);
+
 
 CREATE TABLE IF NOT EXISTS sys_role_permission (
   id              varchar(32)  PRIMARY KEY,
@@ -430,6 +505,8 @@ INSERT INTO sys_dict_item (id, dict_id, item_text, item_value, sort_order, creat
 ('di09menu20000000000000000000001', 'd04menutype00000000000000000001', '按钮', 'button', 3, 'system'),
 ('di10menu30000000000000000000001', 'd04menutype00000000000000000001', 'Tab', 'tab', 4, 'system'),
 ('di11menu100m0000000000000000001', 'd04menutype00000000000000000001', '分组', 'group', 5, 'system'),
+('di15menulog00000000000000000001', 'd04menutype00000000000000000001', '逻辑菜单', 'logic', 6, 'system'),
+('di16menutabg0000000000000000001', 'd04menutype00000000000000000001', 'Tab容器', 'tabgroup', 7, 'system'),
 ('di12sex100000000000000000000001', 'd05sex0000000000000000000000001', '男', '1', 1, 'system'),
 ('di13sex200000000000000000000001', 'd05sex0000000000000000000000001', '女', '2', 2, 'system'),
 ('di14enable100000000000000000001', 'd06enablestatus0000000000000001', '启用', '1', 1, 'system'),
@@ -509,7 +586,7 @@ ON CONFLICT (id) DO NOTHING;
 -- 「新建表默认字段」Tab 元素权限：可单独授权，进 auth 权限码供前端 v-auth 控制显隐，不进侧边栏导航
 INSERT INTO sys_permission (id, parent_id, name, perms, url, menu_type, target_app, is_leaf, is_route, hidden, description, create_by)
 VALUES ('p11fieldpreset000000000000000000', 'p10table000000000000000000000001', '新建表默认字段', 'sys:dyntable:tab:fieldpreset', '/system/database?tab=field-presets', 'tab', 'web_admin', true, false, false, '新建表默认字段 Tab（可单独授权）', 'system'),
-       ('p12datatable00000000000000000000', 'p10table000000000000000000000001', '数据表', 'sys:dyntable:tab:table', '/system/database?tab=tables', 'tab', 'web_admin', true, false, false, '数据表 Tab（可单独授权）', 'system')
+       ('p12datatable00000000000000000000', 'p10table000000000000000000000001', '数据表', 'sys:dyntable:tab:table', '/system/database?tab=tables', 'tab', 'web_admin', true, false, false, '数据表 Tab（可单独授权）', 'system',
 ON CONFLICT (id) DO NOTHING;
 
 -- buttons
@@ -714,6 +791,27 @@ WHERE id = 'p01system0000000000000000000001';
 -- hs_download_key: 文件下载链接
 -- sys_table_field_preset: 建表预设字段配置
 COMMENT ON TABLE public.sys_table_field_preset IS '建表预设字段配置';
+-- sys_logic_menu: 逻辑菜单定义
+COMMENT ON TABLE public.sys_logic_menu IS '逻辑菜单定义';
+COMMENT ON COLUMN public.sys_logic_menu.name IS '菜单显示名称';
+COMMENT ON COLUMN public.sys_logic_menu.code IS '菜单编码';
+COMMENT ON COLUMN public.sys_logic_menu.table_schema IS '数据来源schema';
+COMMENT ON COLUMN public.sys_logic_menu.table_name IS '数据来源表名';
+COMMENT ON COLUMN public.sys_logic_menu.target_app IS '显示位置web/admin/both';
+-- sys_logic_menu_column: 列显示配置
+COMMENT ON TABLE public.sys_logic_menu_column IS '逻辑菜单-列显示配置';
+COMMENT ON COLUMN public.sys_logic_menu_column.column_name IS '物理字段名';
+COMMENT ON COLUMN public.sys_logic_menu_column.label IS '表头显示名';
+COMMENT ON COLUMN public.sys_logic_menu_column.render_type IS '渲染类型';
+COMMENT ON COLUMN public.sys_logic_menu_column.editable IS '是否出现在表单';
+COMMENT ON COLUMN public.sys_logic_menu_column.required IS '表单是否必填';
+COMMENT ON COLUMN public.sys_logic_menu_column.form_widget IS '表单组件类型';
+COMMENT ON COLUMN public.sys_logic_menu_column.validate_rule IS '基本校验规则';
+COMMENT ON COLUMN public.sys_logic_menu_column.form_max_length IS '表单最大长度';
+-- sys_logic_menu_query: 搜索条件配置
+COMMENT ON TABLE public.sys_logic_menu_query IS '逻辑菜单-搜索条件配置';
+COMMENT ON COLUMN public.sys_logic_menu_query.widget IS '控件类型';
+COMMENT ON COLUMN public.sys_logic_menu_query.match_type IS '匹配方式';
 COMMENT ON COLUMN public.sys_table_field_preset.column_name IS '字段名';
 COMMENT ON COLUMN public.sys_table_field_preset.data_type IS '逻辑类型';
 COMMENT ON COLUMN public.sys_table_field_preset.length IS '长度（varchar/char）';

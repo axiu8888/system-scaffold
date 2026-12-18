@@ -175,6 +175,31 @@ public class PreviewController {
                 .body(body);
     }
 
+    /**
+     * 菜单图标专用预览：fileId 为随机 UUID，仅校验文件存在，供 <img> 匿名/跨域渲染。
+     */
+    @HttpLoggingIgnore
+    @GetMapping("/icon/{fileId}")
+    public ResponseEntity<StreamingResponseBody> icon(@PathVariable String fileId) throws IOException {
+        // 图标供 <img> 匿名渲染：只按 fileId 取文件，不校验登录/机构（fileId 随机 UUID 不可枚举）
+        FileNode node = fileService.loadFile(fileId);
+        Path path = storageService.resolveBlock(node.getFilePath());
+        long fileLength = Files.size(path);
+        String contentType = probeContentType(node.getFileName());
+        StreamingResponseBody body = outputStream -> {
+            try (InputStream in = Files.newInputStream(path)) {
+                in.transferTo(outputStream);
+            } catch (IOException ex) {
+                if (!isClientAbort(ex)) throw ex;
+            }
+        };
+        return ResponseEntity.ok()
+                .header(HttpHeaders.CONTENT_TYPE, contentType)
+                .header(HttpHeaders.CACHE_CONTROL, "public, max-age=86400")
+                .header(HttpHeaders.CONTENT_LENGTH, String.valueOf(fileLength))
+                .body(body);
+    }
+
     @GetMapping({"/txt-pdf/{fileId}", "/txt-pdf/{fileId}/{fileName}"})
     public ResponseEntity<StreamingResponseBody> txtPdf(
             @PathVariable String fileId,

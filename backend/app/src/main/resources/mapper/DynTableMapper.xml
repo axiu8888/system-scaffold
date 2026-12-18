@@ -131,6 +131,18 @@
         ORDER BY con.conname
     </select>
 
+    <!-- 查表的主键约束名；无主键返回空行 -->
+    <select id="primaryKeyName" resultType="string">
+        SELECT con.conname
+        FROM pg_catalog.pg_constraint con
+        JOIN pg_catalog.pg_class rel ON rel.oid = con.conrelid
+        JOIN pg_catalog.pg_namespace nsp ON nsp.oid = rel.relnamespace
+        WHERE con.contype = 'p'
+          AND nsp.nspname = #{schema}
+          AND rel.relname = #{table}
+        LIMIT 1
+    </select>
+
     <select id="tableComment" resultType="string">
         SELECT pg_catalog.obj_description(
             to_regclass(quote_ident(#{schema}) || '.' || quote_ident(#{table}))

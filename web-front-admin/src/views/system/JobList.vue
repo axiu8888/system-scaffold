@@ -4,7 +4,7 @@
       <div class="toolbar-left">
         <a-form :model="query" layout="inline">
           <a-form-item>
-            <a-input v-model:value="query.jobName" placeholder="任务名称（输入即查询）" allow-clear style="width: 180px" />
+            <a-input v-model:value="query.jobName" placeholder="任务名称" allow-clear style="width: 180px" />
           </a-form-item>
           <a-form-item>
             <a-select v-model:value="query.status" placeholder="状态" allow-clear style="width: 120px">

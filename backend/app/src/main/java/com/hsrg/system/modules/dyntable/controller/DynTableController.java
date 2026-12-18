@@ -9,6 +9,7 @@ import com.hsrg.system.modules.dyntable.dto.DynTableDtos.SchemaCreateRequest;
 import com.hsrg.system.modules.dyntable.dto.DynTableDtos.SchemaVO;
 import com.hsrg.system.modules.dyntable.dto.DynTableDtos.SqlPreviewVO;
 import com.hsrg.system.modules.dyntable.dto.DynTableDtos.TableDetailVO;
+import com.hsrg.system.modules.dyntable.dto.DynTableDtos.TableOpRequest;
 import com.hsrg.system.modules.dyntable.dto.DynTableDtos.TableVO;
 import com.hsrg.system.modules.dyntable.dto.DynTableDtos.TypeOptionVO;
 import com.hsrg.system.modules.dyntable.service.DynTableService;
@@ -17,6 +18,7 @@ import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
@@ -108,6 +110,32 @@ public class DynTableController {
     @PutMapping("/table")
     public R<?> alterTable(@RequestBody AlterTableRequest req) {
         dynTableService.alterTable(req);
+        return R.ok();
+    }
+
+    @Operation(summary = "预览删除表", description = "生成 DROP TABLE 与反推的回滚建表 SQL，不执行")
+    @PostMapping("/table/drop/preview")
+    public R<?> previewDropTable(@RequestBody TableOpRequest req) {
+        return R.ok(dynTableService.previewDropTable(req));
+    }
+
+    @Operation(summary = "删除表", description = "危险操作：校验后在事务内删除表")
+    @DeleteMapping("/table")
+    public R<?> dropTable(@RequestBody TableOpRequest req) {
+        dynTableService.dropTable(req);
+        return R.ok();
+    }
+
+    @Operation(summary = "预览表改名", description = "生成 RENAME TABLE 与回滚 SQL，不执行")
+    @PostMapping("/table/rename/preview")
+    public R<?> previewRenameTable(@RequestBody TableOpRequest req) {
+        return R.ok(dynTableService.previewRenameTable(req));
+    }
+
+    @Operation(summary = "表改名", description = "校验后在事务内执行改名 DDL")
+    @PutMapping("/table/rename")
+    public R<?> renameTable(@RequestBody TableOpRequest req) {
+        dynTableService.renameTable(req);
         return R.ok();
     }
 }

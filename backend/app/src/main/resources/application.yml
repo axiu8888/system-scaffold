@@ -94,10 +94,6 @@ system:
     retain-days: 60
     archive-enabled: true
     cron: "0 0 2 * * ?"
-  upload:
-    dir: data/files
-    url-prefix: /files
-    max-size: 2097152
   filedesk:
     select-step: 100
     api-prefix: /api
@@ -111,6 +107,7 @@ system:
     enabled: true
     read-only: false     # false=允许建表/改表；true=只读预览，不执行 DDL
     dialect: postgresql  # 元数据方言：postgresql（新增数据库时实现 MetadataDialect 并改这里）
+    allow-public-as-source: false  # 是否允许 public 作为逻辑菜单数据源（仅超管可切换）
     # 受保护 schema：可查看结构，但禁止建表/改表/删表；系统 schema 自动保护
     protected-schemas:
       - public

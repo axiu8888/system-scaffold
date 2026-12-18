@@ -1,13 +1,13 @@
-package com.hsrg.system.modules.patient.service.impl;
+package com.hsrg.system.modules.biz.patient.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.hsrg.system.common.exception.BizException;
 import com.hsrg.system.common.utils.IdUtils;
-import com.hsrg.system.modules.patient.entity.HsPatient;
-import com.hsrg.system.modules.patient.mapper.HsPatientMapper;
-import com.hsrg.system.modules.patient.service.PatientService;
+import com.hsrg.system.modules.biz.patient.entity.HsPatient;
+import com.hsrg.system.modules.biz.patient.mapper.HsPatientMapper;
+import com.hsrg.system.modules.biz.patient.service.PatientService;
 import com.hsrg.system.modules.recycle.service.RecycleService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;

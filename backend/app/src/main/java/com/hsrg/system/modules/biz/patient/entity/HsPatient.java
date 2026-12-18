@@ -1,4 +1,4 @@
-package com.hsrg.system.modules.patient.entity;
+package com.hsrg.system.modules.biz.patient.entity;
 
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.fasterxml.jackson.annotation.JsonFormat;

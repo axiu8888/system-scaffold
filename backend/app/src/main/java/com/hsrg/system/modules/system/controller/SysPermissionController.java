@@ -42,7 +42,7 @@ public class SysPermissionController {
     @PostMapping("/add")
     public R<?> add(@RequestBody SysPermission permission) {
         permissionService.add(permission);
-        return R.ok("添加成功", null);
+        return R.ok("添加成功", permission.getId());
     }
 
     @Operation(summary = "编辑菜单权限", description = "更新菜单或按钮权限")

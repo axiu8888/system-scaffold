@@ -12,6 +12,21 @@ export function listRecycle(params?: RecycleQuery) {
   return request.get<ApiResult>('/sys/recycle/list', { params })
 }
 
+/** 按 cascadeGroup 查看同组全部记录的原始快照（含被列表隐藏的配置子表） */
+export function listSnapshots(cascadeGroup: string, status = 0) {
+  return request.get<ApiResult<RecycleRow[]>>('/sys/recycle/snapshots', { params: { cascadeGroup, status } })
+}
+
+export interface RecycleRow {
+  id?: string
+  tableName?: string
+  recordName?: string
+  recordId?: string
+  cascadeGroup?: string
+  snapshotJson?: string
+  [key: string]: unknown
+}
+
 export function restoreRecycle(data: { ids?: string[]; cascadeGroup?: string }) {
   return request.post<ApiResult>('/sys/recycle/restore', data)
 }

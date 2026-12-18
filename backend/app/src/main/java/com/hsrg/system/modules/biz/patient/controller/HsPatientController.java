@@ -1,9 +1,9 @@
-package com.hsrg.system.modules.patient.controller;
+package com.hsrg.system.modules.biz.patient.controller;
 
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.hsrg.system.common.result.R;
-import com.hsrg.system.modules.patient.entity.HsPatient;
-import com.hsrg.system.modules.patient.service.PatientService;
+import com.hsrg.system.modules.biz.patient.entity.HsPatient;
+import com.hsrg.system.modules.biz.patient.service.PatientService;
 import com.hsrg.spring.aop.web.AopWebPointCut;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -18,7 +18,7 @@ import java.util.Arrays;
 @SecurityRequirement(name = "Authorization")
 @AopWebPointCut
 @RestController
-@RequestMapping("/sys/patient")
+@RequestMapping("/biz/patient")
 @RequiredArgsConstructor
 public class HsPatientController {
 

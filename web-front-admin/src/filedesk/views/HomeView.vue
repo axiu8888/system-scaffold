@@ -32,7 +32,7 @@
           <el-input
             v-model="keyword"
             class="toolbar-search"
-            placeholder="输入即搜索文件/文件夹"
+            placeholder="搜索文件/文件夹"
             clearable
           >
             <template #prefix>

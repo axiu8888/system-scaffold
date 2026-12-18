@@ -242,12 +242,12 @@ const businessTypes = computed(() => {
 
 const keywordPlaceholder = computed(() => {
   if (query.logType === 'login') {
-    return '账号 / 姓名（输入即查询）'
+    return '账号 / 姓名'
   }
   if (query.logType === 'oper') {
-    return '标题 / 操作人 / 地址（输入即查询）'
+    return '标题 / 操作人 / 地址'
   }
-  return '标题 / 账号 / 姓名 / 地址（输入即查询）'
+  return '标题 / 账号 / 姓名 / 地址'
 })
 
 const cleanTip = computed(() => {

@@ -15,6 +15,7 @@ import com.hsrg.system.modules.dyntable.dto.DynTableDtos.ParsedTableVO;
 import com.hsrg.system.modules.dyntable.dto.DynTableDtos.SchemaVO;
 import com.hsrg.system.modules.dyntable.dto.DynTableDtos.SqlPreviewVO;
 import com.hsrg.system.modules.dyntable.dto.DynTableDtos.TableDetailVO;
+import com.hsrg.system.modules.dyntable.dto.DynTableDtos.TableOpRequest;
 import com.hsrg.system.modules.dyntable.dto.DynTableDtos.TableVO;
 import com.hsrg.system.modules.dyntable.dto.DynTableDtos.TypeOptionVO;
 import com.hsrg.system.modules.dyntable.mapper.DynTableMapper;
@@ -154,15 +155,23 @@ public class DynTableServiceImpl implements DynTableService {
     public SqlPreviewVO previewAlterTable(AlterTableRequest req) {
         requireEditableSchema(req.getSchema());
         validateAlterRequest(req);
+        fillPrimaryKeyName(req);
         MetadataDialect dialect = dialectResolver.current();
         if (!dialect.existsTable(req.getSchema(), req.getTableName())) {
             throw new BizException("表不存在：" + req.getSchema() + "." + req.getTableName());
         }
         String sql = dialect.buildAlterTableSql(req);
         String reverse = dialect.buildAlterTableReverseSql(req);
+        boolean renamed = StringUtils.hasText(req.getNewTableName()) && !req.getNewTableName().equals(req.getTableName());
         boolean destructive = (req.getDropColumns() != null && !req.getDropColumns().isEmpty())
-                || (req.getDropIndexes() != null && !req.getDropIndexes().isEmpty());
-        String warning = destructive
+                || (req.getDropIndexes() != null && !req.getDropIndexes().isEmpty())
+                || (req.getDropForeignKeys() != null && !req.getDropForeignKeys().isEmpty())
+                || req.getPrimaryKeys() != null || renamed;
+        String warning = renamed
+                ? "⚠ 该变更包含表改名：引用旧表名的视图、外键、逻辑菜单数据源可能失效，请确认已同步调整。\n变更在事务内执行，出错自动回滚。"
+                : req.getPrimaryKeys() != null
+                ? "⚠ 该变更包含主键重建：会先删除原主键约束再新建。若原主键列存在重复/空值，新建将失败并在事务内回滚。请确认数据满足新主键约束。"
+                : destructive
                 ? "⚠ 该变更包含删除字段/索引操作，删除的数据不可恢复，请谨慎执行并备份。"
                 : "变更将在事务内执行，出错自动回滚。";
         return new SqlPreviewVO(sql, reverse, warning);
@@ -174,12 +183,97 @@ public class DynTableServiceImpl implements DynTableService {
         requireWritable();
         requireEditableSchema(req.getSchema());
         validateAlterRequest(req);
+        fillPrimaryKeyName(req);
         MetadataDialect dialect = dialectResolver.current();
         if (!dialect.existsTable(req.getSchema(), req.getTableName())) {
             throw new BizException("表不存在：" + req.getSchema() + "." + req.getTableName());
         }
         dialect.execute(dialect.buildAlterTableSql(req));
         log.info("动态数据表：编辑表 {}.{}", req.getSchema(), req.getTableName());
+    }
+
+    @Override
+    public SqlPreviewVO previewDropTable(TableOpRequest req) {
+        requireDropParams(req);
+        MetadataDialect dialect = dialectResolver.current();
+        if (!dialect.existsTable(req.getSchema(), req.getTable())) {
+            throw new BizException("表不存在：" + req.getSchema() + "." + req.getTable());
+        }
+        // 反推当前建表 SQL 作为回滚（含注释/索引/外键）
+        String reverse = buildReverseCreateSql(dialect, req.getSchema(), req.getTable());
+        String sql = dialect.buildDropTableSql(req.getSchema(), req.getTable());
+        return new SqlPreviewVO(sql, reverse,
+                "⚠ 危险操作：将删除表 " + req.getSchema() + "." + req.getTable()
+                        + " 及其全部数据，且级联删除依赖对象，不可恢复！请务必先备份。");
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void dropTable(TableOpRequest req) {
+        requireWritable();
+        requireDropParams(req);
+        MetadataDialect dialect = dialectResolver.current();
+        if (!dialect.existsTable(req.getSchema(), req.getTable())) {
+            throw new BizException("表不存在：" + req.getSchema() + "." + req.getTable());
+        }
+        dialect.execute(dialect.buildDropTableSql(req.getSchema(), req.getTable()));
+        log.info("动态数据表：删除表 {}.{}", req.getSchema(), req.getTable());
+    }
+
+    @Override
+    public SqlPreviewVO previewRenameTable(TableOpRequest req) {
+        requireRenameParams(req);
+        MetadataDialect dialect = dialectResolver.current();
+        if (!dialect.existsTable(req.getSchema(), req.getTable())) {
+            throw new BizException("表不存在：" + req.getSchema() + "." + req.getTable());
+        }
+        if (dialect.existsTable(req.getSchema(), req.getNewTable())) {
+            throw new BizException("新表名已存在：" + req.getSchema() + "." + req.getNewTable());
+        }
+        String sql = dialect.buildRenameTableSql(req.getSchema(), req.getTable(), req.getNewTable());
+        String reverse = dialect.buildRenameTableSql(req.getSchema(), req.getNewTable(), req.getTable());
+        return new SqlPreviewVO(sql, reverse,
+                "将把表 " + req.getSchema() + "." + req.getTable() + " 改名为 " + req.getNewTable() + "。");
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void renameTable(TableOpRequest req) {
+        requireWritable();
+        requireRenameParams(req);
+        MetadataDialect dialect = dialectResolver.current();
+        if (!dialect.existsTable(req.getSchema(), req.getTable())) {
+            throw new BizException("表不存在：" + req.getSchema() + "." + req.getTable());
+        }
+        if (dialect.existsTable(req.getSchema(), req.getNewTable())) {
+            throw new BizException("新表名已存在：" + req.getSchema() + "." + req.getNewTable());
+        }
+        dialect.execute(dialect.buildRenameTableSql(req.getSchema(), req.getTable(), req.getNewTable()));
+        log.info("动态数据表：表改名 {}.{} -> {}", req.getSchema(), req.getTable(), req.getNewTable());
+    }
+
+    /** 反推建表 SQL 作为删除回滚 */
+    private String buildReverseCreateSql(MetadataDialect dialect, String schema, String table) {
+        List<ColumnVO> columns = dialect.listColumns(schema, table);
+        List<IndexVO> indexes = dialect.listIndexes(schema, table);
+        List<ForeignKeyVO> foreignKeys = dialect.listForeignKeys(schema, table);
+        String comment = dialect.tableComment(schema, table);
+        return dialect.buildCreateSql(schema, table, comment == null ? "" : comment, columns, indexes, foreignKeys);
+    }
+
+    private void requireDropParams(TableOpRequest req) {
+        if (req == null) throw new BizException("请求为空");
+        requireEditableSchema(req.getSchema());
+        requireIdentifier(req.getSchema(), "schema");
+        requireIdentifier(req.getTable(), "表名");
+    }
+
+    private void requireRenameParams(TableOpRequest req) {
+        requireDropParams(req);
+        requireIdentifier(req.getNewTable(), "新表名");
+        if (req.getNewTable().equalsIgnoreCase(req.getTable())) {
+            throw new BizException("新表名与原表名相同");
+        }
     }
 
     // ============ 校验 ============
@@ -257,6 +351,12 @@ public class DynTableServiceImpl implements DynTableService {
         }
     }
 
+    /** 若本次要改主键，查出当前主键约束名供方言生成 DROP CONSTRAINT */
+    private void fillPrimaryKeyName(AlterTableRequest req) {
+        if (req.getPrimaryKeys() == null) return;
+        req.setCurrentPrimaryKeyName(dynTableMapper.primaryKeyName(req.getSchema(), req.getTableName()));
+    }
+
     private void validateAlterRequest(AlterTableRequest req) {
         if (req == null) {
             throw new BizException("请求为空");
@@ -266,9 +366,16 @@ public class DynTableServiceImpl implements DynTableService {
                 || (req.getDropColumns() != null && !req.getDropColumns().isEmpty())
                 || (req.getAddIndexes() != null && !req.getAddIndexes().isEmpty())
                 || (req.getDropIndexes() != null && !req.getDropIndexes().isEmpty())
+                || (req.getAddForeignKeys() != null && !req.getAddForeignKeys().isEmpty())
+                || (req.getDropForeignKeys() != null && !req.getDropForeignKeys().isEmpty())
+                || (req.getPrimaryKeys() != null)
+                || (StringUtils.hasText(req.getNewTableName()) && !req.getNewTableName().equals(req.getTableName()))
                 || req.isCommentChanged();
         if (!hasChange) {
             throw new BizException("没有任何变更");
+        }
+        if (StringUtils.hasText(req.getNewTableName())) {
+            requireIdentifier(req.getNewTableName(), "新表名");
         }
         if (req.getAddColumns() != null) {
             for (ColumnDef col : req.getAddColumns()) {

@@ -14,6 +14,8 @@ public interface FolderRepository extends JpaRepository<Folder, String> {
     Optional<Folder> findFirstByFolderParentAndFolderName(String parent, String name);
     List<Folder> findByFolderNameContainingIgnoreCase(String keyword);
     List<Folder> findByOrgIdAndFolderNameContainingIgnoreCase(String orgId, String keyword);
+
+    java.util.Optional<Folder> findByOrgIdAndFolderName(String orgId, String folderName);
     List<Folder> findByFolderParentIsNull();
     java.util.Optional<Folder> findFirstByOrgIdAndFolderParentIsNull(String orgId);
 }

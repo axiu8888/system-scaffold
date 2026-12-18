@@ -44,9 +44,9 @@ export interface ForeignKeyItem {
   refSchema: string
   refTable: string
   refColumns: string
-  onDelete: string | null
-  onUpdate: string | null
-  definition: string | null
+  onDelete?: string | null
+  onUpdate?: string | null
+  definition?: string | null
 }
 
 export interface TableDetail {
@@ -86,6 +86,8 @@ export function parseCreateSql(sql: string) {
 
 /** 字段/索引定义（建表与编辑共用） */
 export interface ColumnDef {
+  /** 前端拖拽排序用的临时唯一标识，提交时剔除 */
+  __uid?: string
   name: string
   dataType: string
   length?: number | null
@@ -113,15 +115,35 @@ export interface CreateTablePayload {
   indexes: IndexDef[]
 }
 
+/** 修改现有字段的差异（仅变化属性出现；null 由后端视为未改，此处省略即未改） */
+export interface ModifyColumn {
+  name: string
+  dataType?: string
+  length?: number | null
+  precision?: number | null
+  scale?: number | null
+  nullable?: boolean
+  defaultValue?: string | null
+  comment?: string | null
+}
+
 export interface AlterTablePayload {
   schema: string
   tableName: string
+  /** 新表名；与 tableName 不同时在同一事务内改名，相同/空则不改 */
+  newTableName?: string
   comment?: string
   commentChanged: boolean
   addColumns: ColumnDef[]
+  modifyColumns?: ModifyColumn[]
+  /** 目标主键列；不传=不改动，空数组=去掉主键 */
+  primaryKeys?: string[]
   dropColumns: string[]
   addIndexes: IndexDef[]
   dropIndexes: string[]
+  /** 新增外键（结构同 ForeignKeyItem，name 可空自动生成） */
+  addForeignKeys?: ForeignKeyItem[]
+  dropForeignKeys?: string[]
 }
 
 // ============ 只读 ============
@@ -167,3 +189,18 @@ export function previewAlterTable(data: AlterTablePayload) {
 export function alterTable(data: AlterTablePayload) {
   return request.put<ApiResult>('/sys/dyntable/table', data)
 }
+
+export interface TableOpPayload {
+  schema: string
+  table: string
+  newTable?: string
+}
+
+export function previewDropTable(data: TableOpPayload) {
+  return request.post<ApiResult<SqlPreview>>('/sys/dyntable/table/drop/preview', data)
+}
+
+export function dropTable(data: TableOpPayload) {
+  return request.delete<ApiResult>('/sys/dyntable/table', { data })
+}
+

@@ -53,6 +53,9 @@ public interface DynTableMapper {
     /** 表注释 */
     String tableComment(@Param("schema") String schema, @Param("table") String table);
 
+    /** 查表的主键约束名（无主键返回 null） */
+    String primaryKeyName(@Param("schema") String schema, @Param("table") String table);
+
     // ---- DDL 执行 ----
 
     /**

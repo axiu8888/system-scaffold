@@ -1,7 +1,7 @@
-package com.hsrg.system.modules.patient.mapper;
+package com.hsrg.system.modules.biz.patient.mapper;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
-import com.hsrg.system.modules.patient.entity.HsPatient;
+import com.hsrg.system.modules.biz.patient.entity.HsPatient;
 import org.apache.ibatis.annotations.Mapper;
 
 @Mapper

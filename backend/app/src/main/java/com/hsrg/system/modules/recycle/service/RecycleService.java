@@ -17,6 +17,9 @@ public interface RecycleService {
 
     IPage<SysRecycleBin> list(Page<SysRecycleBin> page, String tableName, String orgId, Integer status);
 
+    /** 按级联分组查询同组全部记录（含被列表隐藏的配置子表），供「原始数据快照」查看所有明细 */
+    List<SysRecycleBin> listByCascadeGroup(String cascadeGroup, int status);
+
     void restore(List<String> ids, String cascadeGroup);
 
     /**

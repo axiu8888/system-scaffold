@@ -4,7 +4,7 @@
       <div class="toolbar-left">
         <a-form :model="query" layout="inline">
           <a-form-item>
-            <a-input v-model:value="query.name" placeholder="菜单/权限名称（输入即过滤）" allow-clear style="width: 220px" />
+            <a-input v-model:value="query.name" placeholder="菜单/权限名称" allow-clear style="width: 220px" />
           </a-form-item>
           <a-form-item>
             <a-space>
@@ -15,6 +15,13 @@
       </div>
       <div class="toolbar-right">
         <a-space>
+          <a-popconfirm
+            v-if="publicState.canToggle"
+            :title="publicState.enabled ? '确认关闭 public 数据源？' : '确认开启 public 数据源？'"
+            @confirm="onTogglePublic"
+          >
+            <a-button>public 数据源：{{ publicState.enabled ? '开启' : '关闭' }}</a-button>
+          </a-popconfirm>
           <a-button @click="expandAll">展开全部</a-button>
           <a-button @click="collapseAll">收起全部</a-button>
           <a-button type="primary" @click="openModal()">新增菜单</a-button>
@@ -85,7 +92,7 @@
       v-model:open="visible"
       :title="form.id ? '编辑菜单/权限' : '新增菜单/权限'"
       :confirm-loading="saving"
-      width="780px"
+      :width="isLogicType(form.menuType) ? 1200 : 1000"
       destroy-on-close
       @ok="handleSave"
     >
@@ -108,7 +115,7 @@
               />
             </a-form-item>
           </a-col>
-          <a-col :span="12">
+          <a-col :span="24">
             <a-form-item label="类型" name="menuType" required>
               <a-radio-group v-model:value="form.menuType" @change="onMenuTypeChange">
                 <a-radio v-for="opt in menuTypeOptions" :key="opt.value" :value="opt.value">
@@ -142,12 +149,18 @@
               </a-form-item>
             </a-col>
 
-            <a-col v-if="openMode === 'internal'" :span="12">
+            <a-col v-if="isLogicType(form.menuType)" :span="24">
+              <a-form-item label="路径/链接" required>
+                <a-input v-model:value="logicPath" addon-before="/logic/" placeholder="如 deviceManager" />
+                <span class="form-tip">逻辑菜单的访问路径为 /logic/ + 这里填写的后缀，也是菜单编码</span>
+              </a-form-item>
+            </a-col>
+            <a-col v-if="openMode === 'internal' && !isLogicType(form.menuType)" :span="12">
               <a-form-item label="路由 path" name="url" required>
                 <a-input v-model:value="form.url" placeholder="如 /system/user" />
               </a-form-item>
             </a-col>
-            <a-col v-if="openMode === 'internal'" :span="12">
+            <a-col v-if="openMode === 'internal' && !isLogicType(form.menuType)" :span="12">
               <a-form-item label="前端页面" required>
                 <a-select
                   v-model:value="form.component"
@@ -193,10 +206,10 @@
                 <a-switch v-model:checked="form.hidden" />
               </a-form-item>
             </a-col>
-            <a-col :span="12">
-              <a-form-item label="单子菜单时隐藏父级">
+            <a-col :span="24">
+              <a-form-item label="隐藏父级">
                 <a-switch v-model:checked="autoHideOnlyChild" />
-                <span class="form-tip">开启后本菜单仅剩一个子菜单时，自动隐藏本菜单并把子项上提</span>
+                <span class="form-tip">单子菜单时隐藏父级：开启后本菜单仅剩一个子菜单时，自动隐藏本菜单并把子项上提</span>
               </a-form-item>
             </a-col>
           </template>
@@ -207,13 +220,16 @@
             </a-form-item>
           </a-col>
           <a-col v-if="isTabType(form.menuType)" :span="24">
-            <a-form-item label="路径/链接（复制可直达该 Tab）" name="url">
+            <a-form-item label="路径/链接" name="url">
               <a-input v-model:value="form.url" placeholder="如 /system/database?tab=tables" />
-              <span class="form-tip">填写父页面路径 + ?tab=页签key，复制此地址可直接打开并定位到该 Tab</span>
+              <span class="form-tip">复制此地址可直达该 Tab：填写父页面路径 + ?tab=页签key</span>
             </a-form-item>
           </a-col>
         </a-row>
       </a-form>
+
+      <!-- 逻辑菜单：数据配置（数据源 / 显示列 / 搜索 / 关联） -->
+      <LogicDataConfig v-if="isLogicType(form.menuType)" ref="logicCfgRef" :menuId="logicEditMenuId" :code="logicPath" />
     </a-modal>
   </div>
 </template>
@@ -222,6 +238,8 @@
 import { computed, h, onMounted, reactive, ref } from 'vue'
 import { useAutoQuery } from '@/utils/useAutoQuery'
 import { useTableScrollY } from '@/utils/useTableScrollY'
+import LogicDataConfig from '@/components/LogicDataConfig.vue'
+import { saveLogicConfigByMenuId, getPublicSource, togglePublicSource } from '@/api/logicMenu'
 import type { TableColumnsType } from 'ant-design-vue'
 import { message, Tooltip } from 'ant-design-vue'
 import { MinusSquareOutlined, PlusSquareOutlined } from '@ant-design/icons-vue'
@@ -240,6 +258,8 @@ import {
 const MENU_TYPE_CATALOG = 'catalog'
 const MENU_TYPE_BUTTON = 'button'
 const MENU_TYPE_TAB = 'tab'
+const MENU_TYPE_LOGIC = 'logic'
+const MENU_TYPE_TABGROUP = 'tabgroup'
 
 interface PermRow {
   id?: string
@@ -292,6 +312,13 @@ const form = reactive<PermRow>({
   alwaysShow: true,
   sortNo: 1,
   internalOrExternal: false,
+})
+
+// 逻辑菜单路径后缀：与 form.url 的 /logic/ 前缀互转，作为菜单编码 code 的真相源
+const LOGIC_PREFIX = '/logic/'
+const logicPath = computed<string>({
+  get: () => (form.url || '').startsWith(LOGIC_PREFIX) ? form.url!.slice(LOGIC_PREFIX.length) : (form.url || ''),
+  set: (v: string) => { form.url = v ? LOGIC_PREFIX + v : '' },
 })
 
 // 表单开关语义：「单子菜单时隐藏父级」= alwaysShow 取反
@@ -399,6 +426,18 @@ function isTabType(t?: string) {
   return t === MENU_TYPE_TAB
 }
 
+function isLogicType(t?: string) {
+  return t === MENU_TYPE_LOGIC
+}
+
+function isTabGroupType(t?: string) {
+  return t === MENU_TYPE_TABGROUP
+}
+
+const logicCfgRef = ref<InstanceType<typeof LogicDataConfig> | null>(null)
+/** 编辑逻辑菜单时传入的菜单 ID；组件挂载后据此自行加载配置 */
+const logicEditMenuId = ref<string | undefined>(undefined)
+
 function menuTypeLabel(t?: string) {
   const hit = menuTypeOptions.value.find((o) => o.value === t)
   return hit?.label || t || '-'
@@ -409,6 +448,22 @@ function openModeLabel(mode: MenuOpenMode) {
 }
 
 function onMenuTypeChange() {
+  if (isTabGroupType(form.menuType)) {
+    // Tab 容器：组件固定，路径由用户填（作为父路由），可挂多个子菜单作为 Tab
+    openMode.value = 'internal'
+    form.component = 'system/TabGroupView'
+    form.internalOrExternal = false
+    form.isRoute = true
+    return
+  }
+  if (isLogicType(form.menuType)) {
+    // 逻辑菜单：组件固定，url/perms 由编码在保存时生成
+    openMode.value = 'internal'
+    form.component = 'logic/LogicDataView'
+    form.internalOrExternal = false
+    form.isRoute = true
+    return
+  }
   if (isButtonType(form.menuType)) {
     openMode.value = 'internal'
     form.component = ''
@@ -445,6 +500,11 @@ function applyOpenModeDefaults(clearUrl: boolean) {
   }
 }
 
+/** 默认只展开第一层：顶层中有子项的节点 */
+function collectFirstLevelIds(nodes: PermRow[]): string[] {
+  return nodes.filter((n) => n.children?.length && n.id).map((n) => n.id!)
+}
+
 function collectExpandableIds(nodes: PermRow[]): string[] {
   const ids: string[] = []
   const walk = (list: PermRow[]) => {
@@ -479,23 +539,36 @@ function collapseChildren(record: PermRow) {
   expandedRowKeys.value = expandedRowKeys.value.filter((id) => !ids.has(id))
 }
 
+// 内置必备类型：无论数据库字典是否配置，这些类型都必须可选（尤其 logic 逻辑菜单）
+const BUILTIN_MENU_TYPES = [
+  { label: '一级菜单', value: 'catalog' },
+  { label: '子菜单', value: 'menu' },
+  { label: '按钮', value: 'button' },
+  { label: 'Tab', value: 'tab' },
+  { label: '分组', value: 'group' },
+  { label: '逻辑菜单', value: 'logic' },
+  { label: 'Tab容器', value: 'tabgroup' },
+]
+
 async function loadMenuTypes() {
-  const fallback = [
-    { label: '一级菜单', value: 'catalog' },
-    { label: '子菜单', value: 'menu' },
-    { label: '按钮', value: 'button' },
-    { label: 'Tab', value: 'tab' },
-    { label: '分组', value: 'group' },
-  ]
+  let fromDict: Array<{ label: string; value: string }> = []
   try {
     const { options, defaultValue } = await fetchDictOptions('menu_type', false)
-    const opts = options.map((o) => ({ label: o.label, value: String(o.value) }))
-    menuTypeOptions.value = opts.length ? opts : fallback
+    fromDict = options.map((o) => ({ label: o.label, value: String(o.value) }))
     // 字典开了「默认项」就用它预填菜单类型
     menuTypeDefault.value = defaultValue as string | undefined
   } catch {
-    menuTypeOptions.value = fallback
+    // 字典读取失败时仍用内置类型
   }
+  // 合并：内置类型必备（字典有同名则用字典 label），字典里的其它自定义类型追加
+  const merged = BUILTIN_MENU_TYPES.map((b) => {
+    const hit = fromDict.find((d) => d.value === b.value)
+    return hit ? { ...b, label: hit.label } : { ...b }
+  })
+  for (const d of fromDict) {
+    if (!merged.some((m) => m.value === d.value)) merged.push(d)
+  }
+  menuTypeOptions.value = merged
 }
 
 async function loadData() {
@@ -503,7 +576,8 @@ async function loadData() {
   try {
     const { data } = await listPermissionTree()
     rawTree.value = ((data.result ?? data.data) as PermRow[]) || []
-    expandedRowKeys.value = []
+    // 默认展开第一层，方便一眼看到主要菜单结构
+    expandedRowKeys.value = collectFirstLevelIds(rawTree.value)
   } catch (e: unknown) {
     message.error((e as Error)?.message || '加载失败')
   } finally {
@@ -567,6 +641,8 @@ function openModal(record?: PermRow, asChild = false) {
     openMode.value = detectOpenMode(record)
     applyOpenModeDefaults(false)
   }
+  // 逻辑菜单：把菜单 ID 传给子组件，由它在挂载时自行加载配置
+  logicEditMenuId.value = isLogicType(form.menuType) ? record?.id : undefined
   visible.value = true
 }
 
@@ -575,7 +651,7 @@ async function handleSave() {
     message.warning('请填写名称')
     return
   }
-  if (!isButtonType(form.menuType)) {
+  if (!isButtonType(form.menuType) && !isLogicType(form.menuType)) {
     if (openMode.value === 'internal') {
       if (!form.url?.trim()) {
         message.warning('请填写路由 path')
@@ -610,6 +686,22 @@ async function handleSave() {
     form.internalOrExternal = false
   }
 
+  // 逻辑菜单：从数据配置组件取编码，生成 url / perms / component
+  let logicData: ReturnType<NonNullable<typeof logicCfgRef.value>['getData']> = null
+  if (isLogicType(form.menuType)) {
+    const code = logicPath.value.trim()
+    if (!code) { message.warning('请填写逻辑菜单的路径后缀'); return }
+    logicData = logicCfgRef.value?.getData() || null
+    if (!logicData) return
+    // 路径后缀即菜单编码，统一回写，避免与配置向导里的旧值不一致
+    logicData.code = code
+    form.component = 'logic/LogicDataView'
+    form.url = `${LOGIC_PREFIX}${code}`
+    form.perms = `sys:logic:${code}`
+    form.internalOrExternal = false
+    form.isRoute = true
+  }
+
   saving.value = true
   try {
     const payload = {
@@ -617,8 +709,21 @@ async function handleSave() {
       parentId: form.parentId || '',
       sortNo: form.sortNo ?? 1,
     }
-    if (form.id) await updatePermission(payload)
-    else await createPermission(payload)
+    let menuId = form.id
+    if (form.id) {
+      await updatePermission(payload)
+    } else {
+      const { data } = await createPermission(payload)
+      menuId = (data.result ?? data.data) as string | undefined
+    }
+    // 逻辑菜单：联动保存数据配置
+    if (isLogicType(form.menuType) && logicData && menuId) {
+      await saveLogicConfigByMenuId({
+        menu: { menuId, code: logicData.code, pkColumn: logicData.pkColumn,
+                tableSchema: logicData.tableSchema, tableName: logicData.tableName },
+        columns: logicData.columns, queries: logicData.queries,
+      })
+    }
     message.success('保存成功')
     visible.value = false
     await loadData()
@@ -636,9 +741,22 @@ async function handleDelete(id?: string) {
   await loadData()
 }
 
+// ---- public 数据源开关（超管） ----
+const publicState = reactive({ enabled: false, canToggle: false })
+async function loadPublicState() {
+  const { data } = await getPublicSource()
+  const res = data.result ?? data.data
+  if (res) { publicState.enabled = !!res.enabled; publicState.canToggle = !!res.canToggle }
+}
+async function onTogglePublic() {
+  const { data } = await togglePublicSource(!publicState.enabled)
+  if (data.success) { message.success('已切换'); loadPublicState() }
+}
+
 onMounted(async () => {
   await loadMenuTypes()
   await loadData()
+  await loadPublicState()
 })
 </script>
 
@@ -684,8 +802,10 @@ onMounted(async () => {
   object-fit: contain;
 }
 .form-tip {
-  margin-left: 8px;
+  display: block;
+  margin-top: 4px;
   color: #8c8c8c;
   font-size: 12px;
+  line-height: 1.5;
 }
 </style>

@@ -13,6 +13,12 @@ import com.hsrg.system.common.utils.SecurityUtils;
 import com.hsrg.system.config.SystemRecycleProperties;
 import com.hsrg.system.modules.quartz.entity.SysQuartzJob;
 import com.hsrg.system.modules.quartz.mapper.SysQuartzJobMapper;
+import com.hsrg.system.modules.logicmenu.entity.LogicMenu;
+import com.hsrg.system.modules.logicmenu.entity.LogicMenuColumn;
+import com.hsrg.system.modules.logicmenu.entity.LogicMenuQuery;
+import com.hsrg.system.modules.logicmenu.mapper.LogicMenuColumnMapper;
+import com.hsrg.system.modules.logicmenu.mapper.LogicMenuMapper;
+import com.hsrg.system.modules.logicmenu.mapper.LogicMenuQueryMapper;
 import com.hsrg.system.modules.recycle.entity.SysRecycleArchive;
 import com.hsrg.system.modules.recycle.entity.SysRecycleBin;
 import com.hsrg.system.modules.recycle.mapper.RecycleSqlMapper;
@@ -44,13 +50,18 @@ public class RecycleServiceImpl implements RecycleService {
             "sys_permission", "sys_org_role", "sys_org_permission",
             "sys_user_org", "sys_user_role", "sys_role_permission",
             "sys_org_role_permission", "sys_org_role_user", "sys_permission_data_rule",
-            "sys_quartz_job"
+            "sys_quartz_job", "sys_logic_menu", "sys_logic_menu_column", "sys_logic_menu_query"
     );
 
     private static final Set<String> LOGIC_TABLES = Set.of(
             "sys_user", "sys_org", "sys_role", "sys_dict", "sys_dict_item",
             "sys_permission", "sys_org_role", "sys_permission_data_rule",
-            "sys_quartz_job"
+            "sys_quartz_job", "sys_logic_menu"
+    );
+
+    /** 逻辑菜单的配置子表：回收站里由菜单本体那条代表，不单独平铺显示（恢复/归档仍按 cascadeGroup 连带处理） */
+    private static final Set<String> HIDDEN_CHILD_TABLES = Set.of(
+            "sys_logic_menu", "sys_logic_menu_column", "sys_logic_menu_query"
     );
 
     private final SysRecycleBinMapper recycleBinMapper;
@@ -74,6 +85,9 @@ public class RecycleServiceImpl implements RecycleService {
     private final SysOrgRoleUserMapper orgRoleUserMapper;
     private final SysPermissionDataRuleMapper permissionDataRuleMapper;
     private final SysQuartzJobMapper quartzJobMapper;
+    private final LogicMenuMapper logicMenuMapper;
+    private final LogicMenuColumnMapper logicMenuColumnMapper;
+    private final LogicMenuQueryMapper logicMenuQueryMapper;
 
     @Override
     public String moveToRecycle(String tableName, String recordId, String recordName,
@@ -107,12 +121,23 @@ public class RecycleServiceImpl implements RecycleService {
         qw.eq(StringUtils.hasText(tableName), SysRecycleBin::getTableName, tableName)
                 .eq(StringUtils.hasText(orgId), SysRecycleBin::getOrgId, orgId)
                 .eq(status != null, SysRecycleBin::getStatus, status)
+                .notIn(SysRecycleBin::getTableName, HIDDEN_CHILD_TABLES)
                 .orderByDesc(SysRecycleBin::getDeletedAt);
         if (!SecurityUtils.isSuperAdmin()) {
             String currentOrg = SecurityUtils.getLoginUser() != null ? SecurityUtils.getLoginUser().getOrgId() : null;
             qw.eq(StringUtils.hasText(currentOrg), SysRecycleBin::getOrgId, currentOrg);
         }
         return recycleBinMapper.selectPage(page, qw);
+    }
+
+    @Override
+    public List<SysRecycleBin> listByCascadeGroup(String cascadeGroup, int status) {
+        if (!StringUtils.hasText(cascadeGroup)) return List.of();
+        return recycleBinMapper.selectList(new LambdaQueryWrapper<SysRecycleBin>()
+                .eq(SysRecycleBin::getCascadeGroup, cascadeGroup)
+                .eq(SysRecycleBin::getStatus, status)
+                .orderByAsc(SysRecycleBin::getTableName)
+                .orderByAsc(SysRecycleBin::getRecordId));
     }
 
     @Override
@@ -268,6 +293,9 @@ public class RecycleServiceImpl implements RecycleService {
                 case "sys_org_role_user" -> insertIfAbsent(orgRoleUserMapper, objectMapper.readValue(snapshotJson, SysOrgRoleUser.class));
                 case "sys_permission_data_rule" -> insertIfAbsent(permissionDataRuleMapper, objectMapper.readValue(snapshotJson, SysPermissionDataRule.class));
                 case "sys_quartz_job" -> insertIfAbsent(quartzJobMapper, objectMapper.readValue(snapshotJson, SysQuartzJob.class));
+                case "sys_logic_menu" -> insertIfAbsent(logicMenuMapper, objectMapper.readValue(snapshotJson, LogicMenu.class));
+                case "sys_logic_menu_column" -> insertIfAbsent(logicMenuColumnMapper, objectMapper.readValue(snapshotJson, LogicMenuColumn.class));
+                case "sys_logic_menu_query" -> insertIfAbsent(logicMenuQueryMapper, objectMapper.readValue(snapshotJson, LogicMenuQuery.class));
                 default -> throw new BizException("不支持还原的表: " + tableName);
             }
         } catch (JsonProcessingException e) {
@@ -321,6 +349,7 @@ public class RecycleServiceImpl implements RecycleService {
         if (entity instanceof SysOrgRole) return "sys_org_role";
         if (entity instanceof SysPermissionDataRule) return "sys_permission_data_rule";
         if (entity instanceof SysQuartzJob) return "sys_quartz_job";
+        if (entity instanceof LogicMenu) return "sys_logic_menu";
         return "";
     }
 

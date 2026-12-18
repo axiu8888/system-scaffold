@@ -82,6 +82,12 @@ public interface MetadataDialect {
     /** 生成改表的回滚 SQL；无法自动回滚的操作返回空串并在 service 侧给出提示 */
     String buildAlterTableReverseSql(AlterTableRequest request);
 
+    /** 生成删除表的 DDL（危险操作） */
+    String buildDropTableSql(String schema, String table);
+
+    /** 生成表改名的 DDL */
+    String buildRenameTableSql(String schema, String oldTable, String newTable);
+
     /** 将一条或多条 DDL 按语句拆分并逐条执行 */
     void execute(String sql);
 }

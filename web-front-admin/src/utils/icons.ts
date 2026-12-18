@@ -69,6 +69,7 @@ export function isImageIcon(name?: string | null): boolean {
   return (
     /^https?:\/\//i.test(key) ||
     key.startsWith('data:image/') ||
+    key.startsWith('filedesk:') ||
     key.startsWith('/files/') ||
     key.startsWith('/api/files/')
   )
@@ -78,6 +79,8 @@ export function resolveIconSrc(name?: string | null): string {
   if (!name) return ''
   const key = name.trim()
   if (/^https?:\/\//i.test(key) || key.startsWith('data:image/')) return key
+  // filedesk 文件：走公开图标预览接口（<img> 无法带 token，fileId 随机不可枚举）
+  if (key.startsWith('filedesk:')) return `/api/preview/icon/${encodeURIComponent(key.slice('filedesk:'.length))}`
   if (key.startsWith('/api/files/')) return key
   if (key.startsWith('/files/')) return `/api${key}`
   return key

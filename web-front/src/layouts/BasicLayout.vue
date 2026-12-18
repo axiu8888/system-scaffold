@@ -35,6 +35,7 @@ import { computed, h, onMounted, ref, watch, type Component } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { AppstoreOutlined, HomeOutlined, TeamOutlined } from '@ant-design/icons-vue'
 import { useUserStore } from '@/stores/user'
+import { renderIcon } from '@/utils/icons'
 import type { MenuNode } from '@/api/auth'
 
 const route = useRoute()
@@ -53,33 +54,45 @@ const pageIcons: Record<string, Component> = {
   '/patient': TeamOutlined,
 }
 
+/** 逻辑菜单的通用数据页路径前缀：这类路径由后端配置动态生成，不在 knownPages 写死 */
+const LOGIC_PATH_PREFIX = '/logic/'
+
 /** 递归收集导航：穿过「前端系统」等隐藏父级取子项；隐藏节点与页面内 Tab 本身不进导航 */
 function collectNav(nodes: MenuNode[]): MenuNode[] {
   const result: MenuNode[] = []
   for (const node of nodes || []) {
     const path = String(node.path || '')
     const isTab = node.meta?.elementType === 'tab'
-    if (!isTab && !node.meta?.hidden && knownPages[path]) result.push(node)
-    if (node.children?.length) result.push(...collectNav(node.children))
+    const isTabGroup = node.meta?.elementType === 'tabgroup'
+    // 已知静态页 或 动态逻辑菜单（/logic/*）或 Tab容器（/tab-group/*）都可进导航
+    const known = !!knownPages[path] || path.startsWith(LOGIC_PATH_PREFIX) || path.startsWith('/tab-group/')
+    if (!isTab && !node.meta?.hidden && known) result.push(node)
+    // Tab 容器的 children 在页面内部渲染，不进侧边栏
+    if (node.children?.length && !isTabGroup) result.push(...collectNav(node.children))
   }
   return result
 }
 
 const navItems = computed(() => {
-  const fromServer = collectNav(user.menus || []).map((n) => ({
-    path: String(n.path || '/'),
-    title: n.meta?.title || n.name || knownPages[String(n.path || '')] || '',
-  }))
+  const fromServer = collectNav(user.menus || []).map((n) => {
+    const path = String(n.path || '/')
+    const iconName = String(n.meta?.icon || (n as { icon?: string }).icon || '')
+    return {
+      path,
+      title: n.meta?.title || n.name || knownPages[path] || '',
+      icon: iconName ? renderIcon(iconName) : undefined,
+    }
+  })
   if (fromServer.length) return fromServer
   // 未登录 / 后端未就绪时的静态兜底
-  return Object.entries(knownPages).map(([path, title]) => ({ path, title }))
+  return Object.entries(knownPages).map(([path, title]) => ({ path, title, icon: undefined }))
 })
 
 const menuItems = computed(() =>
   navItems.value.map((item) => ({
     key: item.path,
     label: item.title,
-    icon: h(pageIcons[item.path] || AppstoreOutlined),
+    icon: item.icon || h(pageIcons[item.path] || AppstoreOutlined),
   })),
 )
 
@@ -92,7 +105,14 @@ watch(
   { immediate: true },
 )
 
-const currentTitle = computed(() => (route.meta?.title as string) || '首页')
+// 顶栏标题：优先用后端下发菜单的名称（逻辑菜单为「设备管理」等，而非写死的「数据列表」）
+const currentTitle = computed(() => {
+  const fromNav = navItems.value.find((n) => n.path === route.path)?.title
+  return fromNav || (route.meta?.title as string) || '首页'
+})
+
+// 浏览器标签页标题跟随当前页面标题（逻辑菜单显示真实菜单名，如「设备管理」）
+watch(currentTitle, (t) => { if (t) document.title = t }, { immediate: true })
 
 function onMenuClick({ key }: { key: string | number }) {
   const path = String(key)
@@ -111,6 +131,15 @@ async function onLogout() {
 </script>
 
 <style scoped>
+/* 菜单里用户上传的图片图标 */
+:deep(.menu-custom-icon) {
+  width: 14px;
+  height: 14px;
+  object-fit: contain;
+  display: inline-block;
+  vertical-align: middle;
+}
+
 .app-shell {
   /* 固定视口高度，外层不滚动；内部区域各自滚动 */
   height: 100vh;

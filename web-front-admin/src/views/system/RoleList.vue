@@ -4,7 +4,7 @@
       <div class="toolbar-left">
         <a-form :model="query" layout="inline">
           <a-form-item>
-            <a-input v-model:value="query.roleName" placeholder="角色名称（输入即查询）" allow-clear style="width: 200px" />
+            <a-input v-model:value="query.roleName" placeholder="角色名称" allow-clear style="width: 200px" />
           </a-form-item>
           <a-form-item>
             <a-space>

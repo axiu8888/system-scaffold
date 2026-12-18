@@ -12,7 +12,7 @@
  Target Server Version : 150003 (150003)
  File Encoding         : 65001
 
- Date: 17/12/2026 16:33:24
+ Date: 18/12/2026 18:38:10
 */
 
 
@@ -123,6 +123,8 @@ COMMENT ON TABLE "public"."hs_file_node" IS '文件节点';
 -- ----------------------------
 -- Records of hs_file_node
 -- ----------------------------
+INSERT INTO "public"."hs_file_node" VALUES ('898aa4cda03440f1bd02e35eee3c252a', 'tubiao-devices.png', '8025', '25faeef6a8ec427d9b5362d2cfce9a81', '2026-12-18 17:28:24', 'admin', '4aacd233368e4da8bd9227aa43cf71b6', 'o01platform00000000000000000001');
+INSERT INTO "public"."hs_file_node" VALUES ('13d276addb734557b3cfd2446cdf1475', 'tubiao-devices (1).png', '7689', '25faeef6a8ec427d9b5362d2cfce9a81', '2026-12-18 17:50:59', 'admin', '48cb4e8e40d141b19e50df3524ca359f', 'o01platform00000000000000000001');
 
 -- ----------------------------
 -- Table structure for hs_file_property
@@ -168,6 +170,7 @@ COMMENT ON TABLE "public"."hs_folder" IS '文件夹';
 -- Records of hs_folder
 -- ----------------------------
 INSERT INTO "public"."hs_folder" VALUES ('0f82d65c660542d99d52de55ef9c9908', '根目录', '2026-12-09 22:32:00', 'admin', NULL, 0, 'o01platform00000000000000000001');
+INSERT INTO "public"."hs_folder" VALUES ('25faeef6a8ec427d9b5362d2cfce9a81', '系统图标', '2026-12-18 17:18:43', 'system', '0f82d65c660542d99d52de55ef9c9908', 0, 'o01platform00000000000000000001');
 
 -- ----------------------------
 -- Table structure for hs_patient
@@ -283,130 +286,9 @@ COMMENT ON TABLE "public"."sys_audit_log" IS '审计日志（操作/登录）';
 -- ----------------------------
 -- Records of sys_audit_log
 -- ----------------------------
-INSERT INTO "public"."sys_audit_log" VALUES ('7b5d526bb861e87470cad231a995fc7f', 'login', '登录成功', 'LOGIN', NULL, 'POST', '/api/sys/login', NULL, NULL, 0, NULL, NULL, 'u01admin00000000000000000000001', 'admin', '超级管理员', 'o01platform00000000000000000001', '127.0.0.1', '本机', 'Chrome', 'Windows', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36', '登录成功', '702f2057d46e46eb', '2026-12-17 14:38:30.171159+08');
-INSERT INTO "public"."sys_audit_log" VALUES ('44d20fde0ad011e8877d6ef252cf13b6', 'oper', '新建 schema', 'INSERT', 'DynTableController.createSchema', 'POST', '/api/sys/dyntable/schema', '{"req":{"name":"biz"}}', NULL, 0, NULL, 66, 'u01admin00000000000000000000001', 'admin', 'admin', 'o01platform00000000000000000001', '127.0.0.1', '本机', 'Chrome', 'Windows', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36', NULL, 'd522d05b84504ab7', '2026-12-17 14:54:39.539113+08');
-INSERT INTO "public"."sys_audit_log" VALUES ('b8a179c68ae6dd746a7753b2c17c6f58', 'oper', '预览建表 SQL', 'INSERT', 'DynTableController.previewCreateTable', 'POST', '/api/sys/dyntable/table/preview', '{"req":{"schema":"biz","tableName":"biz_demo","comment":"demo测试","columns":[{"name":"id","dataType":"varchar","length":32,"precision":null,"scale":null,"nullable":false,"primaryKey":true,"autoIncrement":true,"defaultValue":"","comment":"主键"},{"name":"name","dataType":"varchar","length":64,"precision":null,"scale":null,"nullable":true,"primaryKey":false,"autoIncrement":false,"defaultValue":"","comment":"姓名"},{"name":"sex","dataType":"int2","length":64,"precision":null,"scale":null,"nullable":true,"primaryKey":false,"autoIncrement":false,"defaultValue":"","comment":"性别：1-男、2-女"},{"name":"birthday","dataType":"date","length":64,"precision":null,"scale":null,"nullable":true,"primaryKey":false,"autoIncrement":false,"defaultValue":"","comment":"出生日期"}],"indexes":[]}}', NULL, 0, NULL, 0, 'u01admin00000000000000000000001', 'admin', 'admin', 'o01platform00000000000000000001', '127.0.0.1', '本机', 'Chrome', 'Windows', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36', NULL, 'f47e0ed73fcd4337', '2026-12-17 15:00:43.260336+08');
-INSERT INTO "public"."sys_audit_log" VALUES ('8c5ac23f6193c4ed323bafd76f12e69c', 'oper', '创建表', 'INSERT', 'DynTableController.createTable', 'POST', '/api/sys/dyntable/table', '{"req":{"schema":"biz","tableName":"biz_demo","comment":"demo测试","columns":[{"name":"id","dataType":"varchar","length":32,"precision":null,"scale":null,"nullable":false,"primaryKey":true,"autoIncrement":true,"defaultValue":"","comment":"主键"},{"name":"name","dataType":"varchar","length":64,"precision":null,"scale":null,"nullable":true,"primaryKey":false,"autoIncrement":false,"defaultValue":"","comment":"姓名"},{"name":"sex","dataType":"int2","length":64,"precision":null,"scale":null,"nullable":true,"primaryKey":false,"autoIncrement":false,"defaultValue":"","comment":"性别：1-男、2-女"},{"name":"birthday","dataType":"date","length":64,"precision":null,"scale":null,"nullable":true,"primaryKey":false,"autoIncrement":false,"defaultValue":"","comment":"出生日期"}],"indexes":[]}}', NULL, 1, 'DataIntegrityViolationException: 
-### Error updating database.  Cause: org.postgresql.util.PSQLException: ERROR: identity column type must be smallint, integer, or bigint
-### The error may exist in com/hsrg/system/modules/dyntable/mapper/DynTableMapper.java (best guess)
-### The error may involve com.hsrg.system.modules.dyntable.mapper.DynTableMapper.executeDdl-Inline
-### The error occurred while setting parameters
-### SQL: CREATE TABLE "biz"."biz_demo" (   "id" varchar(32) NOT NULL GENERATED BY DEFAULT AS IDENTITY,   "name" varchar(64),   "sex" int2,   "birthday" date,   PRIMARY KEY ("id") )
-### Cause: org.postgresql.util.PSQLException: ERROR: identity column type must be smallint, integer, or bigint
-; ERROR: identity column type must be smallint, integer, or bigint
-org.springframework.dao.DataIntegrityViolationException: 
-### Error updating database.  Cause: org.postgresql.util.PSQLException: ERROR: identity column type must be smallint, integer, or bigint
-### The error may exist in com/hsrg/system/modules/dyntable/mapper/DynTableMapper.java (best guess)
-### The error may involve com.hsrg.system.modules.dyntable.mapper.DynTableMapper.executeDdl-Inline
-### The error occurred while setting parameters
-### SQL: CREATE TABLE "biz"."biz_demo" (   "id" varchar(32) NOT NULL GENERATED BY DEFAULT AS IDENTITY,   "name" varchar(64),   "sex" int2,   "birthday" date,   PRIMARY KEY ("id") )
-### Cause: org.postgresql.util.PSQLException: ERROR: identity column type must be smallint, integer, or bigint
-; ERROR: identity column type must be smallint, integer, or bigint
-	at org.springframework.jdbc.support.SQLStateSQLExceptionTranslator.doTranslate(SQLStateSQLExceptionTranslator.java:118)
-	at org.springframework.jdbc.support.AbstractFallbackSQLExceptionTranslator.translate(AbstractFallbackSQLExceptionTranslator.java:107)
-	at org.springframework.jdbc.support.AbstractFallbackSQLExceptionTranslator.translate(AbstractFallbackSQLExceptionTranslator.java:116)
-	at org.springframework.jdbc.support.AbstractFallbackSQLExceptionTranslator.translate(AbstractFallbackSQLExceptionTranslator.java:116)
-	at org.mybatis.spring.MyBatisExceptionTranslator.translateExceptionIfPossible(MyBatisExceptionTranslator.java:92)
-	at org.mybatis.spring.SqlSessionTemplate$SqlSessionInterceptor.invoke(SqlSessionTemplate.java:439)
-	at jdk.proxy2/jdk.proxy2.$Proxy160.update(Unknown Source)
-	at org.mybatis.spring.SqlSessionTemplate.update(SqlSessionTemplate.java:288)
-	at com.baomidou.mybatisplus.core.override.MybatisMapperMethod.execute(MybatisMapperMethod.java:64)
-	at com.baomidou.mybatisplus.core.override.MybatisMapperProxy$PlainMethodInvoker.invoke(MybatisMapperProxy.java:152)
-	at com.baomidou.mybatisplus.core.override.MybatisMapperProxy.invoke(MybatisMapperProxy.java:89)
-	at jdk.proxy2/jdk.proxy2.$Proxy190.executeDdl(Unknown Source)
-	at com.hsrg.system.modules.dyntable.dialect.PostgreSqlMetadataDialect.execute(PostgreSqlMetadataDialect.java:434)
-	at com.hsrg.system.modules.dyntable.service.impl.DynTableServiceImpl.createTable(DynTableServiceImpl.java:142)
-	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
-	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
-	at org.springframework.aop.support.AopUtils.invokeJoinpointUsingReflection(AopUtils.java:354)
-	at org.springframework.aop.framework.ReflectiveMethodInvocation.invokeJoinpoint(ReflectiveMethodInvocation.java:196)
-	at org.springframework.aop.framework.ReflectiveMethodInvocation.proceed(ReflectiveMethodInvocation.java:163)
-	at org.springframework.aop.framework.CglibAopProxy$CglibMethodInvocation.proceed(CglibAopProxy.java:768)
-	at org.springframework.transaction.interceptor.TransactionInterceptor$1.proceedWithInvocation(TransactionInterceptor.java:123)
-	at org.springframework.transaction.interceptor.TransactionAspectSupport.invokeWithinTransaction(TransactionAspectSupport.java:392)
-	at org.springframework.transaction.interceptor...(已截断)', 148, 'u01admin00000000000000000000001', 'admin', 'admin', 'o01platform00000000000000000001', '127.0.0.1', '本机', 'Chrome', 'Windows', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36', NULL, 'eb8476fc5c044bc6', '2026-12-17 15:03:03.189254+08');
-INSERT INTO "public"."sys_audit_log" VALUES ('864db5aaeca7e2dcef25132911fbca89', 'oper', '解析建表 SQL', 'INSERT', 'DynTableController.parseCreateTable', 'POST', '/api/sys/dyntable/table/parse', '{"req":{"sql":"CREATE TABLE \"biz\".\"biz_demo\" (\n  \"id\" varchar(32) NOT NULL GENERATED BY DEFAULT AS IDENTITY,\n  \"name\" varchar(64),\n  \"sex\" int2,\n  \"birthday\" date,\n  PRIMARY KEY (\"id\")\n);\nCOMMENT ON TABLE \"biz\".\"biz_demo\" IS ''demo测试'';\nCOMMENT ON COLUMN \"biz\".\"biz_demo\".\"id\" IS ''主键'';\nCOMMENT ON COLUMN \"biz\".\"biz_demo\".\"name\" IS ''姓名'';\nCOMMENT ON COLUMN \"biz\".\"biz_demo\".\"sex\" IS ''性别：1-男、2-女'';\nCOMMENT ON COLUMN \"biz\".\"biz_demo\".\"birthday\" IS ''出生日期'';"}}', NULL, 0, NULL, 101, 'u01admin00000000000000000000001', 'admin', 'admin', 'o01platform00000000000000000001', '127.0.0.1', '本机', 'Chrome', 'Windows', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36', NULL, 'a6f9fcfbd4d74345', '2026-12-17 16:09:02.714389+08');
-INSERT INTO "public"."sys_audit_log" VALUES ('5b1bd87fb4ce7201444dabbccbf0d736', 'oper', '预览建表 SQL', 'INSERT', 'DynTableController.previewCreateTable', 'POST', '/api/sys/dyntable/table/preview', '{"req":{"schema":"biz","tableName":"biz_demo","comment":"demo测试","columns":[{"name":"id","dataType":"varchar","length":32,"precision":null,"scale":null,"nullable":false,"primaryKey":true,"autoIncrement":true,"defaultValue":"","comment":"主键"},{"name":"name","dataType":"varchar","length":64,"precision":null,"scale":null,"nullable":true,"primaryKey":false,"autoIncrement":false,"defaultValue":"","comment":"姓名"},{"name":"sex","dataType":"int2","length":null,"precision":null,"scale":null,"nullable":true,"primaryKey":false,"autoIncrement":false,"defaultValue":"","comment":"性别：1-男、2-女"},{"name":"birthday","dataType":"date","length":null,"precision":null,"scale":null,"nullable":true,"primaryKey":false,"autoIncrement":false,"defaultValue":"","comment":"出生日期"},{"name":"create_by","dataType":"varchar","length":32,"precision":null,"scale":null,"nullable":true,"primaryKey":false,"autoIncrement":false,"defaultValue":"","comment":"创建人"},{"name":"create_time","dataType":"timestamptz","length":null,"precision":null,"scale":null,"nullable":false,"primaryKey":false,"autoIncrement":false,"defaultValue":"now()","comment":"创建时间"},{"name":"update_by","dataType":"varchar","length":32,"precision":null,"scale":null,"nullable":true,"primaryKey":false,"autoIncrement":false,"defaultValue":"","comment":"更新人"},{"name":"update_time","dataType":"timestamptz","length":null,"precision":null,"scale":null,"nullable":true,"primaryKey":false,"autoIncrement":false,"defaultValue":"","comment":"更新时间"}],"indexes":[]}}', NULL, 0, NULL, 3, 'u01admin00000000000000000000001', 'admin', 'admin', 'o01platform00000000000000000001', '127.0.0.1', '本机', 'Chrome', 'Windows', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36', NULL, '779e31961c524aeb', '2026-12-17 16:09:07.498837+08');
-INSERT INTO "public"."sys_audit_log" VALUES ('791af5969e98ffae3a35911d9a91b625', 'oper', '创建表', 'INSERT', 'DynTableController.createTable', 'POST', '/api/sys/dyntable/table', '{"req":{"schema":"biz","tableName":"biz_demo","comment":"demo测试","columns":[{"name":"id","dataType":"varchar","length":32,"precision":null,"scale":null,"nullable":false,"primaryKey":true,"autoIncrement":true,"defaultValue":"","comment":"主键"},{"name":"name","dataType":"varchar","length":64,"precision":null,"scale":null,"nullable":true,"primaryKey":false,"autoIncrement":false,"defaultValue":"","comment":"姓名"},{"name":"sex","dataType":"int2","length":null,"precision":null,"scale":null,"nullable":true,"primaryKey":false,"autoIncrement":false,"defaultValue":"","comment":"性别：1-男、2-女"},{"name":"birthday","dataType":"date","length":null,"precision":null,"scale":null,"nullable":true,"primaryKey":false,"autoIncrement":false,"defaultValue":"","comment":"出生日期"},{"name":"create_by","dataType":"varchar","length":32,"precision":null,"scale":null,"nullable":true,"primaryKey":false,"autoIncrement":false,"defaultValue":"","comment":"创建人"},{"name":"create_time","dataType":"timestamptz","length":null,"precision":null,"scale":null,"nullable":false,"primaryKey":false,"autoIncrement":false,"defaultValue":"now()","comment":"创建时间"},{"name":"update_by","dataType":"varchar","length":32,"precision":null,"scale":null,"nullable":true,"primaryKey":false,"autoIncrement":false,"defaultValue":"","comment":"更新人"},{"name":"update_time","dataType":"timestamptz","length":null,"precision":null,"scale":null,"nullable":true,"primaryKey":false,"autoIncrement":false,"defaultValue":"","comment":"更新时间"}],"indexes":[]}}', NULL, 1, 'DataIntegrityViolationException: 
-### Error updating database.  Cause: org.postgresql.util.PSQLException: ERROR: identity column type must be smallint, integer, or bigint
-### The error may exist in com/hsrg/system/modules/dyntable/mapper/DynTableMapper.java (best guess)
-### The error may involve com.hsrg.system.modules.dyntable.mapper.DynTableMapper.executeDdl-Inline
-### The error occurred while setting parameters
-### SQL: CREATE TABLE "biz"."biz_demo" (   "id" varchar(32) NOT NULL GENERATED BY DEFAULT AS IDENTITY,   "name" varchar(64),   "sex" int2,   "birthday" date,   "create_by" varchar(32),   "create_time" timestamptz NOT NULL DEFAULT now(),   "update_by" varchar(32),   "update_time" timestamptz,   PRIMARY KEY ("id") )
-### Cause: org.postgresql.util.PSQLException: ERROR: identity column type must be smallint, integer, or bigint
-; ERROR: identity column type must be smallint, integer, or bigint
-org.springframework.dao.DataIntegrityViolationException: 
-### Error updating database.  Cause: org.postgresql.util.PSQLException: ERROR: identity column type must be smallint, integer, or bigint
-### The error may exist in com/hsrg/system/modules/dyntable/mapper/DynTableMapper.java (best guess)
-### The error may involve com.hsrg.system.modules.dyntable.mapper.DynTableMapper.executeDdl-Inline
-### The error occurred while setting parameters
-### SQL: CREATE TABLE "biz"."biz_demo" (   "id" varchar(32) NOT NULL GENERATED BY DEFAULT AS IDENTITY,   "name" varchar(64),   "sex" int2,   "birthday" date,   "create_by" varchar(32),   "create_time" timestamptz NOT NULL DEFAULT now(),   "update_by" varchar(32),   "update_time" timestamptz,   PRIMARY KEY ("id") )
-### Cause: org.postgresql.util.PSQLException: ERROR: identity column type must be smallint, integer, or bigint
-; ERROR: identity column type must be smallint, integer, or bigint
-	at org.springframework.jdbc.support.SQLStateSQLExceptionTranslator.doTranslate(SQLStateSQLExceptionTranslator.java:118)
-	at org.springframework.jdbc.support.AbstractFallbackSQLExceptionTranslator.translate(AbstractFallbackSQLExceptionTranslator.java:107)
-	at org.springframework.jdbc.support.AbstractFallbackSQLExceptionTranslator.translate(AbstractFallbackSQLExceptionTranslator.java:116)
-	at org.springframework.jdbc.support.AbstractFallbackSQLExceptionTranslator.translate(AbstractFallbackSQLExceptionTranslator.java:116)
-	at org.mybatis.spring.MyBatisExceptionTranslator.translateExceptionIfPossible(MyBatisExceptionTranslator.java:92)
-	at org.mybatis.spring.SqlSessionTemplate$SqlSessionInterceptor.invoke(SqlSessionTemplate.java:439)
-	at jdk.proxy2/jdk.proxy2.$Proxy160.update(Unknown Source)
-	at org.mybatis.spring.SqlSessionTemplate.update(SqlSessionTemplate.java:288)
-	at com.baomidou.mybatisplus.core.override.MybatisMapperMethod.execute(MybatisMapperMethod.java:64)
-	at com.baomidou.mybatisplus.core.override.MybatisMapperProxy$PlainMethodInvoker.invoke(MybatisMapperProxy.java:152)
-	at com.baomidou.mybatisplus.core.override.MybatisMapperProxy.invoke(MybatisMapperProxy.java:89)
-	at jdk.proxy2/jdk.proxy2.$Proxy190.executeDdl(Unknown Source)
-	at com.hsrg.system.modules.dyntable.dialect.PostgreSqlMetadataDialect.execute(PostgreSqlMetadataDialect.java:604)
-	at com.hsrg.system.modules.dyntable.service.impl.DynTableServiceImpl.createTable(DynTableServiceImpl.java:149)
-	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
-	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
-	at org.springframework.aop.support.AopUtils.invokeJoinpointUsingReflection(AopUtils.java:354)
-	at org.springframework.aop.framework.ReflectiveMethodInvocation.invokeJoinpoint(ReflectiveMethodInvocation.java:196)
-	at org.springframework.aop.framework.ReflectiveMethodInvocation.proceed(ReflectiveMethodInvocation.java:163)
-	at org.springframework.aop.framework.CglibAopProxy$CglibMethodInvocation.proceed(CglibAopProxy.java:768)
-	at org.springframework.transaction.int...(已截断)', 133, 'u01admin00000000000000000000001', 'admin', 'admin', 'o01platform00000000000000000001', '127.0.0.1', '本机', 'Chrome', 'Windows', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36', NULL, '7fd267e4a4364ef2', '2026-12-17 16:09:30.450764+08');
-INSERT INTO "public"."sys_audit_log" VALUES ('6943996c5c87f1926248216f08944a40', 'oper', '创建表', 'INSERT', 'DynTableController.createTable', 'POST', '/api/sys/dyntable/table', '{"req":{"schema":"biz","tableName":"biz_demo","comment":"demo测试","columns":[{"name":"id","dataType":"varchar","length":32,"precision":null,"scale":null,"nullable":false,"primaryKey":true,"autoIncrement":true,"defaultValue":"","comment":"主键"},{"name":"name","dataType":"varchar","length":64,"precision":null,"scale":null,"nullable":true,"primaryKey":false,"autoIncrement":false,"defaultValue":"","comment":"姓名"},{"name":"sex","dataType":"int2","length":null,"precision":null,"scale":null,"nullable":true,"primaryKey":false,"autoIncrement":false,"defaultValue":"","comment":"性别：1-男、2-女"},{"name":"birthday","dataType":"date","length":null,"precision":null,"scale":null,"nullable":true,"primaryKey":false,"autoIncrement":false,"defaultValue":"","comment":"出生日期"},{"name":"create_by","dataType":"varchar","length":32,"precision":null,"scale":null,"nullable":true,"primaryKey":false,"autoIncrement":false,"defaultValue":"","comment":"创建人"},{"name":"create_time","dataType":"timestamptz","length":null,"precision":null,"scale":null,"nullable":false,"primaryKey":false,"autoIncrement":false,"defaultValue":"now()","comment":"创建时间"},{"name":"update_by","dataType":"varchar","length":32,"precision":null,"scale":null,"nullable":true,"primaryKey":false,"autoIncrement":false,"defaultValue":"","comment":"更新人"},{"name":"update_time","dataType":"timestamptz","length":null,"precision":null,"scale":null,"nullable":true,"primaryKey":false,"autoIncrement":false,"defaultValue":"","comment":"更新时间"}],"indexes":[]}}', NULL, 1, 'DataIntegrityViolationException: 
-### Error updating database.  Cause: org.postgresql.util.PSQLException: ERROR: identity column type must be smallint, integer, or bigint
-### The error may exist in com/hsrg/system/modules/dyntable/mapper/DynTableMapper.java (best guess)
-### The error may involve com.hsrg.system.modules.dyntable.mapper.DynTableMapper.executeDdl-Inline
-### The error occurred while setting parameters
-### SQL: CREATE TABLE "biz"."biz_demo" (   "id" varchar(32) NOT NULL GENERATED BY DEFAULT AS IDENTITY,   "name" varchar(64),   "sex" int2,   "birthday" date,   "create_by" varchar(32),   "create_time" timestamptz NOT NULL DEFAULT now(),   "update_by" varchar(32),   "update_time" timestamptz,   PRIMARY KEY ("id") )
-### Cause: org.postgresql.util.PSQLException: ERROR: identity column type must be smallint, integer, or bigint
-; ERROR: identity column type must be smallint, integer, or bigint
-org.springframework.dao.DataIntegrityViolationException: 
-### Error updating database.  Cause: org.postgresql.util.PSQLException: ERROR: identity column type must be smallint, integer, or bigint
-### The error may exist in com/hsrg/system/modules/dyntable/mapper/DynTableMapper.java (best guess)
-### The error may involve com.hsrg.system.modules.dyntable.mapper.DynTableMapper.executeDdl-Inline
-### The error occurred while setting parameters
-### SQL: CREATE TABLE "biz"."biz_demo" (   "id" varchar(32) NOT NULL GENERATED BY DEFAULT AS IDENTITY,   "name" varchar(64),   "sex" int2,   "birthday" date,   "create_by" varchar(32),   "create_time" timestamptz NOT NULL DEFAULT now(),   "update_by" varchar(32),   "update_time" timestamptz,   PRIMARY KEY ("id") )
-### Cause: org.postgresql.util.PSQLException: ERROR: identity column type must be smallint, integer, or bigint
-; ERROR: identity column type must be smallint, integer, or bigint
-	at org.springframework.jdbc.support.SQLStateSQLExceptionTranslator.doTranslate(SQLStateSQLExceptionTranslator.java:118)
-	at org.springframework.jdbc.support.AbstractFallbackSQLExceptionTranslator.translate(AbstractFallbackSQLExceptionTranslator.java:107)
-	at org.springframework.jdbc.support.AbstractFallbackSQLExceptionTranslator.translate(AbstractFallbackSQLExceptionTranslator.java:116)
-	at org.springframework.jdbc.support.AbstractFallbackSQLExceptionTranslator.translate(AbstractFallbackSQLExceptionTranslator.java:116)
-	at org.mybatis.spring.MyBatisExceptionTranslator.translateExceptionIfPossible(MyBatisExceptionTranslator.java:92)
-	at org.mybatis.spring.SqlSessionTemplate$SqlSessionInterceptor.invoke(SqlSessionTemplate.java:439)
-	at jdk.proxy2/jdk.proxy2.$Proxy160.update(Unknown Source)
-	at org.mybatis.spring.SqlSessionTemplate.update(SqlSessionTemplate.java:288)
-	at com.baomidou.mybatisplus.core.override.MybatisMapperMethod.execute(MybatisMapperMethod.java:64)
-	at com.baomidou.mybatisplus.core.override.MybatisMapperProxy$PlainMethodInvoker.invoke(MybatisMapperProxy.java:152)
-	at com.baomidou.mybatisplus.core.override.MybatisMapperProxy.invoke(MybatisMapperProxy.java:89)
-	at jdk.proxy2/jdk.proxy2.$Proxy190.executeDdl(Unknown Source)
-	at com.hsrg.system.modules.dyntable.dialect.PostgreSqlMetadataDialect.execute(PostgreSqlMetadataDialect.java:604)
-	at com.hsrg.system.modules.dyntable.service.impl.DynTableServiceImpl.createTable(DynTableServiceImpl.java:149)
-	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
-	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
-	at org.springframework.aop.support.AopUtils.invokeJoinpointUsingReflection(AopUtils.java:354)
-	at org.springframework.aop.framework.ReflectiveMethodInvocation.invokeJoinpoint(ReflectiveMethodInvocation.java:196)
-	at org.springframework.aop.framework.ReflectiveMethodInvocation.proceed(ReflectiveMethodInvocation.java:163)
-	at org.springframework.aop.framework.CglibAopProxy$CglibMethodInvocation.proceed(CglibAopProxy.java:768)
-	at org.springframework.transaction.int...(已截断)', 17, 'u01admin00000000000000000000001', 'admin', 'admin', 'o01platform00000000000000000001', '127.0.0.1', '本机', 'Chrome', 'Windows', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36', NULL, '8eb7f0a05e2141b8', '2026-12-17 16:09:41.671002+08');
-INSERT INTO "public"."sys_audit_log" VALUES ('3d2c2d290c94ab9c2ea56a69ab9aacf8', 'login', '登录成功', 'LOGIN', NULL, 'POST', '/api/sys/login', NULL, NULL, 0, NULL, NULL, 'u01admin00000000000000000000001', 'admin', '超级管理员', 'o01platform00000000000000000001', '127.0.0.1', '本机', 'Chrome', 'Windows', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36', '登录成功', '13b801db675245e9', '2026-12-17 16:31:49.989467+08');
-INSERT INTO "public"."sys_audit_log" VALUES ('f92bbfd9188a205d28352695b052064a', 'oper', '解析建表 SQL', 'INSERT', 'DynTableController.parseCreateTable', 'POST', '/api/sys/dyntable/table/parse', '{"req":{"sql":"CREATE TABLE \"biz\".\"biz_demo\" (\n  \"id\" varchar(32) NOT NULL GENERATED BY DEFAULT AS IDENTITY,\n  \"name\" varchar(64),\n  \"sex\" int2,\n  \"birthday\" date,\n  PRIMARY KEY (\"id\")\n);\nCOMMENT ON TABLE \"biz\".\"biz_demo\" IS ''demo测试'';\nCOMMENT ON COLUMN \"biz\".\"biz_demo\".\"id\" IS ''主键'';\nCOMMENT ON COLUMN \"biz\".\"biz_demo\".\"name\" IS ''姓名'';\nCOMMENT ON COLUMN \"biz\".\"biz_demo\".\"sex\" IS ''性别：1-男、2-女'';\nCOMMENT ON COLUMN \"biz\".\"biz_demo\".\"birthday\" IS ''出生日期'';"}}', NULL, 0, NULL, 79, 'u01admin00000000000000000000001', 'admin', 'admin', 'o01platform00000000000000000001', '127.0.0.1', '本机', 'Chrome', 'Windows', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36', NULL, 'c3c56e6afe3045f8', '2026-12-17 16:13:37.067028+08');
-INSERT INTO "public"."sys_audit_log" VALUES ('96bba62cc0072764911a3060544e7c4f', 'oper', '预览建表 SQL', 'INSERT', 'DynTableController.previewCreateTable', 'POST', '/api/sys/dyntable/table/preview', '{"req":{"schema":"biz","tableName":"biz_demo","comment":"demo测试","columns":[{"name":"id","dataType":"varchar","length":32,"precision":null,"scale":null,"nullable":false,"primaryKey":true,"autoIncrement":false,"defaultValue":"","comment":"主键"},{"name":"name","dataType":"varchar","length":64,"precision":null,"scale":null,"nullable":true,"primaryKey":false,"autoIncrement":false,"defaultValue":"","comment":"姓名"},{"name":"sex","dataType":"int2","length":null,"precision":null,"scale":null,"nullable":true,"primaryKey":false,"autoIncrement":false,"defaultValue":"","comment":"性别：1-男、2-女"},{"name":"birthday","dataType":"date","length":null,"precision":null,"scale":null,"nullable":true,"primaryKey":false,"autoIncrement":false,"defaultValue":"","comment":"出生日期"},{"name":"create_by","dataType":"varchar","length":32,"precision":null,"scale":null,"nullable":true,"primaryKey":false,"autoIncrement":false,"defaultValue":"","comment":"创建人"},{"name":"create_time","dataType":"timestamptz","length":null,"precision":null,"scale":null,"nullable":false,"primaryKey":false,"autoIncrement":false,"defaultValue":"now()","comment":"创建时间"},{"name":"update_by","dataType":"varchar","length":32,"precision":null,"scale":null,"nullable":true,"primaryKey":false,"autoIncrement":false,"defaultValue":"","comment":"更新人"},{"name":"update_time","dataType":"timestamptz","length":null,"precision":null,"scale":null,"nullable":true,"primaryKey":false,"autoIncrement":false,"defaultValue":"","comment":"更新时间"}],"indexes":[]}}', NULL, 0, NULL, 11, 'u01admin00000000000000000000001', 'admin', 'admin', 'o01platform00000000000000000001', '127.0.0.1', '本机', 'Chrome', 'Windows', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36', NULL, '781a2db2f6134b14', '2026-12-17 16:14:56.322636+08');
-INSERT INTO "public"."sys_audit_log" VALUES ('044e76bea2c242476bb78e1d3fcad520', 'oper', '解析建表 SQL', 'INSERT', 'DynTableController.parseCreateTable', 'POST', '/api/sys/dyntable/table/parse', '{"req":{"sql":"CREATE TABLE \"biz\".\"biz_demo\" (\n  \"id\" varchar(32) NOT NULL GENERATED BY DEFAULT AS IDENTITY,\n  \"name\" varchar(64),\n  \"sex\" int2,\n  \"birthday\" date,\n  PRIMARY KEY (\"id\")\n);\nCOMMENT ON TABLE \"biz\".\"biz_demo\" IS ''demo测试'';\nCOMMENT ON COLUMN \"biz\".\"biz_demo\".\"id\" IS ''主键'';\nCOMMENT ON COLUMN \"biz\".\"biz_demo\".\"name\" IS ''姓名'';\nCOMMENT ON COLUMN \"biz\".\"biz_demo\".\"sex\" IS ''性别：1-男、2-女'';\nCOMMENT ON COLUMN \"biz\".\"biz_demo\".\"birthday\" IS ''出生日期'';"}}', NULL, 0, NULL, 67, 'u01admin00000000000000000000001', 'admin', 'admin', 'o01platform00000000000000000001', '127.0.0.1', '本机', 'Chrome', 'Windows', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36', NULL, 'c6665bf195ef451f', '2026-12-17 16:17:57.04723+08');
-INSERT INTO "public"."sys_audit_log" VALUES ('b314a5c15015b832eb04872edfc4d1e9', 'oper', '预览建表 SQL', 'INSERT', 'DynTableController.previewCreateTable', 'POST', '/api/sys/dyntable/table/preview', '{"req":{"schema":"biz","tableName":"biz_demo","comment":"demo测试","columns":[{"name":"id","dataType":"varchar","length":32,"precision":null,"scale":null,"nullable":false,"primaryKey":true,"autoIncrement":false,"defaultValue":"","comment":"主键"},{"name":"name","dataType":"varchar","length":64,"precision":null,"scale":null,"nullable":true,"primaryKey":false,"autoIncrement":false,"defaultValue":"","comment":"姓名"},{"name":"sex","dataType":"int2","length":null,"precision":null,"scale":null,"nullable":true,"primaryKey":false,"autoIncrement":false,"defaultValue":"","comment":"性别：1-男、2-女"},{"name":"birthday","dataType":"date","length":null,"precision":null,"scale":null,"nullable":true,"primaryKey":false,"autoIncrement":false,"defaultValue":"","comment":"出生日期"},{"name":"create_by","dataType":"varchar","length":32,"precision":null,"scale":null,"nullable":true,"primaryKey":false,"autoIncrement":false,"defaultValue":"","comment":"创建人"},{"name":"create_time","dataType":"timestamptz","length":null,"precision":null,"scale":null,"nullable":false,"primaryKey":false,"autoIncrement":false,"defaultValue":"now()","comment":"创建时间"},{"name":"update_by","dataType":"varchar","length":32,"precision":null,"scale":null,"nullable":true,"primaryKey":false,"autoIncrement":false,"defaultValue":"","comment":"更新人"},{"name":"update_time","dataType":"timestamptz","length":null,"precision":null,"scale":null,"nullable":true,"primaryKey":false,"autoIncrement":false,"defaultValue":"","comment":"更新时间"}],"indexes":[]}}', NULL, 0, NULL, 1, 'u01admin00000000000000000000001', 'admin', 'admin', 'o01platform00000000000000000001', '127.0.0.1', '本机', 'Chrome', 'Windows', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36', NULL, 'df874f4804774bd4', '2026-12-17 16:18:23.636572+08');
-INSERT INTO "public"."sys_audit_log" VALUES ('e39ea0f1beeea6d73b102a6b4ecc3b35', 'oper', '创建表', 'INSERT', 'DynTableController.createTable', 'POST', '/api/sys/dyntable/table', '{"req":{"schema":"biz","tableName":"biz_demo","comment":"demo测试","columns":[{"name":"id","dataType":"varchar","length":32,"precision":null,"scale":null,"nullable":false,"primaryKey":true,"autoIncrement":false,"defaultValue":"","comment":"主键"},{"name":"name","dataType":"varchar","length":64,"precision":null,"scale":null,"nullable":true,"primaryKey":false,"autoIncrement":false,"defaultValue":"","comment":"姓名"},{"name":"sex","dataType":"int2","length":null,"precision":null,"scale":null,"nullable":true,"primaryKey":false,"autoIncrement":false,"defaultValue":"","comment":"性别：1-男、2-女"},{"name":"birthday","dataType":"date","length":null,"precision":null,"scale":null,"nullable":true,"primaryKey":false,"autoIncrement":false,"defaultValue":"","comment":"出生日期"},{"name":"create_by","dataType":"varchar","length":32,"precision":null,"scale":null,"nullable":true,"primaryKey":false,"autoIncrement":false,"defaultValue":"","comment":"创建人"},{"name":"create_time","dataType":"timestamptz","length":null,"precision":null,"scale":null,"nullable":false,"primaryKey":false,"autoIncrement":false,"defaultValue":"now()","comment":"创建时间"},{"name":"update_by","dataType":"varchar","length":32,"precision":null,"scale":null,"nullable":true,"primaryKey":false,"autoIncrement":false,"defaultValue":"","comment":"更新人"},{"name":"update_time","dataType":"timestamptz","length":null,"precision":null,"scale":null,"nullable":true,"primaryKey":false,"autoIncrement":false,"defaultValue":"","comment":"更新时间"}],"indexes":[]}}', NULL, 0, NULL, 36, 'u01admin00000000000000000000001', 'admin', 'admin', 'o01platform00000000000000000001', '127.0.0.1', '本机', 'Chrome', 'Windows', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36', NULL, '58fd97fd87544a2f', '2026-12-17 16:18:30.075793+08');
+INSERT INTO "public"."sys_audit_log" VALUES ('762d7c7c7793fb299869c4e1ed29e954', 'oper', '清空审计日志', 'DELETE', 'LogController.clean', 'DELETE', '/api/sys/log/clean', NULL, NULL, 0, NULL, 23, 'u01admin00000000000000000000001', 'admin', 'admin', 'o01platform00000000000000000001', '127.0.0.1', '本机', 'Chrome', 'Windows', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36', NULL, '577d740fbc184a89', '2026-12-18 18:16:29.288625+08');
+INSERT INTO "public"."sys_audit_log" VALUES ('c8bb7556c3a6fcbd427d895fc60e3b3b', 'oper', '分页查询', 'INSERT', 'LogicDataController.list', 'POST', '/api/sys/logicData/list', '{"req":{"code":"deviceManagerAdmin","pageNo":1,"pageSize":20,"params":{},"orderColumn":null,"orderDirection":null}}', NULL, 0, NULL, 18, 'u01admin00000000000000000000001', 'admin', 'admin', 'o01platform00000000000000000001', '127.0.0.1', '本机', 'Chrome', 'Windows', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36', NULL, '3705386c70b74f93', '2026-12-18 18:16:38.156936+08');
+INSERT INTO "public"."sys_audit_log" VALUES ('f0db34aa74fbddb0f68279c3439f160d', 'oper', '删除菜单权限', 'DELETE', 'SysPermissionController.delete', 'DELETE', '/api/sys/permission/delete', '{"id":"a01logicdev00000000000000000001"}', NULL, 0, NULL, 92, 'u01admin00000000000000000000001', 'admin', 'admin', 'o01platform00000000000000000001', '127.0.0.1', '本机', 'Chrome', 'Windows', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36', NULL, '1e82e3e4379c4892', '2026-12-18 18:17:11.317192+08');
 
 -- ----------------------------
 -- Table structure for sys_dict
@@ -453,6 +335,7 @@ INSERT INTO "public"."sys_dict" VALUES ('d04menutype00000000000000000001', '菜�
 INSERT INTO "public"."sys_dict" VALUES ('d05sex0000000000000000000000001', '性别', 'sex', NULL, 0, 1, NULL, 'f', 0, 'system', '2026-11-25 23:45:24.252107+08', NULL, NULL);
 INSERT INTO "public"."sys_dict" VALUES ('d06enablestatus0000000000000001', '启用状态', 'enable_status', NULL, 0, 1, NULL, 'f', 0, 'system', '2026-11-25 23:45:24.252107+08', NULL, NULL);
 INSERT INTO "public"."sys_dict" VALUES ('d07usertype00000000000000000001', '用户类型', 'user_type', '如医生/治疗师/护士', 0, 1, NULL, 'f', 0, 'system', '2026-11-25 23:45:24.252107+08', NULL, NULL);
+INSERT INTO "public"."sys_dict" VALUES ('d260c2f9ce4742d09070f84a4f1137c1', '设备类型', 'deviceType', '设备的类型', 0, 1, NULL, 'f', 0, 'admin', '2026-12-17 23:38:39.680626+08', 'admin', '2026-12-17 23:38:39.680626+08');
 
 -- ----------------------------
 -- Table structure for sys_dict_item
@@ -503,6 +386,7 @@ INSERT INTO "public"."sys_dict_item" VALUES ('di08menu10000000000000000000001', 
 INSERT INTO "public"."sys_dict_item" VALUES ('di09menu20000000000000000000001', 'd04menutype00000000000000000001', '按钮', 'button', NULL, 3, 1, NULL, 0, 'system', '2026-11-25 23:45:24.252107+08', NULL, NULL);
 INSERT INTO "public"."sys_dict_item" VALUES ('di10menu30000000000000000000001', 'd04menutype00000000000000000001', 'Tab', 'tab', NULL, 4, 1, NULL, 0, 'system', '2026-11-25 23:45:24.252107+08', NULL, NULL);
 INSERT INTO "public"."sys_dict_item" VALUES ('di11menu100m0000000000000000001', 'd04menutype00000000000000000001', '分组', 'group', NULL, 5, 1, NULL, 0, 'system', '2026-11-25 23:45:24.252107+08', NULL, NULL);
+INSERT INTO "public"."sys_dict_item" VALUES ('di15menulog00000000000000000001', 'd04menutype00000000000000000001', '逻辑菜单', 'logic', NULL, 6, 1, NULL, 0, 'system', '2026-12-17 17:00:00+08', NULL, NULL);
 INSERT INTO "public"."sys_dict_item" VALUES ('di12sex100000000000000000000001', 'd05sex0000000000000000000000001', '男', '1', NULL, 1, 1, NULL, 0, 'system', '2026-11-25 23:45:24.252107+08', NULL, NULL);
 INSERT INTO "public"."sys_dict_item" VALUES ('di13sex200000000000000000000001', 'd05sex0000000000000000000000001', '女', '2', NULL, 2, 1, NULL, 0, 'system', '2026-11-25 23:45:24.252107+08', NULL, NULL);
 INSERT INTO "public"."sys_dict_item" VALUES ('di14enable100000000000000000001', 'd06enablestatus0000000000000001', '启用', '1', NULL, 1, 1, NULL, 0, 'system', '2026-11-25 23:45:24.252107+08', NULL, NULL);
@@ -513,6 +397,156 @@ INSERT INTO "public"."sys_dict_item" VALUES ('di18nurse0000000000000000000001', 
 INSERT INTO "public"."sys_dict_item" VALUES ('di19admin0000000000000000000001', 'd07usertype00000000000000000001', '管理员', 'admin', NULL, 4, 1, NULL, 0, 'system', '2026-11-25 23:45:24.252107+08', NULL, NULL);
 INSERT INTO "public"."sys_dict_item" VALUES ('di04webadmin0000000000000000001', 'd02apptype000000000000000000001', '后台管理', 'web_admin', NULL, 1, 1, NULL, 0, 'system', '2026-11-25 23:45:24+08', 'admin', '2026-12-10 21:52:35.012859+08');
 INSERT INTO "public"."sys_dict_item" VALUES ('4433032623de4d6bbc7fb321bff0b03a', 'd02apptype000000000000000000001', '前台系统', 'web', NULL, 2, 1, NULL, 0, 'system', '2026-11-25 23:45:24+08', 'admin', '2026-12-10 21:52:51.654779+08');
+INSERT INTO "public"."sys_dict_item" VALUES ('08c4da4bcb084a2795fcc6dc4872434e', 'd260c2f9ce4742d09070f84a4f1137c1', '采集器', 'collector', NULL, 0, 1, NULL, 0, 'admin', '2026-12-17 23:39:01.935459+08', 'admin', '2026-12-17 23:39:01.935459+08');
+INSERT INTO "public"."sys_dict_item" VALUES ('1ad1e8008ff54a858840664a21e737bc', 'd260c2f9ce4742d09070f84a4f1137c1', '床垫', 'mattress', NULL, 0, 1, NULL, 0, 'admin', '2026-12-17 23:39:27.015417+08', 'admin', '2026-12-17 23:39:27.015417+08');
+INSERT INTO "public"."sys_dict_item" VALUES ('di16menutabg0000000000000000001', 'd04menutype00000000000000000001', 'Tab容器', 'tabgroup', NULL, 7, 1, NULL, 0, 'system', '2026-12-18 11:23:10.728106+08', NULL, NULL);
+
+-- ----------------------------
+-- Table structure for sys_logic_menu
+-- ----------------------------
+DROP TABLE IF EXISTS "public"."sys_logic_menu";
+CREATE TABLE "public"."sys_logic_menu" (
+  "id" varchar(32) COLLATE "pg_catalog"."default" NOT NULL,
+  "menu_id" varchar(32) COLLATE "pg_catalog"."default",
+  "code" varchar(64) COLLATE "pg_catalog"."default" NOT NULL,
+  "table_schema" varchar(63) COLLATE "pg_catalog"."default" NOT NULL,
+  "table_name" varchar(63) COLLATE "pg_catalog"."default" NOT NULL,
+  "pk_column" varchar(63) COLLATE "pg_catalog"."default" NOT NULL DEFAULT 'id'::character varying,
+  "status" int2 NOT NULL DEFAULT 1,
+  "del_flag" int2 NOT NULL DEFAULT 0,
+  "create_by" varchar(32) COLLATE "pg_catalog"."default",
+  "create_time" timestamptz(6) NOT NULL DEFAULT now(),
+  "update_by" varchar(32) COLLATE "pg_catalog"."default",
+  "update_time" timestamptz(6),
+  "buttons" text COLLATE "pg_catalog"."default"
+)
+;
+COMMENT ON COLUMN "public"."sys_logic_menu"."id" IS '主键ID';
+COMMENT ON COLUMN "public"."sys_logic_menu"."code" IS '菜单编码（唯一）';
+COMMENT ON COLUMN "public"."sys_logic_menu"."table_schema" IS '数据来源schema';
+COMMENT ON COLUMN "public"."sys_logic_menu"."table_name" IS '数据来源表名';
+COMMENT ON COLUMN "public"."sys_logic_menu"."pk_column" IS '主键字段名';
+COMMENT ON COLUMN "public"."sys_logic_menu"."status" IS '状态：1启用0停用';
+COMMENT ON COLUMN "public"."sys_logic_menu"."buttons" IS '按钮配置JSON：查询/重置/新增/批量删除的显示与文本';
+COMMENT ON TABLE "public"."sys_logic_menu" IS '逻辑菜单定义（配置驱动的通用CRUD列表）';
+
+-- ----------------------------
+-- Records of sys_logic_menu
+-- ----------------------------
+INSERT INTO "public"."sys_logic_menu" VALUES ('f8156fe6380f4cf0a74f88daeb8fd655', '20ab455237c341cf824bf62725727e71', 'deviceManager', 'biz', 'biz_devices', 'id', 1, 0, 'admin', '2026-12-17 18:58:06.727023+08', 'admin', '2026-12-18 15:46:15.319565+08', NULL);
+INSERT INTO "public"."sys_logic_menu" VALUES ('a01logiccfg00000000000000000001', 'a01logicdev00000000000000000001', 'deviceManagerAdmin', 'biz', 'biz_devices', 'id', 1, 1, 'admin', '2026-12-18 16:12:43.2964+08', 'admin', '2026-12-18 17:51:13.692615+08', NULL);
+
+-- ----------------------------
+-- Table structure for sys_logic_menu_column
+-- ----------------------------
+DROP TABLE IF EXISTS "public"."sys_logic_menu_column";
+CREATE TABLE "public"."sys_logic_menu_column" (
+  "id" varchar(32) COLLATE "pg_catalog"."default" NOT NULL,
+  "menu_id" varchar(32) COLLATE "pg_catalog"."default" NOT NULL,
+  "column_name" varchar(63) COLLATE "pg_catalog"."default" NOT NULL,
+  "label" varchar(100) COLLATE "pg_catalog"."default" NOT NULL,
+  "width" int4 DEFAULT 120,
+  "align" varchar(16) COLLATE "pg_catalog"."default" DEFAULT 'left'::character varying,
+  "render_type" varchar(24) COLLATE "pg_catalog"."default" NOT NULL DEFAULT 'text'::character varying,
+  "dict_code" varchar(64) COLLATE "pg_catalog"."default",
+  "relation_id" varchar(32) COLLATE "pg_catalog"."default",
+  "visible" bool NOT NULL DEFAULT true,
+  "sort_no" numeric(10,2) DEFAULT 0,
+  "del_flag" int2 NOT NULL DEFAULT 0,
+  "create_by" varchar(32) COLLATE "pg_catalog"."default",
+  "create_time" timestamptz(6) NOT NULL DEFAULT now(),
+  "update_by" varchar(32) COLLATE "pg_catalog"."default",
+  "update_time" timestamptz(6),
+  "editable" bool NOT NULL DEFAULT false,
+  "required" bool NOT NULL DEFAULT false,
+  "form_widget" varchar(24) COLLATE "pg_catalog"."default" DEFAULT 'input'::character varying,
+  "validate_rule" varchar(32) COLLATE "pg_catalog"."default",
+  "form_max_length" int4,
+  "custom_options" text COLLATE "pg_catalog"."default",
+  "default_value" varchar(255) COLLATE "pg_catalog"."default",
+  "value_generate" varchar(16) COLLATE "pg_catalog"."default" DEFAULT 'none'::character varying,
+  "ref_schema" varchar(63) COLLATE "pg_catalog"."default",
+  "ref_table" varchar(63) COLLATE "pg_catalog"."default",
+  "ref_key" varchar(63) COLLATE "pg_catalog"."default",
+  "ref_display" varchar(63) COLLATE "pg_catalog"."default",
+  "virtual" bool NOT NULL DEFAULT false,
+  "ref_column" varchar(63) COLLATE "pg_catalog"."default",
+  "header_align" varchar(16) COLLATE "pg_catalog"."default",
+  "display_style" varchar(16) COLLATE "pg_catalog"."default" DEFAULT 'text'::character varying,
+  "style_config" text COLLATE "pg_catalog"."default"
+)
+;
+COMMENT ON COLUMN "public"."sys_logic_menu_column"."id" IS '主键ID';
+COMMENT ON COLUMN "public"."sys_logic_menu_column"."menu_id" IS '逻辑菜单ID';
+COMMENT ON COLUMN "public"."sys_logic_menu_column"."column_name" IS '物理字段名';
+COMMENT ON COLUMN "public"."sys_logic_menu_column"."label" IS '表头显示名';
+COMMENT ON COLUMN "public"."sys_logic_menu_column"."width" IS '列宽';
+COMMENT ON COLUMN "public"."sys_logic_menu_column"."align" IS '对齐方式';
+COMMENT ON COLUMN "public"."sys_logic_menu_column"."render_type" IS '渲染类型：text/number/date/datetime/dict/relation/image/tag';
+COMMENT ON COLUMN "public"."sys_logic_menu_column"."dict_code" IS '字典编码（render_type=dict时）';
+COMMENT ON COLUMN "public"."sys_logic_menu_column"."relation_id" IS '关联配置ID（关联表显示时）';
+COMMENT ON COLUMN "public"."sys_logic_menu_column"."visible" IS '是否显示';
+COMMENT ON COLUMN "public"."sys_logic_menu_column"."sort_no" IS '排序号';
+COMMENT ON COLUMN "public"."sys_logic_menu_column"."form_max_length" IS '表单最大长度（默认取数据库字段长度）';
+COMMENT ON COLUMN "public"."sys_logic_menu_column"."custom_options" IS '自定义选项JSON：[{label,value}]';
+COMMENT ON COLUMN "public"."sys_logic_menu_column"."default_value" IS '表单默认值（新增时预填）';
+COMMENT ON COLUMN "public"."sys_logic_menu_column"."value_generate" IS '新增时值生成策略：none/identity/uuid/snowflake';
+COMMENT ON COLUMN "public"."sys_logic_menu_column"."virtual" IS '是否虚拟列(关联名称列)';
+COMMENT ON COLUMN "public"."sys_logic_menu_column"."ref_column" IS '虚拟列关联的源真实列名';
+COMMENT ON TABLE "public"."sys_logic_menu_column" IS '逻辑菜单-列显示配置';
+
+-- ----------------------------
+-- Records of sys_logic_menu_column
+-- ----------------------------
+INSERT INTO "public"."sys_logic_menu_column" VALUES ('53189b7082824986849f76fd013bc84a', 'f8156fe6380f4cf0a74f88daeb8fd655', 'id', 'id', 120, 'left', 'number', NULL, NULL, 'f', 1.00, 0, 'admin', '2026-12-18 15:08:12+08', 'admin', '2026-12-18 15:08:12+08', 'f', 'f', 'number', '', 64, NULL, NULL, 'snowflake', NULL, NULL, NULL, NULL, 'f', NULL, NULL, 'text', '[]');
+INSERT INTO "public"."sys_logic_menu_column" VALUES ('4a5e13197c5f4f6da49a59d37a2811eb', 'f8156fe6380f4cf0a74f88daeb8fd655', 'name', '设备名', 120, 'left', 'text', NULL, NULL, 't', 2.00, 0, 'admin', '2026-12-18 15:08:12+08', 'admin', '2026-12-18 15:08:12+08', 't', 'f', 'input', '', 64, NULL, NULL, 'manual', NULL, NULL, NULL, NULL, 'f', NULL, NULL, 'text', '[]');
+INSERT INTO "public"."sys_logic_menu_column" VALUES ('d768ff0d7d3b4bef8bcf09ea800ce7ba', 'f8156fe6380f4cf0a74f88daeb8fd655', 'sn', '设备ID', 120, 'left', 'text', NULL, NULL, 't', 3.00, 0, 'admin', '2026-12-18 15:08:12+08', 'admin', '2026-12-18 15:08:12+08', 't', 't', 'input', '', 35, NULL, NULL, 'manual', NULL, NULL, NULL, NULL, 'f', NULL, NULL, 'text', '[]');
+INSERT INTO "public"."sys_logic_menu_column" VALUES ('08a9bc46c6974553949a5ed10397be4d', 'f8156fe6380f4cf0a74f88daeb8fd655', 'type', '类型', 120, 'left', 'text', 'deviceType', NULL, 't', 4.00, 0, 'admin', '2026-12-18 15:08:12+08', 'admin', '2026-12-18 15:08:12+08', 't', 't', 'input', '', 100, NULL, NULL, 'dict', NULL, NULL, NULL, NULL, 'f', NULL, NULL, 'text', '[]');
+INSERT INTO "public"."sys_logic_menu_column" VALUES ('c65a2a4cdbfe4f238825660e7138bd12', 'f8156fe6380f4cf0a74f88daeb8fd655', 'org_id', '机构ID', 120, 'left', 'text', NULL, NULL, 'f', 5.00, 0, 'admin', '2026-12-18 15:08:12+08', 'admin', '2026-12-18 15:08:12+08', 'f', 'f', 'input', '', 32, NULL, NULL, 'current_org_id', 'public', 'sys_org', 'id', 'org_name', 'f', NULL, NULL, 'text', '[]');
+INSERT INTO "public"."sys_logic_menu_column" VALUES ('0024707df74e46fa9b8dfbb05d53fbb4', 'f8156fe6380f4cf0a74f88daeb8fd655', 'mac', 'MAC地址', 120, 'left', 'text', NULL, NULL, 't', 6.00, 0, 'admin', '2026-12-18 15:08:12+08', 'admin', '2026-12-18 15:08:12+08', 't', 'f', 'input', '', 32, NULL, NULL, 'manual', NULL, NULL, NULL, NULL, 'f', NULL, NULL, 'text', '[]');
+INSERT INTO "public"."sys_logic_menu_column" VALUES ('81731cfc76244dbdba20991734acb578', 'f8156fe6380f4cf0a74f88daeb8fd655', 'org_id__label', '机构名', 160, 'left', 'text', NULL, NULL, 't', 7.00, 0, 'admin', '2026-12-18 15:08:12+08', 'admin', '2026-12-18 15:08:12+08', 'f', 'f', 'input', '', NULL, NULL, NULL, 'manual', NULL, NULL, NULL, NULL, 't', 'org_id', NULL, 'text', '[]');
+INSERT INTO "public"."sys_logic_menu_column" VALUES ('ecc427a8312d45529e221f441111fe9e', 'f8156fe6380f4cf0a74f88daeb8fd655', 'extras', '额外信息', 120, 'left', 'text', NULL, NULL, 't', 8.00, 0, 'admin', '2026-12-18 15:08:12+08', 'admin', '2026-12-18 15:08:12+08', 't', 'f', 'textarea', '', NULL, NULL, NULL, 'manual', NULL, NULL, NULL, NULL, 'f', NULL, NULL, 'text', '[]');
+INSERT INTO "public"."sys_logic_menu_column" VALUES ('db3cbe81b0ea493a939064ff647e6efb', 'f8156fe6380f4cf0a74f88daeb8fd655', 'create_by', '创建人', 120, 'left', 'text', NULL, NULL, 'f', 9.00, 0, 'admin', '2026-12-18 15:08:12+08', 'admin', '2026-12-18 15:08:12+08', 'f', 'f', 'input', '', 32, NULL, NULL, 'manual', NULL, NULL, NULL, NULL, 'f', NULL, NULL, 'text', '[]');
+INSERT INTO "public"."sys_logic_menu_column" VALUES ('eebe4091c4264ff4a4e5ecd205707c5c', 'f8156fe6380f4cf0a74f88daeb8fd655', 'create_time', '创建时间', 120, 'left', 'text', NULL, NULL, 't', 10.00, 0, 'admin', '2026-12-18 15:08:12+08', 'admin', '2026-12-18 15:08:12+08', 'f', 'f', 'input', '', NULL, NULL, NULL, 'manual', NULL, NULL, NULL, NULL, 'f', NULL, NULL, 'text', '[]');
+INSERT INTO "public"."sys_logic_menu_column" VALUES ('56b9a501ec4848899fa37e7d3da365dc', 'f8156fe6380f4cf0a74f88daeb8fd655', 'update_by', '更新人', 120, 'left', 'text', NULL, NULL, 'f', 11.00, 0, 'admin', '2026-12-18 15:08:12+08', 'admin', '2026-12-18 15:08:12+08', 'f', 'f', 'input', '', 32, NULL, NULL, 'manual', NULL, NULL, NULL, NULL, 'f', NULL, NULL, 'text', '[]');
+INSERT INTO "public"."sys_logic_menu_column" VALUES ('710ed2ec78f94066be7e78156d4bc150', 'f8156fe6380f4cf0a74f88daeb8fd655', 'update_time', '更新时间', 120, 'left', 'text', NULL, NULL, 'f', 12.00, 0, 'admin', '2026-12-18 15:08:12+08', 'admin', '2026-12-18 15:08:12+08', 'f', 'f', 'input', '', NULL, NULL, NULL, 'manual', NULL, NULL, NULL, NULL, 'f', NULL, NULL, 'text', '[]');
+
+-- ----------------------------
+-- Table structure for sys_logic_menu_query
+-- ----------------------------
+DROP TABLE IF EXISTS "public"."sys_logic_menu_query";
+CREATE TABLE "public"."sys_logic_menu_query" (
+  "id" varchar(32) COLLATE "pg_catalog"."default" NOT NULL,
+  "menu_id" varchar(32) COLLATE "pg_catalog"."default" NOT NULL,
+  "column_name" varchar(63) COLLATE "pg_catalog"."default" NOT NULL,
+  "label" varchar(100) COLLATE "pg_catalog"."default" NOT NULL,
+  "widget" varchar(24) COLLATE "pg_catalog"."default" NOT NULL DEFAULT 'input'::character varying,
+  "match_type" varchar(16) COLLATE "pg_catalog"."default" NOT NULL DEFAULT 'like'::character varying,
+  "dict_code" varchar(64) COLLATE "pg_catalog"."default",
+  "sort_no" numeric(10,2) DEFAULT 0,
+  "del_flag" int2 NOT NULL DEFAULT 0,
+  "create_by" varchar(32) COLLATE "pg_catalog"."default",
+  "create_time" timestamptz(6) NOT NULL DEFAULT now(),
+  "update_by" varchar(32) COLLATE "pg_catalog"."default",
+  "update_time" timestamptz(6)
+)
+;
+COMMENT ON COLUMN "public"."sys_logic_menu_query"."id" IS '主键ID';
+COMMENT ON COLUMN "public"."sys_logic_menu_query"."menu_id" IS '逻辑菜单ID';
+COMMENT ON COLUMN "public"."sys_logic_menu_query"."column_name" IS '物理字段名';
+COMMENT ON COLUMN "public"."sys_logic_menu_query"."label" IS '搜索框标签';
+COMMENT ON COLUMN "public"."sys_logic_menu_query"."widget" IS '控件：input/select/date/date-range';
+COMMENT ON COLUMN "public"."sys_logic_menu_query"."match_type" IS '匹配：like/eq/gt/gte/lt/lte/range';
+COMMENT ON COLUMN "public"."sys_logic_menu_query"."dict_code" IS '字典编码（widget=select时）';
+COMMENT ON COLUMN "public"."sys_logic_menu_query"."sort_no" IS '排序号';
+COMMENT ON TABLE "public"."sys_logic_menu_query" IS '逻辑菜单-搜索条件配置';
+
+-- ----------------------------
+-- Records of sys_logic_menu_query
+-- ----------------------------
+INSERT INTO "public"."sys_logic_menu_query" VALUES ('536e31dc10934424b773323e6be1410b', 'f8156fe6380f4cf0a74f88daeb8fd655', 'sn', '设备ID', 'input', 'like', NULL, 0.00, 0, 'admin', '2026-12-17 23:47:25+08', 'admin', '2026-12-17 23:47:25+08');
+INSERT INTO "public"."sys_logic_menu_query" VALUES ('86aeef3a851c4177a48da691ed43462e', 'f8156fe6380f4cf0a74f88daeb8fd655', 'name', '设备名', 'input', 'like', NULL, 0.00, 0, 'admin', '2026-12-17 19:16:54+08', 'admin', '2026-12-17 19:16:54+08');
+INSERT INTO "public"."sys_logic_menu_query" VALUES ('3c11b11ea3af4dd7aa88f9fe6b737c0f', 'f8156fe6380f4cf0a74f88daeb8fd655', 'type', '设备类型', 'select', 'eq', 'deviceType', 0.00, 0, 'admin', '2026-12-17 19:16:54+08', 'admin', '2026-12-17 19:16:54+08');
 
 -- ----------------------------
 -- Table structure for sys_login_log
@@ -838,7 +872,6 @@ INSERT INTO "public"."sys_permission" VALUES ('p08jobrun0000000000000000000001',
 INSERT INTO "public"."sys_permission" VALUES ('p08jobpause00000000000000000001', 'p08job0000000000000000000000001', '启停任务', 'sys:job:status', NULL, NULL, NULL, NULL, NULL, NULL, 0.00, 'button', 'web_admin', 't', 'f', 't', 'f', 'f', 't', 'f', NULL, 0, 1, 0, 'system', '2026-11-25 23:45:24.252107+08', NULL, NULL);
 INSERT INTO "public"."sys_permission" VALUES ('w00frontsys000000000000000000000', NULL, '前端系统', NULL, NULL, 'appstore', 'RouteView', NULL, '/web', NULL, 0.00, 'catalog', 'web', 'f', 'f', 't', 't', 'f', 't', 'f', NULL, 0, 1, 0, 'system', '2026-11-27 00:00:00+08', NULL, NULL);
 INSERT INTO "public"."sys_permission" VALUES ('w01home0000000000000000000000000', 'w00frontsys000000000000000000000', '首页', NULL, NULL, 'home', 'home/Home', NULL, '/', NULL, 1.00, 'menu', 'web', 't', 't', 't', 'f', 'f', 't', 'f', NULL, 0, 1, 0, 'system', '2026-11-27 00:00:00+08', NULL, NULL);
-INSERT INTO "public"."sys_permission" VALUES ('w02patient0000000000000000000000', 'w00frontsys000000000000000000000', '患者管理', NULL, NULL, 'user', 'patient/PatientList', NULL, '/patient', NULL, 2.00, 'menu', 'web', 't', 't', 't', 'f', 'f', 't', 'f', NULL, 0, 1, 0, 'system', '2026-11-27 00:00:00+08', NULL, NULL);
 INSERT INTO "public"."sys_permission" VALUES ('w02patabin0000000000000000000000', 'w02patient0000000000000000000000', '住院患者Tab', 'sys:patient:tab:inpatient', NULL, NULL, NULL, NULL, NULL, NULL, 0.00, 'tab', 'web', 't', 'f', 't', 'f', 'f', 't', 'f', NULL, 0, 1, 0, 'system', '2026-11-27 00:00:00+08', NULL, NULL);
 INSERT INTO "public"."sys_permission" VALUES ('w02patabot0000000000000000000000', 'w02patient0000000000000000000000', '出院患者Tab', 'sys:patient:tab:outpatient', NULL, NULL, NULL, NULL, NULL, NULL, 0.00, 'tab', 'web', 't', 'f', 't', 'f', 'f', 't', 'f', NULL, 0, 1, 0, 'system', '2026-11-27 00:00:00+08', NULL, NULL);
 INSERT INTO "public"."sys_permission" VALUES ('w02patabcl0000000000000000000000', 'w02patient0000000000000000000000', '门诊患者Tab', 'sys:patient:tab:clinic', NULL, NULL, NULL, NULL, NULL, NULL, 0.00, 'tab', 'web', 't', 'f', 't', 'f', 'f', 't', 'f', NULL, 0, 1, 0, 'system', '2026-11-27 00:00:00+08', NULL, NULL);
@@ -853,6 +886,9 @@ INSERT INTO "public"."sys_permission" VALUES ('p11fieldpreset000000000000000000'
 INSERT INTO "public"."sys_permission" VALUES ('p12datatable00000000000000000000', 'p10table000000000000000000000001', '数据表', 'sys:dyntable:tab:table', NULL, NULL, NULL, NULL, '/system/database?tab=tables', NULL, 0.00, 'tab', 'web_admin', 't', 'f', 't', 'f', 'f', 't', 'f', '数据表 Tab（可单独授权）', 0, 1, 0, 'system', '2026-12-17 15:00:00+08', NULL, NULL);
 INSERT INTO "public"."sys_permission" VALUES ('p09auditdel000000000000000000000', 'p09auditlog000000000000000000000', '删除审计日志', 'sys:log:remove', NULL, NULL, NULL, NULL, NULL, NULL, 0.00, 'button', 'web_admin', 't', 'f', 't', 'f', 'f', 't', 'f', NULL, 0, 1, 0, 'system', '2026-12-11 00:00:00+08', NULL, NULL);
 INSERT INTO "public"."sys_permission" VALUES ('p09auditcln000000000000000000000', 'p09auditlog000000000000000000000', '清空审计日志', 'sys:log:clean', NULL, NULL, NULL, NULL, NULL, NULL, 0.00, 'button', 'web_admin', 't', 'f', 't', 'f', 'f', 't', 'f', NULL, 0, 1, 0, 'system', '2026-12-11 00:00:00+08', NULL, NULL);
+INSERT INTO "public"."sys_permission" VALUES ('w02patient0000000000000000000000', 'w00frontsys000000000000000000000', '患者管理', NULL, NULL, 'user', 'patient/PatientList', NULL, '/patient', NULL, 2.00, 'menu', 'web', 't', 't', 't', 'f', 'f', 't', 'f', NULL, 0, 1, 0, 'system', '2026-11-27 00:00:00+08', 'admin', '2026-12-17 19:28:05.270056+08');
+INSERT INTO "public"."sys_permission" VALUES ('a01logicdev00000000000000000001', 'p01system0000000000000000000001', '设备管理', 'sys:logic:deviceManagerAdmin', NULL, 'filedesk:898aa4cda03440f1bd02e35eee3c252a', 'logic/LogicDataView', NULL, '/logic/deviceManagerAdmin', NULL, 3.00, 'logic', 'web_admin', 'f', 't', 't', 'f', 'f', 't', 'f', NULL, 0, 1, 1, 'admin', '2026-12-18 16:12:43.2964+08', 'admin', '2026-12-18 17:51:13.591179+08');
+INSERT INTO "public"."sys_permission" VALUES ('20ab455237c341cf824bf62725727e71', 'w00frontsys000000000000000000000', '设备管理', 'sys:logic:deviceManager', NULL, 'filedesk:898aa4cda03440f1bd02e35eee3c252a', 'logic/LogicDataView', NULL, '/logic/deviceManager', NULL, 3.00, 'logic', 'web', 'f', 't', 't', 'f', 'f', 't', 'f', NULL, 0, 1, 0, 'admin', '2026-12-17 18:58:06.676409+08', 'admin', '2026-12-18 15:46:15.259437+08');
 
 -- ----------------------------
 -- Table structure for sys_permission_data_rule
@@ -1100,6 +1136,23 @@ COMMENT ON TABLE "public"."sys_recycle_bin" IS '回收站';
 -- Records of sys_recycle_bin
 -- ----------------------------
 INSERT INTO "public"."sys_recycle_bin" VALUES ('622526417a0c432d8d508c8502e50247', 'sys_quartz_job', '998a1e8670a244faad003254a7810d0b', 'heartbeat', NULL, '9ef7384d832044d8a8575c5df8b22d73', 'u01admin00000000000000000000001', 'admin', '2026-11-25 23:49:48.395675+08', '2027-01-24 23:49:48.395675+08', 0, '{"id": "998a1e8670a244faad003254a7810d0b", "status": 0, "delFlag": 0, "jobName": "heartbeat", "createBy": "admin", "jobGroup": "DEFAULT", "updateBy": "admin", "parameter": "", "concurrent": 1, "createTime": "2026-11-25 23:49:42", "updateTime": "2026-11-25 23:49:42", "description": "", "invokeTarget": "sampleQuartzTask.heartbeat", "misfirePolicy": 0, "cronExpression": "0/5 * * * * ?"}', NULL, '2026-11-25 23:49:48.395675+08');
+INSERT INTO "public"."sys_recycle_bin" VALUES ('27a198962f93436f9069e95e82b6b877', 'sys_permission', 'a01logicdev00000000000000000001', '设备管理', NULL, 'e3f3a8da6d3b42f396daa72015ad25da', 'u01admin00000000000000000000001', 'admin', '2026-12-18 18:17:11.255387+08', '2027-02-16 18:17:11.255387+08', 0, '{"id": "a01logicdev00000000000000000001", "url": "/logic/deviceManagerAdmin", "icon": "filedesk:898aa4cda03440f1bd02e35eee3c252a", "name": "设备管理", "perms": "sys:logic:deviceManagerAdmin", "hidden": false, "isLeaf": false, "sortNo": 3.00, "status": 1, "delFlag": 0, "hideTab": false, "isRoute": true, "children": null, "createBy": "admin", "menuType": "logic", "parentId": "p01system0000000000000000000001", "redirect": null, "ruleFlag": 0, "updateBy": "admin", "component": "logic/LogicDataView", "keepAlive": true, "permsType": null, "targetApp": "web_admin", "alwaysShow": true, "createTime": "2026-12-18 16:12:43", "updateTime": "2026-12-18 17:51:13", "description": null, "componentName": null, "internalOrExternal": false}', NULL, '2026-12-18 18:17:11.255387+08');
+INSERT INTO "public"."sys_recycle_bin" VALUES ('ff4877af550c4bd0bb03a0b56c4ecec3', 'sys_logic_menu', 'a01logiccfg00000000000000000001', '设备管理（数据配置）', NULL, 'e3f3a8da6d3b42f396daa72015ad25da', 'u01admin00000000000000000000001', 'admin', '2026-12-18 18:17:11.263488+08', '2027-02-16 18:17:11.263488+08', 0, '{"id": "a01logiccfg00000000000000000001", "code": "deviceManagerAdmin", "menuId": "a01logicdev00000000000000000001", "status": 1, "buttons": null, "delFlag": 0, "createBy": "admin", "pkColumn": "id", "updateBy": "admin", "tableName": "biz_devices", "createTime": "2026-12-18 16:12:43", "updateTime": "2026-12-18 17:51:13", "tableSchema": "biz"}', NULL, '2026-12-18 18:17:11.263488+08');
+INSERT INTO "public"."sys_recycle_bin" VALUES ('aa97a53c87914cf38309725ace645819', 'sys_logic_menu_column', '11d0fdd9574d4a24900c521a578a6b9a', 'id', NULL, 'e3f3a8da6d3b42f396daa72015ad25da', 'u01admin00000000000000000000001', 'admin', '2026-12-18 18:17:11.265495+08', '2027-02-16 18:17:11.265495+08', 0, '{"id": "11d0fdd9574d4a24900c521a578a6b9a", "align": "left", "label": "id", "width": 120, "menuId": "a01logiccfg00000000000000000001", "refKey": null, "sortNo": 1.00, "delFlag": 0, "virtual": false, "visible": false, "createBy": "admin", "dictCode": null, "editable": false, "refTable": null, "required": false, "updateBy": "admin", "refColumn": null, "refSchema": null, "columnName": "id", "createTime": "2026-12-18 16:12:43", "formWidget": "number", "refDisplay": null, "renderType": "number", "updateTime": "2026-12-18 15:08:12", "headerAlign": null, "styleConfig": "[]", "defaultValue": null, "displayStyle": "text", "validateRule": "", "customOptions": null, "formMaxLength": 64, "valueGenerate": "snowflake"}', NULL, '2026-12-18 18:17:11.265495+08');
+INSERT INTO "public"."sys_recycle_bin" VALUES ('ca23586866dd4d579286bb3bcf155193', 'sys_logic_menu_column', 'b0c163a729294889802a88141a7a3700', '设备名', NULL, 'e3f3a8da6d3b42f396daa72015ad25da', 'u01admin00000000000000000000001', 'admin', '2026-12-18 18:17:11.268503+08', '2027-02-16 18:17:11.268503+08', 0, '{"id": "b0c163a729294889802a88141a7a3700", "align": "left", "label": "设备名", "width": 120, "menuId": "a01logiccfg00000000000000000001", "refKey": null, "sortNo": 2.00, "delFlag": 0, "virtual": false, "visible": true, "createBy": "admin", "dictCode": null, "editable": true, "refTable": null, "required": false, "updateBy": "admin", "refColumn": null, "refSchema": null, "columnName": "name", "createTime": "2026-12-18 16:12:43", "formWidget": "input", "refDisplay": null, "renderType": "text", "updateTime": "2026-12-18 15:08:12", "headerAlign": null, "styleConfig": "[]", "defaultValue": null, "displayStyle": "text", "validateRule": "", "customOptions": null, "formMaxLength": 64, "valueGenerate": "manual"}', NULL, '2026-12-18 18:17:11.268503+08');
+INSERT INTO "public"."sys_recycle_bin" VALUES ('ef8c7083f3dc4f1cb6041e8a092aef79', 'sys_logic_menu_column', '6e96cc2879ee46e392b0c330fd95f2bf', '设备ID', NULL, 'e3f3a8da6d3b42f396daa72015ad25da', 'u01admin00000000000000000000001', 'admin', '2026-12-18 18:17:11.270498+08', '2027-02-16 18:17:11.270498+08', 0, '{"id": "6e96cc2879ee46e392b0c330fd95f2bf", "align": "left", "label": "设备ID", "width": 120, "menuId": "a01logiccfg00000000000000000001", "refKey": null, "sortNo": 3.00, "delFlag": 0, "virtual": false, "visible": true, "createBy": "admin", "dictCode": null, "editable": true, "refTable": null, "required": true, "updateBy": "admin", "refColumn": null, "refSchema": null, "columnName": "sn", "createTime": "2026-12-18 16:12:43", "formWidget": "input", "refDisplay": null, "renderType": "text", "updateTime": "2026-12-18 15:08:12", "headerAlign": null, "styleConfig": "[]", "defaultValue": null, "displayStyle": "text", "validateRule": "", "customOptions": null, "formMaxLength": 35, "valueGenerate": "manual"}', NULL, '2026-12-18 18:17:11.270498+08');
+INSERT INTO "public"."sys_recycle_bin" VALUES ('d0762b44597e4ffbae64f398381dd57d', 'sys_logic_menu_column', '6114d605020b4be59658da7375713294', '类型', NULL, 'e3f3a8da6d3b42f396daa72015ad25da', 'u01admin00000000000000000000001', 'admin', '2026-12-18 18:17:11.273882+08', '2027-02-16 18:17:11.273882+08', 0, '{"id": "6114d605020b4be59658da7375713294", "align": "left", "label": "类型", "width": 120, "menuId": "a01logiccfg00000000000000000001", "refKey": null, "sortNo": 4.00, "delFlag": 0, "virtual": false, "visible": true, "createBy": "admin", "dictCode": "deviceType", "editable": true, "refTable": null, "required": true, "updateBy": "admin", "refColumn": null, "refSchema": null, "columnName": "type", "createTime": "2026-12-18 16:12:43", "formWidget": "input", "refDisplay": null, "renderType": "text", "updateTime": "2026-12-18 15:08:12", "headerAlign": null, "styleConfig": "[]", "defaultValue": null, "displayStyle": "text", "validateRule": "", "customOptions": null, "formMaxLength": 100, "valueGenerate": "dict"}', NULL, '2026-12-18 18:17:11.273882+08');
+INSERT INTO "public"."sys_recycle_bin" VALUES ('5b12494bb1624f6b912bc02dfab5ce75', 'sys_logic_menu_column', '86581f3b4e5b44f18840c274bcfa24f9', '机构ID', NULL, 'e3f3a8da6d3b42f396daa72015ad25da', 'u01admin00000000000000000000001', 'admin', '2026-12-18 18:17:11.2769+08', '2027-02-16 18:17:11.2769+08', 0, '{"id": "86581f3b4e5b44f18840c274bcfa24f9", "align": "left", "label": "机构ID", "width": 120, "menuId": "a01logiccfg00000000000000000001", "refKey": "id", "sortNo": 5.00, "delFlag": 0, "virtual": false, "visible": false, "createBy": "admin", "dictCode": null, "editable": false, "refTable": "sys_org", "required": false, "updateBy": "admin", "refColumn": null, "refSchema": "public", "columnName": "org_id", "createTime": "2026-12-18 16:12:43", "formWidget": "input", "refDisplay": "org_name", "renderType": "text", "updateTime": "2026-12-18 15:08:12", "headerAlign": null, "styleConfig": "[]", "defaultValue": null, "displayStyle": "text", "validateRule": "", "customOptions": null, "formMaxLength": 32, "valueGenerate": "current_org_id"}', NULL, '2026-12-18 18:17:11.2769+08');
+INSERT INTO "public"."sys_recycle_bin" VALUES ('f8c4b18aa24d40d999674e07b7cf5f33', 'sys_logic_menu_column', '945befac59d34b4dbaf4963990cb5cb4', 'MAC地址', NULL, 'e3f3a8da6d3b42f396daa72015ad25da', 'u01admin00000000000000000000001', 'admin', '2026-12-18 18:17:11.279889+08', '2027-02-16 18:17:11.279889+08', 0, '{"id": "945befac59d34b4dbaf4963990cb5cb4", "align": "left", "label": "MAC地址", "width": 120, "menuId": "a01logiccfg00000000000000000001", "refKey": null, "sortNo": 6.00, "delFlag": 0, "virtual": false, "visible": true, "createBy": "admin", "dictCode": null, "editable": true, "refTable": null, "required": false, "updateBy": "admin", "refColumn": null, "refSchema": null, "columnName": "mac", "createTime": "2026-12-18 16:12:43", "formWidget": "input", "refDisplay": null, "renderType": "text", "updateTime": "2026-12-18 15:08:12", "headerAlign": null, "styleConfig": "[]", "defaultValue": null, "displayStyle": "text", "validateRule": "", "customOptions": null, "formMaxLength": 32, "valueGenerate": "manual"}', NULL, '2026-12-18 18:17:11.279889+08');
+INSERT INTO "public"."sys_recycle_bin" VALUES ('469424cbf1af4c4b81382d0cd88b7c8a', 'sys_logic_menu_column', '4cf967ac238442faba595c00df63ee52', '机构名', NULL, 'e3f3a8da6d3b42f396daa72015ad25da', 'u01admin00000000000000000000001', 'admin', '2026-12-18 18:17:11.281901+08', '2027-02-16 18:17:11.281901+08', 0, '{"id": "4cf967ac238442faba595c00df63ee52", "align": "left", "label": "机构名", "width": 160, "menuId": "a01logiccfg00000000000000000001", "refKey": null, "sortNo": 7.00, "delFlag": 0, "virtual": true, "visible": true, "createBy": "admin", "dictCode": null, "editable": false, "refTable": null, "required": false, "updateBy": "admin", "refColumn": "org_id", "refSchema": null, "columnName": "org_id__label", "createTime": "2026-12-18 16:12:43", "formWidget": "input", "refDisplay": null, "renderType": "text", "updateTime": "2026-12-18 15:08:12", "headerAlign": null, "styleConfig": "[]", "defaultValue": null, "displayStyle": "text", "validateRule": "", "customOptions": null, "formMaxLength": null, "valueGenerate": "manual"}', NULL, '2026-12-18 18:17:11.281901+08');
+INSERT INTO "public"."sys_recycle_bin" VALUES ('30041523521f45c0adbe494f6ea48364', 'sys_logic_menu_column', 'da5b82fbbcd44e4e8cda03cd2399d1b1', '额外信息', NULL, 'e3f3a8da6d3b42f396daa72015ad25da', 'u01admin00000000000000000000001', 'admin', '2026-12-18 18:17:11.285892+08', '2027-02-16 18:17:11.285892+08', 0, '{"id": "da5b82fbbcd44e4e8cda03cd2399d1b1", "align": "left", "label": "额外信息", "width": 120, "menuId": "a01logiccfg00000000000000000001", "refKey": null, "sortNo": 8.00, "delFlag": 0, "virtual": false, "visible": true, "createBy": "admin", "dictCode": null, "editable": true, "refTable": null, "required": false, "updateBy": "admin", "refColumn": null, "refSchema": null, "columnName": "extras", "createTime": "2026-12-18 16:12:43", "formWidget": "textarea", "refDisplay": null, "renderType": "text", "updateTime": "2026-12-18 15:08:12", "headerAlign": null, "styleConfig": "[]", "defaultValue": null, "displayStyle": "text", "validateRule": "", "customOptions": null, "formMaxLength": null, "valueGenerate": "manual"}', NULL, '2026-12-18 18:17:11.285892+08');
+INSERT INTO "public"."sys_recycle_bin" VALUES ('cf660e4c4f3540d68bf5a35ee7205018', 'sys_logic_menu_column', 'bc11f563d60f413b9e1f41278541786f', '创建人', NULL, 'e3f3a8da6d3b42f396daa72015ad25da', 'u01admin00000000000000000000001', 'admin', '2026-12-18 18:17:11.288901+08', '2027-02-16 18:17:11.288901+08', 0, '{"id": "bc11f563d60f413b9e1f41278541786f", "align": "left", "label": "创建人", "width": 120, "menuId": "a01logiccfg00000000000000000001", "refKey": null, "sortNo": 9.00, "delFlag": 0, "virtual": false, "visible": false, "createBy": "admin", "dictCode": null, "editable": false, "refTable": null, "required": false, "updateBy": "admin", "refColumn": null, "refSchema": null, "columnName": "create_by", "createTime": "2026-12-18 16:12:43", "formWidget": "input", "refDisplay": null, "renderType": "text", "updateTime": "2026-12-18 15:08:12", "headerAlign": null, "styleConfig": "[]", "defaultValue": null, "displayStyle": "text", "validateRule": "", "customOptions": null, "formMaxLength": 32, "valueGenerate": "manual"}', NULL, '2026-12-18 18:17:11.288901+08');
+INSERT INTO "public"."sys_recycle_bin" VALUES ('a59120ad30ee410bb7b9de3f87bf7083', 'sys_logic_menu_column', 'b392b279fc864a69a5ae20306a2dc86d', '创建时间', NULL, 'e3f3a8da6d3b42f396daa72015ad25da', 'u01admin00000000000000000000001', 'admin', '2026-12-18 18:17:11.29089+08', '2027-02-16 18:17:11.29089+08', 0, '{"id": "b392b279fc864a69a5ae20306a2dc86d", "align": "left", "label": "创建时间", "width": 120, "menuId": "a01logiccfg00000000000000000001", "refKey": null, "sortNo": 10.00, "delFlag": 0, "virtual": false, "visible": true, "createBy": "admin", "dictCode": null, "editable": false, "refTable": null, "required": false, "updateBy": "admin", "refColumn": null, "refSchema": null, "columnName": "create_time", "createTime": "2026-12-18 16:12:43", "formWidget": "input", "refDisplay": null, "renderType": "text", "updateTime": "2026-12-18 15:08:12", "headerAlign": null, "styleConfig": "[]", "defaultValue": null, "displayStyle": "text", "validateRule": "", "customOptions": null, "formMaxLength": null, "valueGenerate": "manual"}', NULL, '2026-12-18 18:17:11.29089+08');
+INSERT INTO "public"."sys_recycle_bin" VALUES ('0e71fa8c21f84dcd947d751ad2d58387', 'sys_logic_menu_column', 'eef0ac1040d1467b981507214e65fc18', '更新人', NULL, 'e3f3a8da6d3b42f396daa72015ad25da', 'u01admin00000000000000000000001', 'admin', '2026-12-18 18:17:11.292891+08', '2027-02-16 18:17:11.292891+08', 0, '{"id": "eef0ac1040d1467b981507214e65fc18", "align": "left", "label": "更新人", "width": 120, "menuId": "a01logiccfg00000000000000000001", "refKey": null, "sortNo": 11.00, "delFlag": 0, "virtual": false, "visible": false, "createBy": "admin", "dictCode": null, "editable": false, "refTable": null, "required": false, "updateBy": "admin", "refColumn": null, "refSchema": null, "columnName": "update_by", "createTime": "2026-12-18 16:12:43", "formWidget": "input", "refDisplay": null, "renderType": "text", "updateTime": "2026-12-18 15:08:12", "headerAlign": null, "styleConfig": "[]", "defaultValue": null, "displayStyle": "text", "validateRule": "", "customOptions": null, "formMaxLength": 32, "valueGenerate": "manual"}', NULL, '2026-12-18 18:17:11.292891+08');
+INSERT INTO "public"."sys_recycle_bin" VALUES ('079b6c838e5844dfaf0b1edc04a8a39c', 'sys_logic_menu_column', '6d46af7a6e8b46f5b1456877313b02f7', '更新时间', NULL, 'e3f3a8da6d3b42f396daa72015ad25da', 'u01admin00000000000000000000001', 'admin', '2026-12-18 18:17:11.294905+08', '2027-02-16 18:17:11.294905+08', 0, '{"id": "6d46af7a6e8b46f5b1456877313b02f7", "align": "left", "label": "更新时间", "width": 120, "menuId": "a01logiccfg00000000000000000001", "refKey": null, "sortNo": 12.00, "delFlag": 0, "virtual": false, "visible": false, "createBy": "admin", "dictCode": null, "editable": false, "refTable": null, "required": false, "updateBy": "admin", "refColumn": null, "refSchema": null, "columnName": "update_time", "createTime": "2026-12-18 16:12:43", "formWidget": "input", "refDisplay": null, "renderType": "text", "updateTime": "2026-12-18 15:08:12", "headerAlign": null, "styleConfig": "[]", "defaultValue": null, "displayStyle": "text", "validateRule": "", "customOptions": null, "formMaxLength": null, "valueGenerate": "manual"}', NULL, '2026-12-18 18:17:11.294905+08');
+INSERT INTO "public"."sys_recycle_bin" VALUES ('74f611cde612476cae24cc363142bcdf', 'sys_logic_menu_query', '6b1a3eb6f0a74b9199e8c7c37d147c43', '设备ID', NULL, 'e3f3a8da6d3b42f396daa72015ad25da', 'u01admin00000000000000000000001', 'admin', '2026-12-18 18:17:11.29789+08', '2027-02-16 18:17:11.29789+08', 0, '{"id": "6b1a3eb6f0a74b9199e8c7c37d147c43", "label": "设备ID", "menuId": "a01logiccfg00000000000000000001", "sortNo": 0.00, "widget": "input", "delFlag": 0, "createBy": "admin", "dictCode": null, "updateBy": "admin", "matchType": "like", "columnName": "sn", "createTime": "2026-12-18 16:12:43", "updateTime": "2026-12-18 17:27:57"}', NULL, '2026-12-18 18:17:11.29789+08');
+INSERT INTO "public"."sys_recycle_bin" VALUES ('5fd10811c20f47739c883ef5770fb67b', 'sys_logic_menu_query', '55e225266bec4b2d93737fe520369d33', '设备名', NULL, 'e3f3a8da6d3b42f396daa72015ad25da', 'u01admin00000000000000000000001', 'admin', '2026-12-18 18:17:11.299892+08', '2027-02-16 18:17:11.299892+08', 0, '{"id": "55e225266bec4b2d93737fe520369d33", "label": "设备名", "menuId": "a01logiccfg00000000000000000001", "sortNo": 0.00, "widget": "input", "delFlag": 0, "createBy": "admin", "dictCode": null, "updateBy": "admin", "matchType": "like", "columnName": "name", "createTime": "2026-12-18 16:12:43", "updateTime": "2026-12-18 17:27:57"}', NULL, '2026-12-18 18:17:11.299892+08');
+INSERT INTO "public"."sys_recycle_bin" VALUES ('a644152979f64b7380365eb7c2c6d467', 'sys_logic_menu_query', '5c92f4f2b1c74ffc845f1a2465b328cd', '设备类型', NULL, 'e3f3a8da6d3b42f396daa72015ad25da', 'u01admin00000000000000000000001', 'admin', '2026-12-18 18:17:11.302891+08', '2027-02-16 18:17:11.302891+08', 0, '{"id": "5c92f4f2b1c74ffc845f1a2465b328cd", "label": "设备类型", "menuId": "a01logiccfg00000000000000000001", "sortNo": 0.00, "widget": "select", "delFlag": 0, "createBy": "admin", "dictCode": "deviceType", "updateBy": "admin", "matchType": "eq", "columnName": "type", "createTime": "2026-12-18 16:12:43", "updateTime": "2026-12-18 17:27:57"}', NULL, '2026-12-18 18:17:11.302891+08');
 
 -- ----------------------------
 -- Table structure for sys_role
@@ -1181,44 +1234,54 @@ INSERT INTO "public"."sys_role_permission" VALUES ('63c5606991ca634e98c3fd5fc273
 INSERT INTO "public"."sys_role_permission" VALUES ('f050d832527d7ad34daa641f4dc45b12', 'r01admin00000000000000000000001', 'w02patabin0000000000000000000000', NULL, 'web', NULL, NULL, 'system', '2026-11-27 00:00:00+08', NULL, NULL);
 INSERT INTO "public"."sys_role_permission" VALUES ('2fdffd03ac5344075f25fe9039bbb40b', 'r01admin00000000000000000000001', 'w02patabot0000000000000000000000', NULL, 'web', NULL, NULL, 'system', '2026-11-27 00:00:00+08', NULL, NULL);
 INSERT INTO "public"."sys_role_permission" VALUES ('72d834a5b5f18f3b7cb1afecb9e91455', 'r01admin00000000000000000000001', 'w02patabcl0000000000000000000000', NULL, 'web', NULL, NULL, 'system', '2026-11-27 00:00:00+08', NULL, NULL);
-INSERT INTO "public"."sys_role_permission" VALUES ('b9931423a9084c82ad2841c50ee49ff3', 'r01admin00000000000000000000001', 'p01system0000000000000000000001', NULL, NULL, NULL, NULL, 'admin', '2026-12-10 22:00:14.213723+08', 'admin', '2026-12-10 22:00:14.213723+08');
-INSERT INTO "public"."sys_role_permission" VALUES ('674736fc31804b3f996af1cc2d5fd1f6', 'r01admin00000000000000000000001', 'p02org0000000000000000000000001', NULL, NULL, NULL, NULL, 'admin', '2026-12-10 22:00:14.216409+08', 'admin', '2026-12-10 22:00:14.216409+08');
-INSERT INTO "public"."sys_role_permission" VALUES ('93971548368a4a31979215cf9fd3febe', 'r01admin00000000000000000000001', 'p03user000000000000000000000001', NULL, NULL, NULL, NULL, 'admin', '2026-12-10 22:00:14.216968+08', 'admin', '2026-12-10 22:00:14.216968+08');
-INSERT INTO "public"."sys_role_permission" VALUES ('14a94b3a238d42d9959cb7c9effa94bd', 'r01admin00000000000000000000001', 'p04role000000000000000000000001', NULL, NULL, NULL, NULL, 'admin', '2026-12-10 22:00:14.218075+08', 'admin', '2026-12-10 22:00:14.218075+08');
-INSERT INTO "public"."sys_role_permission" VALUES ('4aef276df3cd408590f125b9db36da85', 'r01admin00000000000000000000001', 'p05menu000000000000000000000001', NULL, NULL, NULL, NULL, 'admin', '2026-12-10 22:00:14.219089+08', 'admin', '2026-12-10 22:00:14.219089+08');
-INSERT INTO "public"."sys_role_permission" VALUES ('aea96bf282e247c7a40cf50f216703c9', 'r01admin00000000000000000000001', 'p06dict000000000000000000000001', NULL, NULL, NULL, NULL, 'admin', '2026-12-10 22:00:14.22068+08', 'admin', '2026-12-10 22:00:14.22068+08');
-INSERT INTO "public"."sys_role_permission" VALUES ('3cca47da077e41a5b7cc28f8fca1b61c', 'r01admin00000000000000000000001', 'p08job0000000000000000000000001', NULL, NULL, NULL, NULL, 'admin', '2026-12-10 22:00:14.221685+08', 'admin', '2026-12-10 22:00:14.221685+08');
-INSERT INTO "public"."sys_role_permission" VALUES ('7afb40a22d724450b6fc561ba244b361', 'r01admin00000000000000000000001', 'p07recycle000000000000000000001', NULL, NULL, NULL, NULL, 'admin', '2026-12-10 22:00:14.222847+08', 'admin', '2026-12-10 22:00:14.222847+08');
-INSERT INTO "public"."sys_role_permission" VALUES ('99bdb75950d6445186464d26026b406d', 'r01admin00000000000000000000001', 'p03useradd000000000000000000001', NULL, NULL, NULL, NULL, 'admin', '2026-12-10 22:00:14.223853+08', 'admin', '2026-12-10 22:00:14.223853+08');
-INSERT INTO "public"."sys_role_permission" VALUES ('74e2e768714c46ddbbac30db4d6f8808', 'r01admin00000000000000000000001', 'p03useredit00000000000000000001', NULL, NULL, NULL, NULL, 'admin', '2026-12-10 22:00:14.223853+08', 'admin', '2026-12-10 22:00:14.223853+08');
-INSERT INTO "public"."sys_role_permission" VALUES ('4354c7cc065646589fa6effbd140ede6', 'r01admin00000000000000000000001', 'p03userdel000000000000000000001', NULL, NULL, NULL, NULL, 'admin', '2026-12-10 22:00:14.225101+08', 'admin', '2026-12-10 22:00:14.225101+08');
-INSERT INTO "public"."sys_role_permission" VALUES ('574aae758a65442092aebb348fdf22d5', 'r01admin00000000000000000000001', 'p04roleauth00000000000000000001', NULL, NULL, NULL, NULL, 'admin', '2026-12-10 22:00:14.226691+08', 'admin', '2026-12-10 22:00:14.226691+08');
-INSERT INTO "public"."sys_role_permission" VALUES ('b93841efc71845eebb1ff7cf52988c2e', 'r01admin00000000000000000000001', 'p06dictadd000000000000000000001', NULL, NULL, NULL, NULL, 'admin', '2026-12-10 22:00:14.227792+08', 'admin', '2026-12-10 22:00:14.227792+08');
-INSERT INTO "public"."sys_role_permission" VALUES ('2273d0c6471c45e6941b46df5edb3d8d', 'r01admin00000000000000000000001', 'p06dictedit00000000000000000001', NULL, NULL, NULL, NULL, 'admin', '2026-12-10 22:00:14.228793+08', 'admin', '2026-12-10 22:00:14.228793+08');
-INSERT INTO "public"."sys_role_permission" VALUES ('3e3720ba42424313b8b15cec0283f27d', 'r01admin00000000000000000000001', 'p06dictdel000000000000000000001', NULL, NULL, NULL, NULL, 'admin', '2026-12-10 22:00:14.231213+08', 'admin', '2026-12-10 22:00:14.231213+08');
-INSERT INTO "public"."sys_role_permission" VALUES ('425bfc64911b2435b24704cc38a36ecc', 'r01admin00000000000000000000001', 'p06dictdefault000000000000000001', NULL, NULL, NULL, NULL, 'system', '2026-12-16 00:00:00+08', 'system', '2026-12-16 00:00:00+08');
-INSERT INTO "public"."sys_role_permission" VALUES ('c3bb955a95b14ccda55131c3b20d116b', 'r01admin00000000000000000000001', 'p07restore000000000000000000001', NULL, NULL, NULL, NULL, 'admin', '2026-12-10 22:00:14.232337+08', 'admin', '2026-12-10 22:00:14.232337+08');
-INSERT INTO "public"."sys_role_permission" VALUES ('2eb81b3a6f414d83990401917dc8e056', 'r01admin00000000000000000000001', 'p08jobadd0000000000000000000001', NULL, NULL, NULL, NULL, 'admin', '2026-12-10 22:00:14.233409+08', 'admin', '2026-12-10 22:00:14.233409+08');
-INSERT INTO "public"."sys_role_permission" VALUES ('dc723b55e2b445a58128445caa09ca4c', 'r01admin00000000000000000000001', 'p08jobedit000000000000000000001', NULL, NULL, NULL, NULL, 'admin', '2026-12-10 22:00:14.234159+08', 'admin', '2026-12-10 22:00:14.234159+08');
-INSERT INTO "public"."sys_role_permission" VALUES ('ec4cf88dd78d45748032a286688fe6fa', 'r01admin00000000000000000000001', 'p08jobdel0000000000000000000001', NULL, NULL, NULL, NULL, 'admin', '2026-12-10 22:00:14.235154+08', 'admin', '2026-12-10 22:00:14.235154+08');
-INSERT INTO "public"."sys_role_permission" VALUES ('2b8ef93636af4432805ba0811f832684', 'r01admin00000000000000000000001', 'p08jobrun0000000000000000000001', NULL, NULL, NULL, NULL, 'admin', '2026-12-10 22:00:14.236196+08', 'admin', '2026-12-10 22:00:14.236196+08');
-INSERT INTO "public"."sys_role_permission" VALUES ('9c59ce2cd1e34a23bec4a1be1d10ff84', 'r01admin00000000000000000000001', 'p08jobpause00000000000000000001', NULL, NULL, NULL, NULL, 'admin', '2026-12-10 22:00:14.238524+08', 'admin', '2026-12-10 22:00:14.238524+08');
-INSERT INTO "public"."sys_role_permission" VALUES ('566a385105084bb5860fbf38cc7b2f5e', 'r01admin00000000000000000000001', 'p09file0000000000000000000000001', NULL, NULL, NULL, NULL, 'admin', '2026-12-10 22:00:14.23961+08', 'admin', '2026-12-10 22:00:14.23961+08');
-INSERT INTO "public"."sys_role_permission" VALUES ('fb5f3c3d50004c0f8e20f0fab1d54243', 'e3ff123c48ae43b9a8f19e01cbcc0a3d', 'w00frontsys000000000000000000000', NULL, NULL, NULL, NULL, 'admin', '2026-12-10 22:01:21.670624+08', 'admin', '2026-12-10 22:01:21.670624+08');
-INSERT INTO "public"."sys_role_permission" VALUES ('d1952a3cff664e7f86e592fd785cf11e', 'e3ff123c48ae43b9a8f19e01cbcc0a3d', 'w01home0000000000000000000000000', NULL, NULL, NULL, NULL, 'admin', '2026-12-10 22:01:21.672981+08', 'admin', '2026-12-10 22:01:21.672981+08');
-INSERT INTO "public"."sys_role_permission" VALUES ('2bc9a4507d89455199bbf2947c6d7767', 'e3ff123c48ae43b9a8f19e01cbcc0a3d', 'w02patient0000000000000000000000', NULL, NULL, NULL, NULL, 'admin', '2026-12-10 22:01:21.674102+08', 'admin', '2026-12-10 22:01:21.674102+08');
-INSERT INTO "public"."sys_role_permission" VALUES ('4306e225cfb6443eadd2cb6d2af62c01', 'e3ff123c48ae43b9a8f19e01cbcc0a3d', 'w02patdel00000000000000000000000', NULL, NULL, NULL, NULL, 'admin', '2026-12-10 22:01:21.674635+08', 'admin', '2026-12-10 22:01:21.674635+08');
-INSERT INTO "public"."sys_role_permission" VALUES ('66e9bf9112b149e7a23e5ce6aa1fcb80', 'e3ff123c48ae43b9a8f19e01cbcc0a3d', 'w02patedt00000000000000000000000', NULL, NULL, NULL, NULL, 'admin', '2026-12-10 22:01:21.675821+08', 'admin', '2026-12-10 22:01:21.675821+08');
-INSERT INTO "public"."sys_role_permission" VALUES ('4e8a2f22abd64159b0df431bce42c295', 'e3ff123c48ae43b9a8f19e01cbcc0a3d', 'w02patadd00000000000000000000000', NULL, NULL, NULL, NULL, 'admin', '2026-12-10 22:01:21.677072+08', 'admin', '2026-12-10 22:01:21.677072+08');
-INSERT INTO "public"."sys_role_permission" VALUES ('84d8f21aadae4d058ce51592722b4dbb', 'e3ff123c48ae43b9a8f19e01cbcc0a3d', 'w02patabcl0000000000000000000000', NULL, NULL, NULL, NULL, 'admin', '2026-12-10 22:01:21.678074+08', 'admin', '2026-12-10 22:01:21.678074+08');
-INSERT INTO "public"."sys_role_permission" VALUES ('ac0ac3be29804ca49acaf89e4ef7dae5', 'e3ff123c48ae43b9a8f19e01cbcc0a3d', 'w02patabot0000000000000000000000', NULL, NULL, NULL, NULL, 'admin', '2026-12-10 22:01:21.679083+08', 'admin', '2026-12-10 22:01:21.679083+08');
-INSERT INTO "public"."sys_role_permission" VALUES ('acfeaa812ad94c52af262a26b6f4d9ca', 'e3ff123c48ae43b9a8f19e01cbcc0a3d', 'w02patabin0000000000000000000000', NULL, NULL, NULL, NULL, 'admin', '2026-12-10 22:01:21.680079+08', 'admin', '2026-12-10 22:01:21.680079+08');
-INSERT INTO "public"."sys_role_permission" VALUES ('76ca7d2d7a84fc923d4a2ab9bf9b212d', 'r01admin00000000000000000000001', 'p09auditlog000000000000000000000', NULL, NULL, NULL, NULL, 'system', '2026-12-11 00:00:00+08', NULL, NULL);
-INSERT INTO "public"."sys_role_permission" VALUES ('c0540069b9fcd13fcd9a63c513315865', 'r01admin00000000000000000000001', 'p09auditdel000000000000000000000', NULL, NULL, NULL, NULL, 'system', '2026-12-11 00:00:00+08', NULL, NULL);
-INSERT INTO "public"."sys_role_permission" VALUES ('deaf8437cdd0f39d0ef7a85c3d27160f', 'r01admin00000000000000000000001', 'p09auditcln000000000000000000000', NULL, NULL, NULL, NULL, 'system', '2026-12-11 00:00:00+08', NULL, NULL);
-INSERT INTO "public"."sys_role_permission" VALUES ('65c23078c8abf4611c270011aa86f8c9', 'r01admin00000000000000000000001', 'p10table000000000000000000000001', NULL, NULL, NULL, NULL, 'system', '2026-12-17 13:43:25+08', NULL, NULL);
-INSERT INTO "public"."sys_role_permission" VALUES ('1d598d8ba8134d219574f93428031b77', 'r01admin00000000000000000000001', 'p11fieldpreset000000000000000000', NULL, NULL, NULL, NULL, 'system', '2026-12-17 15:00:00+08', NULL, NULL);
-INSERT INTO "public"."sys_role_permission" VALUES ('8cc024bef3dd30a245740747b03c0a36', 'r01admin00000000000000000000001', 'p12datatable00000000000000000000', NULL, NULL, NULL, NULL, 'system', '2026-12-17 15:00:00+08', NULL, NULL);
+INSERT INTO "public"."sys_role_permission" VALUES ('9ea30f9c3a8b49aaa19b38382573600d', 'r01admin00000000000000000000001', 'w00frontsys000000000000000000000', NULL, NULL, NULL, NULL, 'admin', '2026-12-17 18:22:01.818512+08', 'admin', '2026-12-17 18:22:01.818512+08');
+INSERT INTO "public"."sys_role_permission" VALUES ('8e9d4add493f4198818220e6d99b46e9', 'r01admin00000000000000000000001', 'w01home0000000000000000000000000', NULL, NULL, NULL, NULL, 'admin', '2026-12-17 18:22:01.818512+08', 'admin', '2026-12-17 18:22:01.818512+08');
+INSERT INTO "public"."sys_role_permission" VALUES ('8c7a32f371614b4b9127453246835bf1', 'r01admin00000000000000000000001', 'w02patient0000000000000000000000', NULL, NULL, NULL, NULL, 'admin', '2026-12-17 18:22:01.818512+08', 'admin', '2026-12-17 18:22:01.818512+08');
+INSERT INTO "public"."sys_role_permission" VALUES ('8228bfcc74b34323897131a6bbe1ac60', 'r01admin00000000000000000000001', 'w02patadd00000000000000000000000', NULL, NULL, NULL, NULL, 'admin', '2026-12-17 18:22:01.818512+08', 'admin', '2026-12-17 18:22:01.818512+08');
+INSERT INTO "public"."sys_role_permission" VALUES ('8aba02b520be4930b9fcf5ec23e71994', 'r01admin00000000000000000000001', 'w02patedt00000000000000000000000', NULL, NULL, NULL, NULL, 'admin', '2026-12-17 18:22:01.818512+08', 'admin', '2026-12-17 18:22:01.818512+08');
+INSERT INTO "public"."sys_role_permission" VALUES ('3bb8f8364265487b88e5271997351cf4', 'r01admin00000000000000000000001', 'w02patdel00000000000000000000000', NULL, NULL, NULL, NULL, 'admin', '2026-12-17 18:22:01.818512+08', 'admin', '2026-12-17 18:22:01.818512+08');
+INSERT INTO "public"."sys_role_permission" VALUES ('682a91d2058c444bae1ce0212d5d49a3', 'r01admin00000000000000000000001', 'w02patabin0000000000000000000000', NULL, NULL, NULL, NULL, 'admin', '2026-12-17 18:22:01.818512+08', 'admin', '2026-12-17 18:22:01.818512+08');
+INSERT INTO "public"."sys_role_permission" VALUES ('ca43d6e9591148208e614d93d3e329b6', 'r01admin00000000000000000000001', 'w02patabot0000000000000000000000', NULL, NULL, NULL, NULL, 'admin', '2026-12-17 18:22:01.83364+08', 'admin', '2026-12-17 18:22:01.83364+08');
+INSERT INTO "public"."sys_role_permission" VALUES ('6534fa2da9ef4a929a68f1235efccca8', 'r01admin00000000000000000000001', 'w02patabcl0000000000000000000000', NULL, NULL, NULL, NULL, 'admin', '2026-12-17 18:22:01.835138+08', 'admin', '2026-12-17 18:22:01.835138+08');
+INSERT INTO "public"."sys_role_permission" VALUES ('b03e679967b148a58a3b1e0c645641aa', 'r01admin00000000000000000000001', 'p01system0000000000000000000001', NULL, NULL, NULL, NULL, 'admin', '2026-12-17 18:22:01.835138+08', 'admin', '2026-12-17 18:22:01.835138+08');
+INSERT INTO "public"."sys_role_permission" VALUES ('99dc8e917c454a35addce25185720af3', 'r01admin00000000000000000000001', 'p02org0000000000000000000000001', NULL, NULL, NULL, NULL, 'admin', '2026-12-17 18:22:01.835138+08', 'admin', '2026-12-17 18:22:01.835138+08');
+INSERT INTO "public"."sys_role_permission" VALUES ('841d8e3a7ed242a18247974a83cca287', 'r01admin00000000000000000000001', 'p03user000000000000000000000001', NULL, NULL, NULL, NULL, 'admin', '2026-12-17 18:22:01.835138+08', 'admin', '2026-12-17 18:22:01.835138+08');
+INSERT INTO "public"."sys_role_permission" VALUES ('21d8686b6e1e4410b99a8b8998d93838', 'r01admin00000000000000000000001', 'p04role000000000000000000000001', NULL, NULL, NULL, NULL, 'admin', '2026-12-17 18:22:01.835138+08', 'admin', '2026-12-17 18:22:01.835138+08');
+INSERT INTO "public"."sys_role_permission" VALUES ('376cecfefbd34849a6de89aaa56bfd57', 'r01admin00000000000000000000001', 'p05menu000000000000000000000001', NULL, NULL, NULL, NULL, 'admin', '2026-12-17 18:22:01.835138+08', 'admin', '2026-12-17 18:22:01.835138+08');
+INSERT INTO "public"."sys_role_permission" VALUES ('f22ee4bd3b4b4bf482bc0d8be1076b70', 'r01admin00000000000000000000001', 'p06dict000000000000000000000001', NULL, NULL, NULL, NULL, 'admin', '2026-12-17 18:22:01.835138+08', 'admin', '2026-12-17 18:22:01.835138+08');
+INSERT INTO "public"."sys_role_permission" VALUES ('be411c3a32b94f7a888c0a936984dbc2', 'r01admin00000000000000000000001', 'p08job0000000000000000000000001', NULL, NULL, NULL, NULL, 'admin', '2026-12-17 18:22:01.835138+08', 'admin', '2026-12-17 18:22:01.835138+08');
+INSERT INTO "public"."sys_role_permission" VALUES ('77e8ea1d6bf34555b2b612831e8be83c', 'r01admin00000000000000000000001', 'p07recycle000000000000000000001', NULL, NULL, NULL, NULL, 'admin', '2026-12-17 18:22:01.850259+08', 'admin', '2026-12-17 18:22:01.850259+08');
+INSERT INTO "public"."sys_role_permission" VALUES ('4b45bbf3af2b4bf8af5437f05026d5d9', 'r01admin00000000000000000000001', 'p03useradd000000000000000000001', NULL, NULL, NULL, NULL, 'admin', '2026-12-17 18:22:01.851897+08', 'admin', '2026-12-17 18:22:01.851897+08');
+INSERT INTO "public"."sys_role_permission" VALUES ('cd54b2a518ca43cb8e28d0893b0641e1', 'r01admin00000000000000000000001', 'p03useredit00000000000000000001', NULL, NULL, NULL, NULL, 'admin', '2026-12-17 18:22:01.851897+08', 'admin', '2026-12-17 18:22:01.851897+08');
+INSERT INTO "public"."sys_role_permission" VALUES ('337a7bd1d60b4f539538ff4490a77e27', 'r01admin00000000000000000000001', 'p03userdel000000000000000000001', NULL, NULL, NULL, NULL, 'admin', '2026-12-17 18:22:01.851897+08', 'admin', '2026-12-17 18:22:01.851897+08');
+INSERT INTO "public"."sys_role_permission" VALUES ('5c57655991994c839435601f8e3b38a7', 'r01admin00000000000000000000001', 'p04roleauth00000000000000000001', NULL, NULL, NULL, NULL, 'admin', '2026-12-17 18:22:01.851897+08', 'admin', '2026-12-17 18:22:01.851897+08');
+INSERT INTO "public"."sys_role_permission" VALUES ('73575ded2ee844ffaf73ef04fb7519dc', 'r01admin00000000000000000000001', 'p06dictadd000000000000000000001', NULL, NULL, NULL, NULL, 'admin', '2026-12-17 18:22:01.851897+08', 'admin', '2026-12-17 18:22:01.851897+08');
+INSERT INTO "public"."sys_role_permission" VALUES ('47970980e91f4c2891f226759b3b3372', 'r01admin00000000000000000000001', 'p06dictedit00000000000000000001', NULL, NULL, NULL, NULL, 'admin', '2026-12-17 18:22:01.851897+08', 'admin', '2026-12-17 18:22:01.851897+08');
+INSERT INTO "public"."sys_role_permission" VALUES ('c5a5b88fd3be4406ae69344926d55414', 'r01admin00000000000000000000001', 'p06dictdel000000000000000000001', NULL, NULL, NULL, NULL, 'admin', '2026-12-17 18:22:01.851897+08', 'admin', '2026-12-17 18:22:01.851897+08');
+INSERT INTO "public"."sys_role_permission" VALUES ('e0303b28044a4085958ea96dce542c29', 'r01admin00000000000000000000001', 'p06dictdefault000000000000000001', NULL, NULL, NULL, NULL, 'admin', '2026-12-17 18:22:01.866956+08', 'admin', '2026-12-17 18:22:01.866956+08');
+INSERT INTO "public"."sys_role_permission" VALUES ('d44c9462e6a44e0cbca4334a52846110', 'r01admin00000000000000000000001', 'p07restore000000000000000000001', NULL, NULL, NULL, NULL, 'admin', '2026-12-17 18:22:01.868542+08', 'admin', '2026-12-17 18:22:01.868542+08');
+INSERT INTO "public"."sys_role_permission" VALUES ('7b6bd41dcce14c6bafba806d8fd0766e', 'r01admin00000000000000000000001', 'p08jobadd0000000000000000000001', NULL, NULL, NULL, NULL, 'admin', '2026-12-17 18:22:01.868542+08', 'admin', '2026-12-17 18:22:01.868542+08');
+INSERT INTO "public"."sys_role_permission" VALUES ('f7aa34726f774f078974edeef53ef536', 'r01admin00000000000000000000001', 'p08jobedit000000000000000000001', NULL, NULL, NULL, NULL, 'admin', '2026-12-17 18:22:01.868542+08', 'admin', '2026-12-17 18:22:01.868542+08');
+INSERT INTO "public"."sys_role_permission" VALUES ('6fb3227274324d28ae04561740f377fa', 'r01admin00000000000000000000001', 'p08jobdel0000000000000000000001', NULL, NULL, NULL, NULL, 'admin', '2026-12-17 18:22:01.868542+08', 'admin', '2026-12-17 18:22:01.868542+08');
+INSERT INTO "public"."sys_role_permission" VALUES ('0c31d0efb24345d59ba005ca4f50ed2d', 'r01admin00000000000000000000001', 'p08jobrun0000000000000000000001', NULL, NULL, NULL, NULL, 'admin', '2026-12-17 18:22:01.868542+08', 'admin', '2026-12-17 18:22:01.868542+08');
+INSERT INTO "public"."sys_role_permission" VALUES ('333ad413439747918e3ff5bbd825cb90', 'r01admin00000000000000000000001', 'p08jobpause00000000000000000001', NULL, NULL, NULL, NULL, 'admin', '2026-12-17 18:22:01.868542+08', 'admin', '2026-12-17 18:22:01.868542+08');
+INSERT INTO "public"."sys_role_permission" VALUES ('b47cac872201460ea77b828fd3437a6c', 'r01admin00000000000000000000001', 'p09file0000000000000000000000001', NULL, NULL, NULL, NULL, 'admin', '2026-12-17 18:22:01.868542+08', 'admin', '2026-12-17 18:22:01.868542+08');
+INSERT INTO "public"."sys_role_permission" VALUES ('799864a5c90d45b39d68077377f30911', 'r01admin00000000000000000000001', 'p09auditlog000000000000000000000', NULL, NULL, NULL, NULL, 'admin', '2026-12-17 18:22:01.868542+08', 'admin', '2026-12-17 18:22:01.868542+08');
+INSERT INTO "public"."sys_role_permission" VALUES ('0e00459bdcb0465798b410061a0983a9', 'r01admin00000000000000000000001', 'p09auditdel000000000000000000000', NULL, NULL, NULL, NULL, 'admin', '2026-12-17 18:22:01.868542+08', 'admin', '2026-12-17 18:22:01.868542+08');
+INSERT INTO "public"."sys_role_permission" VALUES ('f4b3b82d6ba74263a92fdf9f9b08e6ee', 'r01admin00000000000000000000001', 'p09auditcln000000000000000000000', NULL, NULL, NULL, NULL, 'admin', '2026-12-17 18:22:01.868542+08', 'admin', '2026-12-17 18:22:01.868542+08');
+INSERT INTO "public"."sys_role_permission" VALUES ('88b68e5cfc8241edb01e8d2b048fb20d', 'r01admin00000000000000000000001', 'p10table000000000000000000000001', NULL, NULL, NULL, NULL, 'admin', '2026-12-17 18:22:01.868542+08', 'admin', '2026-12-17 18:22:01.868542+08');
+INSERT INTO "public"."sys_role_permission" VALUES ('14caf9479745497a94197dfdca2d48ec', 'r01admin00000000000000000000001', 'p11fieldpreset000000000000000000', NULL, NULL, NULL, NULL, 'admin', '2026-12-17 18:22:01.884614+08', 'admin', '2026-12-17 18:22:01.884614+08');
+INSERT INTO "public"."sys_role_permission" VALUES ('c619259d6ca0499d8d29fe2451c75e18', 'r01admin00000000000000000000001', 'p12datatable00000000000000000000', NULL, NULL, NULL, NULL, 'admin', '2026-12-17 18:22:01.885274+08', 'admin', '2026-12-17 18:22:01.885274+08');
+INSERT INTO "public"."sys_role_permission" VALUES ('5698a61beab446058228a6d53dbebbbc', 'e3ff123c48ae43b9a8f19e01cbcc0a3d', 'w00frontsys000000000000000000000', NULL, NULL, NULL, NULL, 'admin', '2026-12-17 19:18:17.90465+08', 'admin', '2026-12-17 19:18:17.90465+08');
+INSERT INTO "public"."sys_role_permission" VALUES ('6adadcdd6c61430e81d0a67baca7d05f', 'e3ff123c48ae43b9a8f19e01cbcc0a3d', 'w01home0000000000000000000000000', NULL, NULL, NULL, NULL, 'admin', '2026-12-17 19:18:17.906955+08', 'admin', '2026-12-17 19:18:17.906955+08');
+INSERT INTO "public"."sys_role_permission" VALUES ('8cdab09619ae4aa7b13da330c8b8a453', 'e3ff123c48ae43b9a8f19e01cbcc0a3d', 'w02patient0000000000000000000000', NULL, NULL, NULL, NULL, 'admin', '2026-12-17 19:18:17.906955+08', 'admin', '2026-12-17 19:18:17.906955+08');
+INSERT INTO "public"."sys_role_permission" VALUES ('c02263c4316d4cd690ca7c6d167f6e94', 'e3ff123c48ae43b9a8f19e01cbcc0a3d', 'w02patdel00000000000000000000000', NULL, NULL, NULL, NULL, 'admin', '2026-12-17 19:18:17.906955+08', 'admin', '2026-12-17 19:18:17.906955+08');
+INSERT INTO "public"."sys_role_permission" VALUES ('5d3f2a3fe38c407194865f8c05779cf7', 'e3ff123c48ae43b9a8f19e01cbcc0a3d', 'w02patedt00000000000000000000000', NULL, NULL, NULL, NULL, 'admin', '2026-12-17 19:18:17.906955+08', 'admin', '2026-12-17 19:18:17.906955+08');
+INSERT INTO "public"."sys_role_permission" VALUES ('71798742984d44728db5a63b3e7709aa', 'e3ff123c48ae43b9a8f19e01cbcc0a3d', 'w02patadd00000000000000000000000', NULL, NULL, NULL, NULL, 'admin', '2026-12-17 19:18:17.906955+08', 'admin', '2026-12-17 19:18:17.906955+08');
+INSERT INTO "public"."sys_role_permission" VALUES ('6b64f2f69839489e9553c7912702f55f', 'e3ff123c48ae43b9a8f19e01cbcc0a3d', 'w02patabcl0000000000000000000000', NULL, NULL, NULL, NULL, 'admin', '2026-12-17 19:18:17.906955+08', 'admin', '2026-12-17 19:18:17.906955+08');
+INSERT INTO "public"."sys_role_permission" VALUES ('62600f2c92784880bc0c8725b3fbd7bf', 'e3ff123c48ae43b9a8f19e01cbcc0a3d', 'w02patabot0000000000000000000000', NULL, NULL, NULL, NULL, 'admin', '2026-12-17 19:18:17.906955+08', 'admin', '2026-12-17 19:18:17.906955+08');
+INSERT INTO "public"."sys_role_permission" VALUES ('a2ff911b04d64f5095b80d03ce908424', 'e3ff123c48ae43b9a8f19e01cbcc0a3d', 'w02patabin0000000000000000000000', NULL, NULL, NULL, NULL, 'admin', '2026-12-17 19:18:17.919681+08', 'admin', '2026-12-17 19:18:17.919681+08');
+INSERT INTO "public"."sys_role_permission" VALUES ('46cfbdc1ae08f16608eb53c8fd186f45', 'e3ff123c48ae43b9a8f19e01cbcc0a3d', '20ab455237c341cf824bf62725727e71', NULL, NULL, NULL, NULL, 'admin', '2026-12-17 20:19:07.249371+08', NULL, NULL);
 
 -- ----------------------------
 -- Table structure for sys_table_field_preset
@@ -1322,6 +1385,7 @@ COMMENT ON TABLE "public"."sys_user" IS '用户';
 -- Records of sys_user
 -- ----------------------------
 INSERT INTO "public"."sys_user" VALUES ('u01admin00000000000000000000001', 'admin', '超级管理员', '$2b$10$43BHO48RVwfCb.F8Fbcgk.ZnMjUsbSqMFYhDHqahjaZowgvKWVXpe', NULL, '', '2026-01-01', 1, '', '', 'o01platform00000000000000000001', 1, 0, 'admin', '', '', 1, 0, 'system', '2026-11-25 23:45:24.252107+08', 'admin', '2026-11-26 00:09:12.060979+08');
+INSERT INTO "public"."sys_user" VALUES ('4b416db59873444c8c82eb5853539ce5', 'xtys', '系统演示', '$2a$10$qWTe5DBVzdqzui8RzhRx1eApsZa7RAZraiiHHNLcgD97QQpZFS6HC', NULL, '', NULL, 1, '', '', '7602aadd5f8a4f5fa64bb99c41f87611', 1, 0, 'doctor', '', '', 1, 0, 'admin', '2026-12-17 19:17:50.230722+08', 'admin', '2026-12-17 19:17:50.230722+08');
 
 -- ----------------------------
 -- Table structure for sys_user_org
@@ -1352,6 +1416,7 @@ COMMENT ON TABLE "public"."sys_user_org" IS '用户-机构关联';
 -- Records of sys_user_org
 -- ----------------------------
 INSERT INTO "public"."sys_user_org" VALUES ('3ff8eaacc86748bfaeca310c74dc0a19', 'u01admin00000000000000000000001', 'o01platform00000000000000000001', 1, 'admin', '2026-11-26 00:09:12.067128+08', 'admin', '2026-11-26 00:09:12.067128+08');
+INSERT INTO "public"."sys_user_org" VALUES ('cc600665a78747dabe8b92e86fe7699e', '4b416db59873444c8c82eb5853539ce5', '7602aadd5f8a4f5fa64bb99c41f87611', 1, 'admin', '2026-12-17 19:17:50.231481+08', 'admin', '2026-12-17 19:17:50.231481+08');
 
 -- ----------------------------
 -- Table structure for sys_user_role
@@ -1380,6 +1445,7 @@ COMMENT ON TABLE "public"."sys_user_role" IS '用户-角色关联';
 -- Records of sys_user_role
 -- ----------------------------
 INSERT INTO "public"."sys_user_role" VALUES ('f83c2bca4d0c463ab935378ae604c5d9', 'u01admin00000000000000000000001', 'r01admin00000000000000000000001', 'admin', '2026-11-26 00:09:12.064685+08', 'admin', '2026-11-26 00:09:12.064685+08');
+INSERT INTO "public"."sys_user_role" VALUES ('c22a23545ea747409f378fdee7bcfeaf', '4b416db59873444c8c82eb5853539ce5', 'e3ff123c48ae43b9a8f19e01cbcc0a3d', 'admin', '2026-12-17 19:17:50.231481+08', 'admin', '2026-12-17 19:17:50.231481+08');
 
 -- ----------------------------
 -- Primary Key structure for table hs_download_key
@@ -1513,6 +1579,45 @@ CREATE UNIQUE INDEX "uk_sys_dict_item" ON "public"."sys_dict_item" USING btree (
 -- Primary Key structure for table sys_dict_item
 -- ----------------------------
 ALTER TABLE "public"."sys_dict_item" ADD CONSTRAINT "sys_dict_item_pkey" PRIMARY KEY ("id");
+
+-- ----------------------------
+-- Indexes structure for table sys_logic_menu
+-- ----------------------------
+CREATE UNIQUE INDEX "uk_logic_menu_code" ON "public"."sys_logic_menu" USING btree (
+  "code" COLLATE "pg_catalog"."default" "pg_catalog"."text_ops" ASC NULLS LAST
+) WHERE del_flag = 0;
+CREATE UNIQUE INDEX "uk_logic_menu_menuid" ON "public"."sys_logic_menu" USING btree (
+  "menu_id" COLLATE "pg_catalog"."default" "pg_catalog"."text_ops" ASC NULLS LAST
+) WHERE del_flag = 0;
+
+-- ----------------------------
+-- Primary Key structure for table sys_logic_menu
+-- ----------------------------
+ALTER TABLE "public"."sys_logic_menu" ADD CONSTRAINT "sys_logic_menu_pkey" PRIMARY KEY ("id");
+
+-- ----------------------------
+-- Indexes structure for table sys_logic_menu_column
+-- ----------------------------
+CREATE INDEX "idx_logic_menu_column_menu" ON "public"."sys_logic_menu_column" USING btree (
+  "menu_id" COLLATE "pg_catalog"."default" "pg_catalog"."text_ops" ASC NULLS LAST
+);
+
+-- ----------------------------
+-- Primary Key structure for table sys_logic_menu_column
+-- ----------------------------
+ALTER TABLE "public"."sys_logic_menu_column" ADD CONSTRAINT "sys_logic_menu_column_pkey" PRIMARY KEY ("id");
+
+-- ----------------------------
+-- Indexes structure for table sys_logic_menu_query
+-- ----------------------------
+CREATE INDEX "idx_logic_menu_query_menu" ON "public"."sys_logic_menu_query" USING btree (
+  "menu_id" COLLATE "pg_catalog"."default" "pg_catalog"."text_ops" ASC NULLS LAST
+);
+
+-- ----------------------------
+-- Primary Key structure for table sys_logic_menu_query
+-- ----------------------------
+ALTER TABLE "public"."sys_logic_menu_query" ADD CONSTRAINT "sys_logic_menu_query_pkey" PRIMARY KEY ("id");
 
 -- ----------------------------
 -- Indexes structure for table sys_login_log

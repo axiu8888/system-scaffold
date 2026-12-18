@@ -1,5 +1,5 @@
 <template>
-  <a-config-provider :theme="theme">
+  <a-config-provider :theme="theme" :locale="zhCN">
     <router-view v-slot="{ Component }">
       <template v-if="Component">
         <Suspense>
@@ -15,6 +15,8 @@
 </template>
 
 <script setup lang="ts">
+import zhCN from 'ant-design-vue/es/locale/zh_CN'
+
 const theme = {
   token: {
     colorPrimary: '#2563eb',

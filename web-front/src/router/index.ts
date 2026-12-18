@@ -25,6 +25,19 @@ const router = createRouter({
           component: () => import('@/views/patient/PatientList.vue'),
           meta: { title: '患者管理' },
         },
+        {
+          // 逻辑菜单通用数据页：配置生成的动态菜单统一走这里
+          path: 'logic/:code',
+          name: 'LogicDataView',
+          component: () => import('@/views/logic/LogicDataView.vue'),
+          // 标题由顶栏从后端下发菜单名称动态取（如「设备管理」），此处不写死
+        },
+        {
+          // Tab 容器页：菜单管理里 tabgroup 类型菜单统一走这里，按 id 从菜单树取 Tab 配置
+          path: 'tab-group/:id',
+          name: 'TabGroupView',
+          component: () => import('@/views/system/TabGroupView.vue'),
+        },
       ],
     },
     {

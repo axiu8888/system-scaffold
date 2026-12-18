@@ -30,7 +30,6 @@ public class SecurityConfig {
             "/sys/randomImage/**",
             "/sys/login/config",
             "/sys/token/refresh",
-            "/files/**",
             "/v3/api-docs/**",
             "/swagger-ui/**",
             "/swagger-ui.html",
@@ -47,6 +46,8 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(PERMIT_ALL).permitAll()
                         .requestMatchers(HttpMethod.GET, "/links/chain/**", "/links/download/**").permitAll()
+                        // 图片预览放行：菜单图标等 <img> 无法带 Authorization；文件可见性由文件夹 constraint 控制
+                        .requestMatchers(HttpMethod.GET, "/preview/resource/**", "/preview/thumb/**", "/preview/icon/**").permitAll()
                         .requestMatchers("/webdav", "/webdav/**").permitAll()
                         .anyRequest().authenticated()
                 )

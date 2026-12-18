@@ -31,7 +31,7 @@
         <a-input
           v-model:value="keyword"
           allow-clear
-          placeholder="搜索姓名 / 病历号 / 科室（输入即查询）"
+          placeholder="搜索姓名 / 病历号 / 科室"
           style="width: 260px"
         />
         <a-button @click="handleReset">重置</a-button>

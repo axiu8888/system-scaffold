@@ -5,6 +5,7 @@ import com.hsrg.system.modules.dyntable.dto.DynTableDtos.CreateTableRequest;
 import com.hsrg.system.modules.dyntable.dto.DynTableDtos.ParsedTableVO;
 import com.hsrg.system.modules.dyntable.dto.DynTableDtos.SchemaVO;
 import com.hsrg.system.modules.dyntable.dto.DynTableDtos.SqlPreviewVO;
+import com.hsrg.system.modules.dyntable.dto.DynTableDtos.TableOpRequest;
 import com.hsrg.system.modules.dyntable.dto.DynTableDtos.TableDetailVO;
 import com.hsrg.system.modules.dyntable.dto.DynTableDtos.TableVO;
 import com.hsrg.system.modules.dyntable.dto.DynTableDtos.TypeOptionVO;
@@ -47,4 +48,16 @@ public interface DynTableService {
 
     /** 编辑表结构 */
     void alterTable(AlterTableRequest req);
+
+    /** 预览删除表（含反推的回滚建表 SQL） */
+    SqlPreviewVO previewDropTable(TableOpRequest req);
+
+    /** 删除表（危险操作） */
+    void dropTable(TableOpRequest req);
+
+    /** 预览表改名 */
+    SqlPreviewVO previewRenameTable(TableOpRequest req);
+
+    /** 表改名 */
+    void renameTable(TableOpRequest req);
 }

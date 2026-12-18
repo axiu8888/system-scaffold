@@ -1,0 +1,97 @@
+import request, { type ApiResult } from '@/utils/request'
+
+export interface LogicButtonCfg {
+  visible: boolean
+  label: string
+  position?: 'left' | 'right'
+}
+export type LogicButtons = Record<string, LogicButtonCfg>
+
+export interface LogicMenuItem {
+  id?: string
+  name: string
+  code: string
+  tableSchema?: string
+  tableName?: string
+  pkColumn?: string
+  targetApp: string
+  path?: string
+  buttons?: string
+}
+
+export interface ColCfg {
+  id?: string
+  columnName: string
+  label: string
+  width?: number
+  align?: string
+  headerAlign?: string
+  displayStyle?: string
+  styleConfig?: string
+  renderType: string
+  dictCode?: string
+  refSchema?: string
+  refTable?: string
+  refKey?: string
+  refDisplay?: string
+  virtual?: boolean
+  refColumn?: string
+  editable?: boolean
+  required?: boolean
+  formWidget?: string
+  validateRule?: string
+  formMaxLength?: number | null
+  valueGenerate?: string
+  customOptions?: string
+  defaultValue?: string
+  visible?: boolean
+  sortNo?: number
+}
+export interface QueryCfg {
+  id?: string
+  columnName: string
+  label: string
+  widget: string
+  matchType: string
+  dictCode?: string
+}
+export interface LogicConfig {
+  menu: LogicMenuItem
+  columns: ColCfg[]
+  queries: QueryCfg[]
+}
+
+export interface DataPage {
+  records: Array<Record<string, unknown>>
+  total: number
+  pageNo: number
+  pageSize: number
+}
+
+export function getLogicConfigByCode(code: string) {
+  return request.get<ApiResult<LogicConfig>>('/sys/logicMenu/configByCode', { params: { code } })
+}
+export function logicList(data: {
+  code: string; pageNo: number; pageSize: number
+  params?: Record<string, unknown>; orderColumn?: string; orderDirection?: string
+}) {
+  return request.post<ApiResult<DataPage>>('/sys/logicData/list', data)
+}
+export function logicGet(code: string, id: unknown) {
+  return request.post<ApiResult<Record<string, unknown>>>('/sys/logicData/get', { code, id })
+}
+export function logicAdd(code: string, row: Record<string, unknown>) {
+  return request.post<ApiResult>('/sys/logicData/add', { code, row })
+}
+export function logicEdit(code: string, row: Record<string, unknown>) {
+  return request.put<ApiResult>('/sys/logicData/edit', { code, row })
+}
+export function logicDelete(code: string, id: unknown) {
+  return request.delete<ApiResult>('/sys/logicData/delete', { data: { code, id } })
+}
+export function logicDeleteBatch(code: string, ids: unknown[]) {
+  return request.delete<ApiResult>('/sys/logicData/deleteBatch', { data: { code, ids } })
+}
+export function logicRelationOptions(code: string, columnName: string) {
+  return request.get<ApiResult<Array<{ key: unknown; label: unknown }>>>('/sys/logicData/relationOptions', { params: { code, columnName } })
+}

@@ -33,6 +33,12 @@ public class DynTableProperties {
     private String dialect = "postgresql";
 
     /**
+     * 是否允许 public 作为逻辑菜单/通用 CRUD 的数据源。
+     * 默认关闭；仅超级管理员可切换。运行期切换即时生效。
+     */
+    private boolean allowPublicAsSource = false;
+
+    /**
      * 受保护 schema：可查看结构，但禁止编辑（建表/改表/删表）。
      * 系统 schema（pg_ 前缀、information_schema）始终自动受保护。
      */
