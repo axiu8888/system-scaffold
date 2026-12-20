@@ -1,8 +1,8 @@
 <template>
   <div class="login-page">
     <div class="panel">
-      <h1>前后端管理系统</h1>
-      <p class="sub">通用前端骨架 · 登录 / 路由 / 请求</p>
+      <h1>{{ brand.name }}</h1>
+      <p class="sub">{{ brand.tagline }}</p>
       <a-form class="login-form" layout="horizontal" :label-col="{ span: 6 }" :wrapper-col="{ span: 18 }" :model="form" @finish="handleLogin">
         <a-form-item label="用户名" name="username" required>
           <a-input v-model:value="form.username" placeholder="请输入用户名" />
@@ -23,6 +23,7 @@
 <script setup lang="ts">
 import { reactive, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import { brand } from '@/config/brand'
 import { useUserStore } from '@/stores/user'
 
 const router = useRouter()

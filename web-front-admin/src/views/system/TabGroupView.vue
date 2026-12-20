@@ -1,9 +1,17 @@
 <template>
   <div class="tab-group-page">
+    <!-- a-tabs 只负责 tab 头与 activeKey；内容用 v-show 瞬时切换，避免重影/动画 -->
     <a-tabs v-model:activeKey="activeTab" @change="onTabChange" class="tg-tabs">
-      <!-- 内容放进 pane 内部：antd 默认不销毁非激活 pane（仅 CSS 隐藏），首次激活才渲染。
-           这样切换 Tab 时组件实例被保留，不会重新拉配置/数据，避免明显刷新。 -->
-      <a-tab-pane v-for="tab in visibleTabs" :key="tab.key" :tab="tab.title">
+      <a-tab-pane v-for="tab in visibleTabs" :key="tab.key" :tab="tab.title" />
+    </a-tabs>
+    <!-- 内容区：所有 tab 常驻 DOM，v-show 切换；不销毁、不重建 -->
+    <div class="tg-stack">
+      <div
+        v-for="tab in visibleTabs"
+        v-show="tab.key === activeTab"
+        :key="tab.key"
+        class="tg-pane"
+      >
         <LogicDataView
           v-if="tab.elementType === 'logic'"
           :code="tab.code || ''"
@@ -12,8 +20,8 @@
           v-else
           :is="resolveTabComponent(tab.component)"
         />
-      </a-tab-pane>
-    </a-tabs>
+      </div>
+    </div>
     <a-empty v-if="!visibleTabs.length" description="该 Tab 容器尚未配置任何可见的 Tab" />
   </div>
 </template>
@@ -67,9 +75,13 @@ function resolveTabComponent(component?: string) {
 
 <style scoped>
 .tab-group-page { display: flex; flex-direction: column; height: 100%; min-height: 0; }
-.tg-tabs { flex: 1; min-height: 0; display: flex; flex-direction: column; }
-/* 让 antd 的 tab 内容区占满剩余高度并可滚动；非激活 pane 由 antd 设为 display:none，实例保留 */
-.tg-tabs :deep(.ant-tabs-content-holder) { flex: 1; min-height: 0; overflow: auto; }
-.tg-tabs :deep(.ant-tabs-content) { height: 100%; }
-.tg-tabs :deep(.ant-tabs-tabpane) { height: 100%; }
+/* tab 头只占自身高度 */
+.tg-tabs { flex: none; }
+/* antd 自带内容区不用，隐藏（内容在下方自制区，用 v-show 瞬时切换） */
+.tg-tabs :deep(.ant-tabs-content-holder) { display: none; }
+
+/* 内容容器：占满剩余高度；每个 pane 铺满、独立滚动。
+   v-show 只切 display，瞬时到位，无叠加无动画——干净利落，不重影。 */
+.tg-stack { flex: 1; min-height: 0; overflow: hidden; }
+.tg-pane { height: 100%; overflow: auto; }
 </style>

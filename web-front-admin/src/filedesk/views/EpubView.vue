@@ -52,6 +52,7 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import ePub from 'epubjs'
 import { fetchPreviewResource } from '@/filedesk/api/files'
+import { brand } from '@/config/brand'
 import {
   READER_BG_THEMES,
   READER_FONT_SIZES,
@@ -248,7 +249,7 @@ onBeforeUnmount(() => {
   rendition?.destroy()
   book?.destroy()
   if (objectUrl) URL.revokeObjectURL(objectUrl)
-  document.title = '文件管理系统'
+  document.title = brand.name
 })
 </script>
 

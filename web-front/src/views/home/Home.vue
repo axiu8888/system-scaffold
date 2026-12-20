@@ -2,7 +2,7 @@
   <div class="home">
     <section class="hero">
       <p class="eyebrow">System Scaffold</p>
-      <h1>前后端管理系统</h1>
+      <h1>{{ brand.name }}</h1>
       <p class="lead">
         通用前端骨架：Vue 3 + TypeScript + Vite + Ant Design Vue 4。已预置登录、路由守卫、请求封装与用户状态，可按需添加业务页面。
       </p>
@@ -26,6 +26,7 @@
 
 <script setup lang="ts">
 import { useRouter } from 'vue-router'
+import { brand } from '@/config/brand'
 
 const router = useRouter()
 

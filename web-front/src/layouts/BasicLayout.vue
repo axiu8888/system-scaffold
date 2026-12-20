@@ -2,8 +2,8 @@
   <a-layout class="app-shell">
     <a-layout-sider class="layout-sider" :width="220" theme="light">
       <div class="logo" @click="router.push('/')">
-        <span class="logo-mark">前</span>
-        <span class="logo-text">前后端管理系统</span>
+        <span class="logo-mark">{{ brand.shortName }}</span>
+        <span class="logo-text">{{ brand.name }}</span>
       </div>
       <a-menu
         v-model:selectedKeys="selectedKeys"
@@ -37,6 +37,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { HomeOutlined } from '@ant-design/icons-vue'
 import { useUserStore } from '@/stores/user'
 import { renderIcon } from '@/utils/icons'
+import { brand } from '@/config/brand'
 import type { MenuNode } from '@/api/auth'
 
 const route = useRoute()
@@ -292,4 +293,5 @@ async function onLogout() {
   color: var(--app-accent) !important;
   background: var(--app-accent-soft) !important;
 }
+
 </style>

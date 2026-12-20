@@ -14,6 +14,7 @@
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { fetchPdfPreview } from '@/filedesk/api/files'
+import { brand } from '@/config/brand'
 
 const route = useRoute()
 const fileId = computed(() => route.params.fileId as string)
@@ -47,7 +48,7 @@ watch(title, (v) => {
 onMounted(load)
 onBeforeUnmount(() => {
   if (objectUrl) URL.revokeObjectURL(objectUrl)
-  document.title = '文件管理系统'
+  document.title = brand.name
 })
 </script>
 

@@ -462,34 +462,34 @@ onMounted(async () => { await loadConfig(); await loadData() })
 .logic-form-modal .ant-modal-body { flex: 1; min-height: 0; overflow-y: auto; }
 .logic-form-modal .ant-modal-footer { flex: none; }
 
-/* ===== 逻辑菜单列表：卡片式圆角 + 青绿主题 ===== */
+/* ===== 逻辑菜单列表：卡片式圆角 + 跟随品牌主题色（CSS 变量 --brand-*） ===== */
 /* 外层容器与表格本体都加圆角，overflow 裁掉表头/表体的方角 */
 .logic-table .ant-table-wrapper,
 .logic-table .ant-table,
 .logic-table .ant-table-container {
-  border-radius: 12px;
+  border-radius: var(--brand-radius-lg, 12px);
   overflow: hidden;
 }
 .logic-table .ant-table {
-  border: 1px solid #d9efe9;
-  background: #ffffff;
+  border: 1px solid var(--brand-border, #dbe4ee);
+  background: var(--brand-panel, #ffffff);
 }
-/* 表头：淡青绿背景 + 深青绿文字 */
+/* 表头：主色浅底 + 主色文字（改 brand.ts 即全站生效） */
 .logic-table .ant-table-thead > tr > th {
-  background: #e8f7f3 !important;
+  background: var(--brand-primary-soft, #ccfbf1) !important;
   font-weight: 600;
-  color: #0f766e;
+  color: var(--brand-primary, #0f766e);
   padding-top: 9px; padding-bottom: 9px;
-  border-bottom: 1px solid #cdece4 !important;
+  border-bottom: 1px solid var(--brand-border, #dbe4ee) !important;
 }
 .logic-table .ant-table-thead > tr > th::before { display: none !important; }
-/* 表体：斑马纹淡青底，行高更舒展 */
+/* 表体：斑马纹淡底，行高更舒展 */
 .logic-table .ant-table-tbody > tr > td {
   padding-top: 8px; padding-bottom: 8px;
-  border-bottom: 1px solid #f0f5f4;
+  border-bottom: 1px solid var(--brand-border, #dbe4ee);
 }
 .logic-table .ant-table-tbody > tr:nth-child(even) > td { background: #f7fbfa; }
-.logic-table .ant-table-tbody > tr:hover > td { background: #e6f6f1 !important; }
+.logic-table .ant-table-tbody > tr:hover > td { background: var(--brand-primary-soft, #ccfbf1) !important; }
 /* 逻辑菜单未启用排序，隐藏表头排序图标（那两个小三角） */
 .logic-table .ant-table-column-sorter { display: none !important; }
 .logic-table .ant-table-column-sorters { padding: 0; }

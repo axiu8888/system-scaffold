@@ -8,8 +8,8 @@
       class="layout-sider"
     >
       <div class="logo">
-        <span v-if="!collapsed">系统管理</span>
-        <span v-else>系统</span>
+        <span v-if="!collapsed">{{ brand.name }}</span>
+        <span v-else>{{ brand.shortName }}</span>
       </div>
       <a-menu
         v-model:selectedKeys="selectedKeys"
@@ -64,6 +64,7 @@ import { usePermissionStore } from '@/stores/permission'
 import type { MenuNode } from '@/api/auth'
 import { renderIcon } from '@/utils/icons'
 import { iframeRoutePath, isHttpUrl } from '@/utils/menu-open'
+import { brand } from '@/config/brand'
 
 const collapsed = ref(false)
 const route = useRoute()
@@ -283,4 +284,5 @@ async function handleLogout() {
   display: inline-block;
   vertical-align: middle;
 }
+
 </style>

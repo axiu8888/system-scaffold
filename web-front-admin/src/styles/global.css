@@ -1,14 +1,15 @@
 :root {
-  --app-primary: #2563eb;
-  --app-primary-soft: #eff6ff;
-  --app-ink: #1e293b;
+  /* 品牌色由 src/config/brand.ts 在启动时注入为 --brand-*；这里用 fallback 引用，改品牌一处生效 */
+  --app-primary: var(--brand-primary, #2563eb);
+  --app-primary-soft: var(--brand-primary-soft, #eff6ff);
+  --app-ink: var(--brand-text, #1e293b);
   --app-ink-strong: #0f172a;
-  --app-muted: #64748b;
-  --app-line: #e6ebf2;
-  --app-bg: #f3f5f9;
-  --app-surface: #ffffff;
-  --app-sider: #111827;
-  --app-radius: 10px;
+  --app-muted: var(--brand-text-muted, #64748b);
+  --app-line: var(--brand-border, #e6ebf2);
+  --app-bg: var(--brand-bg, #f3f5f9);
+  --app-surface: var(--brand-panel, #ffffff);
+  --app-sider: var(--brand-sider, #111827);
+  --app-radius: var(--brand-radius, 10px);
   --app-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 8px 24px rgba(15, 23, 42, 0.05);
   --app-font: 'IBM Plex Sans', 'PingFang SC', 'Microsoft YaHei', sans-serif;
 }

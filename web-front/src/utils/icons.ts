@@ -1,6 +1,10 @@
 import { h, type Component } from 'vue'
 import * as AntIcons from '@ant-design/icons-vue'
-import { AppstoreOutlined } from '@ant-design/icons-vue'
+import * as RemixIcons from '@remixicon/vue'
+import { iconProvider, ICON_ALIASES, type IconProviderName } from '@/config/iconProvider'
+
+/** 找不到图标时的兜底：跟随当前 provider（ant=AppstoreOutlined，remix=RiApps2Line） */
+const FALLBACK_ICON = iconProvider.provider === 'remix' ? 'RiApps2Line' : 'AppstoreOutlined'
 
 export type IconOption = { value: string; label: string; component: Component }
 
@@ -12,55 +16,53 @@ const SKIP = new Set([
   'IconProvider',
 ])
 
-/** 历史短名兼容（种子数据 / Jeecg） */
-const SHORT_ALIASES: Record<string, string> = {
-  setting: 'SettingOutlined',
-  dashboard: 'DashboardOutlined',
-  appstore: 'AppstoreOutlined',
-  user: 'UserOutlined',
-  team: 'TeamOutlined',
-  cluster: 'ClusterOutlined',
-  apartment: 'ApartmentOutlined',
-  bank: 'BankOutlined',
-  home: 'HomeOutlined',
-  menu: 'MenuOutlined',
-  bars: 'BarsOutlined',
-  book: 'BookOutlined',
-  file: 'FileOutlined',
-  folder: 'FolderOpenOutlined',
-  form: 'FormOutlined',
-  shop: 'ShopOutlined',
-  medicine: 'MedicineBoxOutlined',
-  delete: 'DeleteOutlined',
-  schedule: 'ScheduleOutlined',
-  clock: 'ClockCircleOutlined',
-}
-
-function isIconComponent(name: string, value: unknown): value is Component {
+function isAntIcon(name: string, value: unknown): value is Component {
   if (SKIP.has(name)) return false
   if (typeof value !== 'object' && typeof value !== 'function') return false
   return /(Outlined|Filled|TwoTone)$/.test(name)
 }
 
-/** 全部 Ant Design Icons（Outlined 优先展示） */
-export const allIcons: IconOption[] = Object.keys(AntIcons)
-  .filter((name) => isIconComponent(name, (AntIcons as Record<string, unknown>)[name]))
-  .sort((a, b) => a.localeCompare(b))
-  .map((name) => ({
-    value: name,
-    label: name.replace(/(Outlined|Filled|TwoTone)$/, ''),
-    component: (AntIcons as Record<string, Component>)[name],
-  }))
-
-/** 选择器默认展示 Outlined，数量足够且风格统一 */
-export const presetIcons: IconOption[] = allIcons.filter((i) => i.value.endsWith('Outlined'))
-
-const iconMap: Record<string, Component> = {}
-for (const item of allIcons) {
-  iconMap[item.value] = item.component
+/** 当前图标库的所有组件表：名字 -> 组件 */
+function libraryMap(provider: IconProviderName): Record<string, Component> {
+  if (provider === 'remix') return RemixIcons as unknown as Record<string, Component>
+  return AntIcons as unknown as Record<string, Component>
 }
-for (const [short, full] of Object.entries(SHORT_ALIASES)) {
-  if (iconMap[full]) iconMap[short] = iconMap[full]
+
+/** 当前图标库的“可选题”列表（供 IconPicker 展示） */
+function buildAllIcons(provider: IconProviderName): IconOption[] {
+  const lib = libraryMap(provider)
+  return Object.keys(lib)
+    .filter((name) =>
+      provider === 'remix'
+        ? /^Ri[A-Z].*(Line|Fill)$/.test(name)
+        : isAntIcon(name, lib[name]))
+    .sort((a, b) => a.localeCompare(b))
+    .map((name) => ({
+      value: name,
+      label: name.replace(/^Ri/, '').replace(/(Outlined|Filled|TwoTone|Line|Fill)$/, ''),
+      component: lib[name],
+    }))
+}
+
+/**
+ * 全部图标（跟随当前 provider）。
+ * 注意：这是启动时快照；运行时切换 provider 需刷新页面（配置属于构建期/启动期）。
+ */
+export const allIcons: IconOption[] = buildAllIcons(iconProvider.provider)
+/** 选择器默认展示：Ant 用 Outlined，Remix 用 Line（风格统一的线框） */
+export const presetIcons: IconOption[] = allIcons.filter((i) =>
+  iconProvider.provider === 'remix' ? i.value.endsWith('Line') : i.value.endsWith('Outlined'))
+
+/** 名字直连表（当前库） */
+const directMap: Record<string, Component> = {}
+for (const item of allIcons) directMap[item.value] = item.component
+
+/** 语义短名 -> 当前库组件（由 ICON_ALIASES 决定具体名字） */
+function semanticComponent(semantic: string): Component | undefined {
+  const pair = ICON_ALIASES[semantic.toLowerCase()]
+  if (!pair) return undefined
+  const target = pair[iconProvider.provider]
+  return directMap[target]
 }
 
 export function isImageIcon(name?: string | null): boolean {
@@ -85,14 +87,32 @@ export function resolveIconSrc(name?: string | null): string {
   return key
 }
 
+/**
+ * 把数据库中的图标名解析为组件（跟随当前 provider）。
+ * 兼容：语义短名 -> 别名映射；Ant 全名（XxxOutlined）-> 去后缀取语义 -> 别名映射；直接同名。
+ */
 export function resolveIcon(name?: string | null): Component {
-  if (!name || isImageIcon(name)) return AppstoreOutlined
+  if (!name || isImageIcon(name)) return directMap[FALLBACK_ICON]
   const key = name.trim()
-  if (iconMap[key]) return iconMap[key]
-  const aliased = SHORT_ALIASES[key.toLowerCase()]
-  if (aliased && iconMap[aliased]) return iconMap[aliased]
-  const outlined = key.endsWith('Outlined') ? key : `${key}Outlined`
-  return iconMap[outlined] || iconMap[key.replace(/Outlined$/i, '').toLowerCase()] || AppstoreOutlined
+
+  // 1) 语义短名（user / setting / file-search ...）
+  const bySemantic = semanticComponent(key)
+  if (bySemantic) return bySemantic
+
+  // 2) 当前库里的直接同名（如切到 ant 时的 UserOutlined，或 remix 时的 RiUserLine）
+  if (directMap[key]) return directMap[key]
+
+  // 3) Ant 全名兼容：DatabaseOutlined -> database；CrossOutlined -> cross
+  const withoutSuffix = key.replace(/(Outlined|Filled|TwoTone|Line|Fill)$/i, '')
+  const byStripped = semanticComponent(withoutSuffix) || semanticComponent(withoutSuffix.toLowerCase())
+  if (byStripped) return byStripped
+
+  // 4) 大小写不敏感的直连（Remix 组件名 RiUserLine 等）
+  const lowerKey = key.toLowerCase()
+  const hit = Object.keys(directMap).find((n) => n.toLowerCase() === lowerKey)
+  if (hit) return directMap[hit]
+
+  return directMap[FALLBACK_ICON]
 }
 
 export function renderIcon(name?: string | null) {

@@ -6,6 +6,19 @@ import './styles/global.css'
 import App from './App.vue'
 import router from './router'
 import { setupRouterGuard } from './router/guard'
+import { brand, applyBrandCssVars } from './config/brand'
+
+// 注入品牌：浏览器标题、favicon、CSS 变量（--brand-*）
+document.title = brand.name
+applyBrandCssVars()
+const favicon = document.querySelector<HTMLLinkElement>('link[rel="icon"]')
+if (favicon && brand.shortName) favicon.href = makeFavicon(brand.shortName, brand.primary)
+
+/** 用系统简称生成一个 data-URL favicon（圆角底色 + 文字），无需额外图片资源 */
+function makeFavicon(text: string, bg: string): string {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="${bg}"/><text x="32" y="44" font-size="36" text-anchor="middle" fill="#fff" font-family="sans-serif">${text}</text></svg>`
+  return `data:image/svg+xml,${encodeURIComponent(svg)}`
+}
 
 const app = createApp(App)
 const pinia = createPinia()
