@@ -363,6 +363,20 @@ public class PermissionServiceImpl implements PermissionService {
         return roots;
     }
 
+    /**
+     * Tab 容器的可读编码：取自后台「容器路径」(sys_permission.url) 填的短标识。
+     * 规范化规则：去掉首尾空白与斜杠；若仍是旧的完整格式 "/tab-group/xxx" 则取最后一段；
+     * 空值回退到菜单 id（保证未配置 code 的老数据仍可用）。
+     */
+    private String tabGroupCode(SysPermission p) {
+        String url = p.getUrl();
+        if (!StringUtils.hasText(url)) return p.getId();
+        String code = url.trim().replaceAll("^/+|/+$", "");
+        int slash = code.lastIndexOf('/');
+        if (slash >= 0) code = code.substring(slash + 1);
+        return StringUtils.hasText(code) ? code : p.getId();
+    }
+
     /** 前端路由/菜单约定：path + component + meta，而不是实体字段 url */
     private List<Map<String, Object>> toFrontMenus(List<SysPermission> nodes) {
         if (nodes == null || nodes.isEmpty()) {
@@ -382,9 +396,10 @@ public class PermissionServiceImpl implements PermissionService {
                 m.put("path", "/iframe/" + p.getId());
                 m.put("component", "system/Iframe");
             } else {
-                // Tab 容器：路径由系统统一为 /tab-group/{id}，与前端静态路由/动态生成约定一致
+                // Tab 容器：路径为 /tab-group/{code}，code 取后台「容器路径」里填的可读标识（如 patient）；
+                // 兼容历史数据：若 url 为空或仍是完整 /tab-group/xxx 旧格式，回退到菜单 id。
                 if (MENU_TYPE_TABGROUP.equals(p.getMenuType())) {
-                    m.put("path", "/tab-group/" + p.getId());
+                    m.put("path", "/tab-group/" + tabGroupCode(p));
                 } else {
                     m.put("path", rawUrl);
                 }
@@ -416,20 +431,24 @@ public class PermissionServiceImpl implements PermissionService {
             if (MENU_TYPE_TABGROUP.equals(p.getMenuType()) && p.getChildren() != null) {
                 List<Map<String, Object>> tabs = new ArrayList<>();
                 for (SysPermission child : p.getChildren()) {
-                    if (!Boolean.TRUE.equals(child.getStatus()) && child.getStatus() != null) continue;
+                    // status 为 Integer：仅显式停用（非 1）的子项不进 Tab；null/1 都视为启用
+                    if (child.getStatus() != null && child.getStatus() != 1) continue;
                     Map<String, Object> tab = new LinkedHashMap<>();
+                    String childUrl = StringUtils.hasText(child.getUrl()) ? child.getUrl() : "";
+                    String childComp = normalizeComponent(child.getComponent());
+                    // 逻辑菜单：从 /logic/{code} 解析 code，作为可读的 tab key（深链 ?tab=code）
+                    String code = null;
+                    if (MENU_TYPE_LOGIC.equals(child.getMenuType()) && childUrl.startsWith("/logic/")) {
+                        code = childUrl.substring("/logic/".length());
+                    }
                     tab.put("id", child.getId());
-                    tab.put("key", child.getId());
+                    // key 优先用可读 code；普通页面 tab 无 code 时回退到 id
+                    tab.put("key", StringUtils.hasText(code) ? code : child.getId());
                     tab.put("title", child.getName());
                     tab.put("elementType", child.getMenuType());
                     tab.put("perms", child.getPerms());
-                    String childUrl = StringUtils.hasText(child.getUrl()) ? child.getUrl() : "";
-                    String childComp = normalizeComponent(child.getComponent());
                     tab.put("component", childComp);
-                    // 逻辑菜单：从 /logic/{code} 解析 code
-                    if (MENU_TYPE_LOGIC.equals(child.getMenuType()) && childUrl.startsWith("/logic/")) {
-                        tab.put("code", childUrl.substring("/logic/".length()));
-                    }
+                    if (StringUtils.hasText(code)) tab.put("code", code);
                     tabs.add(tab);
                 }
                 meta.put("tabs", tabs);

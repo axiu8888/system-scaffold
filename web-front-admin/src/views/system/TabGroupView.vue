@@ -1,25 +1,20 @@
 <template>
   <div class="tab-group-page">
     <a-tabs v-model:activeKey="activeTab" @change="onTabChange" class="tg-tabs">
-      <a-tab-pane v-for="tab in visibleTabs" :key="tab.key" :tab="tab.title" />
-    </a-tabs>
-    <div class="tg-content">
-      <template v-if="currentTab">
-        <!-- 逻辑菜单 Tab：内嵌通用数据页 -->
+      <!-- 内容放进 pane 内部：antd 默认不销毁非激活 pane（仅 CSS 隐藏），首次激活才渲染。
+           这样切换 Tab 时组件实例被保留，不会重新拉配置/数据，避免明显刷新。 -->
+      <a-tab-pane v-for="tab in visibleTabs" :key="tab.key" :tab="tab.title">
         <LogicDataView
-          v-if="currentTab.elementType === 'logic'"
-          :key="currentTab.key"
-          :code="currentTab.code || ''"
+          v-if="tab.elementType === 'logic'"
+          :code="tab.code || ''"
         />
-        <!-- 普通页面 Tab：按 component 动态渲染 -->
         <component
           v-else
-          :is="resolveTabComponent(currentTab.component)"
-          :key="currentTab.key"
+          :is="resolveTabComponent(tab.component)"
         />
-      </template>
-      <a-empty v-else description="该 Tab 容器尚未配置任何可见的 Tab" />
-    </div>
+      </a-tab-pane>
+    </a-tabs>
+    <a-empty v-if="!visibleTabs.length" description="该 Tab 容器尚未配置任何可见的 Tab" />
   </div>
 </template>
 
@@ -50,14 +45,14 @@ const perms = computed(() => {
 
 // Tab 深链 ?tab=<id> + 按权限显隐（复用通用 hook）
 const tabKeys = computed(() => tabs.value.map((t) => t.key))
+// 传 getter：Tab 数据异步到位后 keys 变化，hook 内 visibleKeys 自动重算、activeTab 自动落到首个 Tab
 const { activeTab, visibleKeys, onTabChange } = useTabSync<string>({
-  keys: tabKeys.value as string[],
-  defaultKey: tabs.value[0]?.key || '',
-  perms: perms.value,
+  keys: () => tabKeys.value as string[],
+  defaultKey: () => tabs.value[0]?.key || '',
+  perms: () => perms.value,
 })
 
 const visibleTabs = computed(() => tabs.value.filter((t) => visibleKeys.value.includes(t.key)))
-const currentTab = computed(() => visibleTabs.value.find((t) => t.key === activeTab.value))
 
 // 普通页组件解析：从 views 动态匹配（与 generator.ts 同款）
 const viewModules = import.meta.glob('@/views/**/*.vue', { eager: true })
@@ -72,6 +67,9 @@ function resolveTabComponent(component?: string) {
 
 <style scoped>
 .tab-group-page { display: flex; flex-direction: column; height: 100%; min-height: 0; }
-.tg-tabs { flex: none; }
-.tg-content { flex: 1; min-height: 0; overflow: auto; }
+.tg-tabs { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+/* 让 antd 的 tab 内容区占满剩余高度并可滚动；非激活 pane 由 antd 设为 display:none，实例保留 */
+.tg-tabs :deep(.ant-tabs-content-holder) { flex: 1; min-height: 0; overflow: auto; }
+.tg-tabs :deep(.ant-tabs-content) { height: 100%; }
+.tg-tabs :deep(.ant-tabs-tabpane) { height: 100%; }
 </style>

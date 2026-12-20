@@ -3,7 +3,7 @@
     <div class="panel">
       <h1>前后端管理系统</h1>
       <p class="sub">通用前端骨架 · 登录 / 路由 / 请求</p>
-      <a-form layout="horizontal" :label-col="{ span: 6 }" :wrapper-col="{ span: 18 }" :model="form" @finish="handleLogin">
+      <a-form class="login-form" layout="horizontal" :label-col="{ span: 6 }" :wrapper-col="{ span: 18 }" :model="form" @finish="handleLogin">
         <a-form-item label="用户名" name="username" required>
           <a-input v-model:value="form.username" placeholder="请输入用户名" />
         </a-form-item>
@@ -108,4 +108,31 @@ h1 {
   color: #b91c1c;
   font-size: 13px;
 }
+
+/* label 与输入框同一行：覆盖 Ant Design 窄屏(<=768px)把 horizontal 折叠成上下两行的响应式规则。
+   注意真正的 flex 行容器是内层 .ant-form-item-row，且需禁止 wrap */
+.login-form :deep(.ant-form-item) {
+  margin-bottom: 14px;
+}
+.login-form :deep(.ant-form-item-row) {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+}
+.login-form :deep(.ant-form-item-label) {
+  flex: 0 0 76px !important;
+  width: 76px !important;
+  max-width: 76px !important;
+  padding: 0;
+  line-height: 32px;
+}
+.login-form :deep(.ant-form-item-label > label) {
+  height: 32px;
+}
+.login-form :deep(.ant-form-item-control) {
+  flex: 1 1 auto !important;
+  min-width: 0;
+  max-width: none !important;
+}
+/* “记住账号”行的占位 label 同样占 76px，让勾选框与上方输入框左对齐 */
 </style>

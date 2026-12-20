@@ -63,13 +63,9 @@
       <template #bodyCell="{ column, record }">
         <template v-if="column.key === 'action'">
           <a-space :size="4">
-            <a-tooltip v-if="btn('edit').visible" :title="btn('edit').label">
-              <a-button type="text" size="small" @click="openEdit(record)"><EditOutlined /></a-button>
-            </a-tooltip>
+            <a-button v-if="btn('edit').visible" type="link" size="small" @click="openEdit(record)">{{ btn('edit').label }}</a-button>
             <a-popconfirm v-if="btn('delete').visible" title="确认删除？" @confirm="onDelete(record)">
-              <a-tooltip :title="btn('delete').label">
-                <a-button type="text" size="small" danger><DeleteOutlined /></a-button>
-              </a-tooltip>
+              <a-button type="link" size="small" danger>{{ btn('delete').label }}</a-button>
             </a-popconfirm>
           </a-space>
         </template>
@@ -153,7 +149,7 @@
 import { computed, h, onMounted, reactive, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import { Badge, Tag, message } from 'ant-design-vue'
-import { PlusOutlined, DeleteOutlined, SearchOutlined, EditOutlined } from '@ant-design/icons-vue'
+import { PlusOutlined, DeleteOutlined, SearchOutlined } from '@ant-design/icons-vue'
 import type { TableColumnsType, TablePaginationConfig } from 'ant-design-vue'
 import { fetchDictOptions } from '@/api/dict'
 import { useTableScrollY } from '@/utils/useTableScrollY'
@@ -209,10 +205,10 @@ const tableColumns = computed<TableColumnsType>(() => {
           : {}),
     })
   })
-  cols.push({ title: '操作', key: 'action', width: 90, fixed: 'right', sorter: false })
+  cols.push({ title: '操作', key: 'action', width: 110, fixed: 'right', sorter: false })
   return cols
 })
-const tableWidth = computed(() => 56 + visibleColumns.value.reduce((n, c) => n + (c.width || 120), 0) + 90)
+const tableWidth = computed(() => 56 + visibleColumns.value.reduce((n, c) => n + (c.width || 120), 0) + 110)
 // 新增/编辑表单字段与「列表是否显示」无关：基于全部列筛选「加入表单」的列。
 // 未配置任何可编辑列时，退回所有列（兼容旧配置）。
 const editableColumns = computed(() => {
@@ -248,7 +244,12 @@ function labelOf(opts: Array<{ label: unknown; value: unknown }>, value: unknown
 interface StyleMapItem { value: string; text: string; color: string }
 function parseStyleConfig(c: ColCfg): StyleMapItem[] {
   if (!c.styleConfig) return []
-  try { return JSON.parse(c.styleConfig) } catch { return [] }
+  try {
+    const parsed = JSON.parse(c.styleConfig)
+    // 兼容两种格式：裸数组 [...] 与带 mapping 外层的 {"mapping":[...]}
+    const arr = Array.isArray(parsed) ? parsed : (parsed && Array.isArray(parsed.mapping) ? parsed.mapping : [])
+    return arr
+  } catch { return [] }
 }
 function matchStyleMap(c: ColCfg, value: unknown): StyleMapItem | undefined {
   const maps = parseStyleConfig(c)
@@ -453,15 +454,34 @@ onMounted(async () => { await loadConfig(); await loadData() })
 .logic-form-modal .ant-modal-body { flex: 1; min-height: 0; overflow-y: auto; }
 .logic-form-modal .ant-modal-footer { flex: none; }
 
-/* ===== 逻辑菜单列表：清爽紧凑 ===== */
-.logic-table .ant-table-thead > tr > th {
-  background: #fafbfc;
-  font-weight: 600;
-  color: #475569;
-  padding-top: 8px; padding-bottom: 8px;
+/* ===== 逻辑菜单列表：卡片式圆角 + 青绿主题 ===== */
+/* 外层容器与表格本体都加圆角，overflow 裁掉表头/表体的方角 */
+.logic-table .ant-table-wrapper,
+.logic-table .ant-table,
+.logic-table .ant-table-container {
+  border-radius: 12px;
+  overflow: hidden;
 }
-.logic-table .ant-table-tbody > tr > td { padding-top: 6px; padding-bottom: 6px; }
-.logic-table .ant-table-tbody > tr:hover > td { background: #f5f8ff; }
+.logic-table .ant-table {
+  border: 1px solid #d9efe9;
+  background: #ffffff;
+}
+/* 表头：淡青绿背景 + 深青绿文字 */
+.logic-table .ant-table-thead > tr > th {
+  background: #e8f7f3 !important;
+  font-weight: 600;
+  color: #0f766e;
+  padding-top: 9px; padding-bottom: 9px;
+  border-bottom: 1px solid #cdece4 !important;
+}
+.logic-table .ant-table-thead > tr > th::before { display: none !important; }
+/* 表体：斑马纹淡青底，行高更舒展 */
+.logic-table .ant-table-tbody > tr > td {
+  padding-top: 8px; padding-bottom: 8px;
+  border-bottom: 1px solid #f0f5f4;
+}
+.logic-table .ant-table-tbody > tr:nth-child(even) > td { background: #f7fbfa; }
+.logic-table .ant-table-tbody > tr:hover > td { background: #e6f6f1 !important; }
 /* 逻辑菜单未启用排序，隐藏表头排序图标（那两个小三角） */
 .logic-table .ant-table-column-sorter { display: none !important; }
 .logic-table .ant-table-column-sorters { padding: 0; }

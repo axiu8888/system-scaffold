@@ -16,7 +16,7 @@
     "axios": "^1.7.9",
     "dayjs": "^1.11.13",
     "element-plus": "^2.14.9",
-    "epubjs": "^0.4.2",
+    "epubjs": "^0.3.93",
     "highlight.js": "^11.13.0",
     "marked": "^18.4.1",
     "pdf-lib": "^1.17.1",
@@ -32,5 +32,10 @@
     "typescript": "~5.6.3",
     "vite": "^8.3.1",
     "vue-tsc": "^3.4.1"
+  },
+  "allowScripts": {
+    "core-js@3.51.0": true,
+    "es5-ext@0.10.64": true,
+    "vue-demi@0.14.10": true
   }
 }

@@ -1,5 +1,7 @@
 package com.hsrg.system.modules.logicmenu.service.impl;
 
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.hsrg.system.common.exception.BizException;
 import com.hsrg.system.common.utils.SecurityUtils;
 import com.hsrg.system.modules.logicmenu.generator.ValueGeneratorRegistry;
@@ -43,6 +45,7 @@ public class LogicDataServiceImpl implements LogicDataService {
     private final LogicMenuService menuService;
     private final DynTableMapper dynTableMapper;
     private final SysPermissionMapper permissionMapper;
+    private final ObjectMapper objectMapper;
 
     @Override
     public DataListVO list(DataListRequest req) {
@@ -96,6 +99,12 @@ public class LogicDataServiceImpl implements LogicDataService {
             ident(column);
             where.add(buildCondition("t." + col(column), q.getMatchType(), value, args));
         }
+        // 固定过滤条件：强制叠加到 WHERE（等值、参数绑定）；用于同一张表按固定维度拆成
+        // 多个逻辑菜单，如三个 Tab 分别只看 inpatient/outpatient/clinic。用户无法通过前端绕过。
+        for (Map.Entry<String, Object> e : fixedFilter(menu).entrySet()) {
+            ident(e.getKey());
+            where.add("t." + col(e.getKey()) + " = " + args.add(e.getValue()));
+        }
 
         // count 不需要关联列，去掉 LEFT JOIN（无重复行风险：只按主表列过滤）
         StringBuilder countSql = new StringBuilder("SELECT count(*) FROM ").append(table).append(" t");
@@ -146,6 +155,7 @@ public class LogicDataServiceImpl implements LogicDataService {
         LogicMenu menu = cfg.getMenu();
         Map<String, Object> row = allowedRow(cfg, req.getRow());
         applyValueGeneration(cfg, row);   // 自动生成值（uuid/雪花等）
+        row.putAll(fixedFilter(menu));    // 固定列强制写入（忽略用户提交的同名值）
         if (row.isEmpty()) throw new BizException("没有可写入的字段");
         validateRequiredColumns(menu, row);
 
@@ -172,7 +182,10 @@ public class LogicDataServiceImpl implements LogicDataService {
                         && !"none".equals(c.getValueGenerate())
                         && !"manual".equals(c.getValueGenerate()))
                 .map(LogicMenuColumn::getColumnName).collect(Collectors.toSet());
+        // 固定列同样禁止编辑篡改（与系统生成列一致，提交值会被移除后重新覆盖）
+        readOnly.addAll(fixedFilter(menu).keySet());
         row.keySet().removeIf(readOnly::contains);
+        row.putAll(fixedFilter(menu));    // 固定列强制覆盖为配置值，防止把住院患者改成门诊患者
 
         ident(menu.getPkColumn());
         Object id = row.remove(menu.getPkColumn());
@@ -337,6 +350,32 @@ public class LogicDataServiceImpl implements LogicDataService {
             return Arrays.asList((Object[]) value);
         }
         return null;
+    }
+
+    /**
+     * 解析逻辑菜单的固定过滤条件（JSON 对象 -> Map）。空/null 返回空 Map。
+     * <p>形如 {"patient_type":"inpatient"}：list 时强制叠加到 WHERE，add/edit 时强制写入，
+     * 从而支持「同一张表按固定维度拆成多个逻辑菜单」。值统一按字符串等值处理，键仍走 ident 校验。</p>
+     */
+    private Map<String, Object> fixedFilter(LogicMenu menu) {
+        String json = menu == null ? null : menu.getFixedFilter();
+        if (!StringUtils.hasText(json)) return Map.of();
+        try {
+            Map<String, Object> map = objectMapper.readValue(json, new TypeReference<Map<String, Object>>() {});
+            Map<String, Object> result = new LinkedHashMap<>();
+            for (Map.Entry<String, Object> e : map.entrySet()) {
+                String key = e.getKey() == null ? "" : e.getKey().trim();
+                if (!key.isEmpty() && e.getValue() != null) {
+                    ident(key);
+                    result.put(key, String.valueOf(e.getValue()));
+                }
+            }
+            return result;
+        } catch (BizException e) {
+            throw e;
+        } catch (Exception e) {
+            throw new BizException("固定过滤条件配置不是合法的 JSON 对象：" + e.getMessage());
+        }
     }
 
     private String qualified(LogicMenu menu) {

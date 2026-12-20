@@ -54,7 +54,7 @@ npm run dev
 - 登录态存储：后台 `web-front-admin` 用 **sessionStorage**（`admin_ACCESS_TOKEN` / `admin_REFRESH_TOKEN`，关标签页即失效）；前台 `web-front` 用 localStorage（`web_token` / `web_refresh_token`）。偏好类设置（记住账号、网盘目录、阅读器设置）两边都留在 localStorage。
 - accessToken 过期时前端自动用 refreshToken 调 `GET /api/sys/token/refresh` 续期并重放原请求，refreshToken 也失效才退出登录（详见 `src/utils/session.ts`）
 - 路由由登录后菜单动态生成
-- 布局：两个前端均为「左侧菜单 + 右侧内容」的侧边栏布局（`src/layouts/BasicLayout.vue`，`a-layout-sider` + `a-menu` 左，内容区在 `a-layout-content` 中渲染 `<router-view />`）。web-front 沿用浅色主题，菜单经 `collectNav` 过滤隐藏父级与页面内 Tab，只展示已实现页面（首页、患者管理）。
+- 布局：两个前端均为「左侧菜单 + 右侧内容」的侧边栏布局（`src/layouts/BasicLayout.vue`，`a-layout-sider` + `a-menu` 左，内容区在 `a-layout-content` 中渲染 `<router-view />`）。web-front 沿用浅色主题，菜单经 `collectNav` 过滤隐藏父级与页面内 Tab，只展示已实现页面（首页、患者管理）。患者管理是 Tab 容器（`tabgroup`），其下三个逻辑菜单 Tab 由配置驱动，见下文「患者管理（逻辑菜单示例）」。
 
 ### 菜单打开方式
 
@@ -82,7 +82,7 @@ npm run dev
 - 超管同样按归属端裁剪，web 菜单不会被带到后台。
 - `menu_type='tab'`（页面内 Tab）在菜单管理中按「权限码」配置，不填路由与页面；前端用它控制页签显隐，不进导航。
 - web 端菜单统一挂在隐藏父级「前端系统」（`hidden=true`、`target_app='web'`）下：后台权限树可见、web 顶部导航不显示父级，前端递归扁平化其子项（首页、患者管理）。多端隔离靠 `target_app` 字段，不依赖此父级。
-- web-front 的患者页三个页签对应权限码 `sys:patient:tab:inpatient/outpatient/clinic`。
+- web-front 的患者管理已改为 **Tab 容器 + 逻辑菜单**：父菜单 `w02patient...`（`menu_type='tabgroup'`，`url='patient'`，访问路径 `/tab-group/patient`），其下三个 `logic` 子菜单分别对应住院 / 出院 / 门诊，权限码 `sys:logic:patientInpatient/patientOutpatient/patientClinic`。三个 Tab 共用一张 `biz.biz_patients` 表，靠逻辑菜单的 `fixed_filter`（`{"patient_type":"..."}`）自动隔离数据；详见下文「患者管理（逻辑菜单示例）」。
 
 ### 列表查询：双向绑定 + 输入即查询（强制约定）
 
@@ -127,7 +127,7 @@ function resetQuery() {
 已应用页面：
 
 - web-front-admin：用户、角色、菜单权限、机构、字典、调度任务、回收站
-- web-front：患者管理（住院 / 出院 / 门诊 Tab）
+- web-front：患者管理（住院 / 出院 / 门诊 Tab，由逻辑菜单配置驱动）
 
 ## 字典默认项
 
@@ -171,7 +171,7 @@ com.hsrg.system.modules.<域>/
   dto/   # 可选
 ```
 
-当前域：`system`、`recycle`、`quartz`、`patient`（web-front 业务表用 `hs_` 前缀，后台表用 `sys_` 前缀）、`dyntable`（动态数据表管理）、`logicmenu`（配置驱动的通用 CRUD 逻辑菜单）。
+当前域：`system`、`recycle`、`quartz`、`patient`（web-front 业务表放 `biz` schema，如 `biz.biz_patients`；后台表用 `sys_` 前缀放 `public`）、`dyntable`（动态数据表管理）、`logicmenu`（配置驱动的通用 CRUD 逻辑菜单）。
 
 ## 动态数据表管理
 
@@ -338,3 +338,35 @@ DDL 变更审计表（谁在何时执行了什么 DDL）、建表前自动物理
 **通用列表组件**：`views/logic/LogicDataView.vue`（admin + web-front 各一份）。动态渲染搜索表单（input/select/date/date-range）、表格列（text/number/date/dict/relation）、增删改弹窗（关联字段用下拉）。web-front 通过 `router/index.ts` 的通配路由 `logic/:code` 承载；admin 由动态路由生成器按 component 解析。
 
 **注意**：web-front 新增了精简 `api/dict.ts`（复用后端 `/sys/dict/getDictItems/{code}`）供字典渲染。
+
+### 固定过滤条件 `fixed_filter`（同一张表拆多个逻辑菜单）
+
+`sys_logic_menu.fixed_filter` 是一段 JSON 对象（如 `{"patient_type":"inpatient"}`），由 `LogicDataServiceImpl` 在三类操作时强制应用：
+
+| 操作 | 行为 |
+|------|------|
+| 查询 `list` | 把每个键值作为等值条件强制叠加到 WHERE（参数绑定、列名走标识符校验），用户无法绕过 |
+| 新增 `add` | 固定列强制写入（忽略表单提交的同名值），如住院 Tab 新增自动带 `patient_type=inpatient` |
+| 编辑 `edit` | 固定列加入只读集合，提交值被移除后覆盖为配置值，防止跨类型篡改 |
+
+这样**一张表可以按固定维度拆成多个逻辑菜单**，每个菜单只看/只写自己的那一片数据，无需多个物理表。配置时注意把固定列（如 `patient_type`）的 `visible=false`、`editable=false`，避免出现在表单里。
+
+### 患者管理（逻辑菜单示例）
+
+web-front 的患者管理是「Tab 容器 + 三个逻辑菜单」的完整范例，展示如何把原先硬编码的多 Tab 页面改造为纯配置驱动：
+
+- **数据表**：`biz.biz_patients`（原 `public.hs_patient` 改名迁入 `biz` schema），保留 `patient_type`（inpatient/outpatient/clinic）等字段与示例数据。
+- **父菜单**：`w02patient...` 为 `menu_type='tabgroup'`，`component=system/TabGroupView`，`url` 填可读编码（如 `patient`），后端据此生成访问路径 `/tab-group/patient`；未填或旧格式回退到 `/tab-group/{id}`。
+- **三个逻辑子菜单**（`parent_id` 均指向父菜单、`target_app='web'`）：
+
+  | Tab | 权限项 ID | 权限码 | 逻辑菜单 code | `fixed_filter` |
+  |-----|-----------|--------|---------------|----------------|
+  | 住院患者 | `w02patabin...` | `sys:logic:patientInpatient` | `patientInpatient` | `{"patient_type":"inpatient"}` |
+  | 出院患者 | `w02patabot...` | `sys:logic:patientOutpatient` | `patientOutpatient` | `{"patient_type":"outpatient"}` |
+  | 门诊患者 | `w02patabcl...` | `sys:logic:patientClinic` | `patientClinic` | `{"patient_type":"clinic"}` |
+
+- 后端 `PermissionServiceImpl.toFrontMenus` 把 tabgroup 的 children 整理成 `meta.tabs`，logic 子项从 `url=/logic/{code}` 解析出 `code`；前端 `TabGroupView.vue` 内嵌 `LogicDataView :code`，即可渲染每个 Tab 的列表/搜索/增删改。
+- 列配置（姓名/性别/年龄/病历号/科室/床位/状态/入院日期/备注）与搜索条件（姓名、病历号、科室，输入即查询）都写在 `sys_logic_menu_column` / `sys_logic_menu_query`， gender/status 用 `display_style='tag'` + `style_config` 还原原来的彩色标签效果。
+- 相关授权已给 `ROLE_ADMIN` 与前台角色 `ROLE_WEB`；前端静态路由 `logic/:code`、`tab-group/:code` 承载渲染，无需为具体业务新增前端代码。
+
+> 数据库脚本 `public.sql`（全量快照）与 `init_rbac.sql`（幂等初始化）均已包含上述表、菜单、三份逻辑菜单配置及授权，执行任一脚本即可得到完整配置。普通管理页路径：菜单管理建 logic 菜单 → 下方「数据配置」填数据源 `biz.biz_patients`、列、搜索；固定过滤字段 `fixed_filter` 目前由 SQL 配置（管理页数据配置区暂未暴露输入框，需要时可在保存后手工 UPDATE 该列）。

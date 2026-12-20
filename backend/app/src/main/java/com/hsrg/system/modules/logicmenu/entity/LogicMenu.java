@@ -33,4 +33,7 @@ public class LogicMenu extends BaseLogicEntity {
 
     @Schema(description = "按钮配置JSON：query/reset/add/batchDelete 的显示与文本，add 含 position")
     private String buttons;
+
+    @Schema(description = "固定过滤条件JSON：查询时强制注入WHERE、新增/编辑时强制写入。形如 {\"patient_type\":\"inpatient\"}，用于同一张表按固定维度拆成多个逻辑菜单（如住院/出院/门诊）")
+    private String fixedFilter;
 }

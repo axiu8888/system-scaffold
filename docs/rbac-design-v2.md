@@ -435,7 +435,7 @@ CREATE TABLE sys_permission (
 - `getUserPermissionByToken` 先按 JWT 中的 `targetApp`（缺省 `web_admin`）裁剪：保留 `all` 与当前端；`target_app` 为空的旧数据一律保留，兼容尚未迁移的库。
 - 超管不查角色授权行，但仍走这一步裁剪，因此 web 菜单不会被带到 web_admin。
 - web 端菜单统一挂在隐藏父级「前端系统」（`w00frontsys000000000000000000000`，`menu_type=catalog`、`hidden=true`、`target_app='web'`）下：该父级在**后台权限树可见**（供授权管理），但 **web 顶部导航不显示父级本身**，前端导航递归扁平化其子项（首页、患者管理）。多端隔离仍由 `target_app` 字段承担，不依赖此父级。
-- 页面内 Tab 的权限码形如 `sys:patient:tab:inpatient`，前端据此控制对应页签；权限未加载时前端兜底显示全部页签，避免首屏空白。
+- 页面内 Tab 的权限码形如 `sys:patient:tab:inpatient`（早期设计）；**现行实现**中患者管理已改为 Tab 容器 + 逻辑菜单，三个页签是 `logic` 子菜单，权限码 `sys:logic:patientInpatient/patientOutpatient/patientClinic`，靠逻辑菜单的 `fixed_filter` 按 `patient_type` 隔离数据。前端据权限码控制页签显隐，权限未加载时兜底显示全部页签。详见 [guide-dev.md 患者管理（逻辑菜单示例）](guide-dev.md)。
 
 CREATE TABLE sys_role_permission (
   id              varchar(32)  PRIMARY KEY,

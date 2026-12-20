@@ -78,7 +78,7 @@
                 <MinusSquareOutlined />
               </a>
             </a-tooltip>
-            <a v-if="!isButtonType(record.menuType)" @click="openModal(record, true)">加子级</a>
+            <a v-if="canHaveChildren(record.menuType)" @click="openModal(record, true)">加子级</a>
             <a @click="openModal(record)">编辑</a>
             <a-popconfirm title="确认删除？" @confirm="handleDelete(record.id)">
               <a class="danger">删除</a>
@@ -118,10 +118,14 @@
           <a-col :span="24">
             <a-form-item label="类型" name="menuType" required>
               <a-radio-group v-model:value="form.menuType" @change="onMenuTypeChange">
-                <a-radio v-for="opt in menuTypeOptions" :key="opt.value" :value="opt.value">
+                <a-radio v-for="opt in effectiveMenuTypeOptions" :key="opt.value" :value="opt.value">
                   {{ opt.label }}
                 </a-radio>
               </a-radio-group>
+              <div v-if="selectedTypeDoc" class="type-doc">
+                <span class="type-doc-tag">类型说明</span>
+                {{ selectedTypeDoc }}
+              </div>
             </a-form-item>
           </a-col>
           <a-col :span="12">
@@ -135,11 +139,14 @@
             </a-form-item>
           </a-col>
 
-          <template v-if="!isButtonType(form.menuType)">
+          <!-- 页面类配置：仅「有页面」的类型（目录/普通菜单/逻辑菜单/Tab容器）显示 -->
+          <template v-if="isPageType">
             <a-col :span="24">
               <div class="modal-section">页面配置</div>
             </a-col>
-            <a-col :span="24">
+
+            <!-- 打开方式：只有普通菜单需要选，其它类型固定为内部页面 -->
+            <a-col v-if="needOpenMode" :span="24">
               <a-form-item label="打开方式" required>
                 <a-radio-group v-model:value="openMode" @change="onOpenModeChange">
                   <a-radio value="internal">内部页面</a-radio>
@@ -149,37 +156,48 @@
               </a-form-item>
             </a-col>
 
+            <!-- 逻辑菜单：路径后缀即菜单编码 -->
             <a-col v-if="isLogicType(form.menuType)" :span="24">
               <a-form-item label="路径/链接" required>
                 <a-input v-model:value="logicPath" addon-before="/logic/" placeholder="如 deviceManager" />
                 <span class="form-tip">逻辑菜单的访问路径为 /logic/ + 这里填写的后缀，也是菜单编码</span>
               </a-form-item>
             </a-col>
-            <a-col v-if="openMode === 'internal' && !isLogicType(form.menuType)" :span="12">
-              <a-form-item label="路由 path" name="url" required>
-                <a-input v-model:value="form.url" placeholder="如 /system/user" />
+
+            <!-- 路由 path：目录 / 普通菜单(内部) 填完整路径；Tab容器只填可读编码 -->
+            <a-col v-if="needRoutePath" :span="needComponent ? 12 : 24">
+              <a-form-item :label="isTabGroupType(form.menuType) ? '容器编码' : '路由 path'" name="url" required>
+                <a-input v-model:value="form.url" :placeholder="isTabGroupType(form.menuType) ? '如 patient' : '如 /system/user'" />
+                <span v-if="isTabGroupType(form.menuType)" class="form-tip">
+                  填一个英文标识即可，访问路径为 <code>/tab-group/编码</code>（如 <code>patient</code> → <code>/tab-group/patient</code>）；其下子菜单显示成页面顶部页签
+                </span>
               </a-form-item>
             </a-col>
-            <a-col v-if="openMode === 'internal' && !isLogicType(form.menuType)" :span="12">
+            <!-- 前端页面：普通菜单 + 内部页面 -->
+            <a-col v-if="needComponent" :span="12">
               <a-form-item label="前端页面" required>
                 <a-select
                   v-model:value="form.component"
                   show-search
                   allow-clear
-                  placeholder="选择页面组件"
+                  placeholder="选择页面组件（可输入关键词搜索，如“用户”“字典”）"
                   :options="componentOptions"
                   option-filter-prop="label"
                 />
+                <div v-if="selectedComponentDoc" class="component-doc">
+                  <span class="component-doc-tag">组件说明</span>
+                  {{ selectedComponentDoc.detail }}
+                </div>
               </a-form-item>
             </a-col>
 
-            <a-col v-if="openMode === 'external'" :span="24">
+            <!-- 外链 / 内嵌：仅普通菜单 -->
+            <a-col v-if="form.menuType === 'menu' && openMode === 'external'" :span="24">
               <a-form-item label="外链地址" required>
                 <a-input v-model:value="form.url" placeholder="如 https://qq.com" />
               </a-form-item>
             </a-col>
-
-            <a-col v-if="openMode === 'iframe'" :span="24">
+            <a-col v-if="form.menuType === 'menu' && openMode === 'iframe'" :span="24">
               <a-form-item label="嵌套地址" required>
                 <a-input v-model:value="form.url" placeholder="如 https://example.com" />
               </a-form-item>
@@ -214,13 +232,14 @@
             </a-col>
           </template>
 
-          <a-col v-if="isButtonType(form.menuType)" :span="24">
-            <a-form-item label="权限编码" name="perms">
+          <!-- 权限点配置：按钮 / 页面内Tab（历史） -->
+          <a-col v-if="needPerms" :span="24">
+            <a-form-item label="权限编码" name="perms" required>
               <a-input v-model:value="form.perms" placeholder="如 sys:user:add" />
             </a-form-item>
           </a-col>
           <a-col v-if="isTabType(form.menuType)" :span="24">
-            <a-form-item label="路径/链接" name="url">
+            <a-form-item label="直达路径" name="url">
               <a-input v-model:value="form.url" placeholder="如 /system/database?tab=tables" />
               <span class="form-tip">复制此地址可直达该 Tab：填写父页面路径 + ?tab=页签key</span>
             </a-form-item>
@@ -261,6 +280,17 @@ const MENU_TYPE_TAB = 'tab'
 const MENU_TYPE_LOGIC = 'logic'
 const MENU_TYPE_TABGROUP = 'tabgroup'
 
+/** 各类型的一句话说明：选中类型后展示，帮助管理员选对类型 */
+const MENU_TYPE_DOCS: Record<string, string> = {
+  catalog: '一级目录：侧边栏分组，可挂多个子菜单，自身不显示内容。',
+  menu: '普通菜单：对应一个独立页面，可设为内部页面 / 外链 / 内嵌窗口。',
+  button: '按钮权限：控制页面上某个按钮或操作的显隐，不产生页面。',
+  tab: '页面内 Tab（历史类型）：用权限码控制静态页面里的某个页签；新菜单请改用「Tab容器」。',
+  group: '分组：兼容历史数据，作用同目录。',
+  logic: '逻辑菜单：配置数据表后自动生成增删改查页面，无需写前端代码。',
+  tabgroup: 'Tab容器：把下面的子菜单显示成页面顶部的一个个页签（如患者管理的住院 / 出院 / 门诊）。',
+}
+
 interface PermRow {
   id?: string
   parentId?: string
@@ -280,6 +310,85 @@ interface PermRow {
 }
 
 const viewModules = import.meta.glob('@/views/**/*.vue')
+
+/**
+ * 前端页面组件说明：key 为组件路径（与 options 的 value 一致）。
+ * 作用：菜单管理选「前端页面」时告诉管理员每个组件是干嘛的、该怎么用。
+ * - short：拼进下拉 label 的一句话说明（搜索也能命中）
+ * - detail：选中后展示的完整说明（功能 + 典型用法）
+ * 未在此登记的组件（后续新增页面）仍能正常出现在下拉里，只是没有说明。
+ */
+interface ComponentDoc { short: string; detail: string }
+const COMPONENT_DOCS: Record<string, ComponentDoc> = {
+  RouteView: {
+    short: '路由容器：只做父级目录，不显示内容',
+    detail: '纯路由占位组件，本身不渲染任何页面内容。用于「一级菜单 / 目录」这类只有子菜单、自己不需要页面的节点；配置后子菜单会渲染在它的位置。一般选「一级菜单」类型时系统会自动带上。',
+  },
+  BasicLayout: {
+    short: '基础布局：整站的侧边栏 + 顶栏框架',
+    detail: '整站的外层布局框架（左侧菜单、顶部导航、内容区）。通常作为根路由使用，一般不需要给普通菜单项选它；除非你要把某个菜单作为一套全新布局的根节点。',
+  },
+  'system/TabGroupView': {
+    short: 'Tab 容器：把多个子菜单显示成页面内多个页签',
+    detail: '页面内多页签容器。选「Tab容器」类型时系统会自动锁定此组件；在它下面挂的「逻辑菜单 / 普通页面」子菜单会变成顶部一个个 Tab（如患者管理的住院/出院/门诊）。普通菜单不要选它。',
+  },
+  'logic/LogicDataView': {
+    short: '逻辑菜单通用页：配置生成的增删改查列表',
+    detail: '配置驱动的通用数据表格，无需写前端代码。选「逻辑菜单」类型时系统会自动锁定此组件，并显示数据配置向导（数据源表、列、搜索条件、按钮）；保存后即可得到一个完整的增删改查页面。普通菜单不要手选它。',
+  },
+  'system/Iframe': {
+    short: '内嵌窗口：把外部网页嵌入系统内显示',
+    detail: '把第三方系统页面用 iframe 嵌进本系统（如已有的报表、监控页面）。当「打开方式」选「内嵌窗口」时系统会自动使用；需要同时填写完整的 http(s) 网址。',
+  },
+  'system/UserList': {
+    short: '用户管理：账号的增删改查与授权',
+    detail: '管理系统用户：新增/编辑/删除账号、重置密码、分配角色与所属机构。',
+  },
+  'system/RoleList': {
+    short: '角色管理：角色定义与菜单授权',
+    detail: '管理系统角色：新增/编辑/删除角色，并给角色勾选可访问的菜单权限与数据规则。',
+  },
+  'system/OrgList': {
+    short: '机构管理：医院/科室等组织机构的树形维护',
+    detail: '维护组织机构树（如医院 → 科室 → 病区），支持新增、编辑、删除与排序，是数据隔离（机构权限池）的基础。',
+  },
+  'system/PermissionList': {
+    short: '菜单权限管理：维护菜单树与按钮权限（当前页）',
+    detail: '就是你现在所在的页面。维护整个菜单/权限树：新增目录、菜单、按钮、Tab容器、逻辑菜单，配置路径、组件、图标、授权范围等。',
+  },
+  'system/DictList': {
+    short: '字典管理：下拉选项等数据字典的维护',
+    detail: '维护数据字典及字典项（如性别、状态、菜单类型），支持启用/停用、指定默认项。逻辑菜单的下拉搜索、表单下拉都从这里取选项。',
+  },
+  'system/AuditLogList': {
+    short: '审计日志：查操作日志与登录日志',
+    detail: '查看系统自动记录的操作日志与登录日志（谁、何时、做了什么、IP、耗时、结果），支持查询、看详情与清理。',
+  },
+  'system/RecycleList': {
+    short: '回收站：还原或彻底删除已删数据',
+    detail: '逻辑删除的数据先进入这里，可还原（含级联关联数据）；超期数据转入归档，最终可物理删除，删除不可恢复。',
+  },
+  'system/JobList': {
+    short: '定时任务：Quartz 任务的启停与执行日志',
+    detail: '管理定时任务（Quartz）：新增/编辑任务、Cron 表达式配置、立即执行一次、启停调度、查看执行日志。',
+  },
+  'system/DatabaseManager': {
+    short: '数据库管理：数据表与建表默认字段（Tab 容器）',
+    detail: '数据库管理入口，内含「数据表」和「新建表默认字段」两个页签：在线查看表结构、建表改表删表，以及维护新建表时预置的通用字段。',
+  },
+  'system/TableManager': {
+    short: '数据表：查看表结构、在线建表/改表',
+    detail: '数据库管理里的「数据表」页：按 schema 浏览表与字段结构（含中文注释）、在线新建/修改/删除表。一般是作为 DatabaseManager 的子页使用，不直接单独挂菜单。',
+  },
+  'system/TableFieldDefaults': {
+    short: '新建表默认字段：建表时自动带上哪些字段',
+    detail: '数据库管理里的「新建表默认字段」页：维护新建表时自动预置的通用字段（如 id、create_time、del_flag）。一般作为 DatabaseManager 的子页使用。',
+  },
+  'file/FileManager': {
+    short: '文件管理：网盘式的文件/文件夹管理',
+    detail: '独立的网盘模块：上传/下载文件、建文件夹、在线预览（图片/PDF/电子书）、WebDAV 访问、按机构隔离文件空间。',
+  },
+}
 
 const { scrollY } = useTableScrollY()
 const loading = ref(false)
@@ -313,6 +422,14 @@ const form = reactive<PermRow>({
   sortNo: 1,
   internalOrExternal: false,
 })
+/** 实际渲染的选项：编辑历史 tab 数据时临时补回 tab 选项，保证历史数据可正常编辑/回显 */
+const effectiveMenuTypeOptions = computed(() => {
+  const opts = menuTypeOptions.value
+  if (form.menuType === MENU_TYPE_TAB && !opts.some((o) => o.value === MENU_TYPE_TAB)) {
+    return [...opts, { label: '页面内Tab（历史）', value: MENU_TYPE_TAB }]
+  }
+  return opts
+})
 
 // 逻辑菜单路径后缀：与 form.url 的 /logic/ 前缀互转，作为菜单编码 code 的真相源
 const LOGIC_PREFIX = '/logic/'
@@ -342,12 +459,49 @@ const componentOptions = computed(() => {
       const value = match[1].replace(/\/index$/i, '')
       if (value.startsWith('login/') || value === 'login/Login') return null
       if (value.startsWith('exception/')) return null
-      return { value, label: value }
+      const doc = COMPONENT_DOCS[value]
+      // label 带上一句话说明：下拉里直接可读，且 option-filter-prop="label" 让搜索也能命中说明
+      return { value, label: doc ? `${value} — ${doc.short}` : value }
     })
     .filter(Boolean) as Array<{ value: string; label: string }>
   pages.sort((a, b) => a.label.localeCompare(b.label))
-  return [...layouts, ...pages]
+  const layoutItems = layouts.map((l) => ({
+    ...l,
+    label: COMPONENT_DOCS[l.value] ? `${l.label} — ${COMPONENT_DOCS[l.value].short}` : l.label,
+  }))
+  return [...layoutItems, ...pages]
 })
+
+/** 当前选中组件的详细说明（功能 + 用法），展示在下拉框下方 */
+const selectedComponentDoc = computed<ComponentDoc | null>(() => {
+  // 下拉 value 始终是纯路径，但兼容历史数据里可能存在的 "路径 — 说明" 形式
+  const key = String(form.component || '').split('—')[0].trim()
+  return COMPONENT_DOCS[key] || null
+})
+
+/** 当前选中类型的说明（选中类型后展示在单选下方） */
+const selectedTypeDoc = computed<string>(() => {
+  const t = String(form.menuType || '')
+  const opt = menuTypeOptions.value.find((o) => o.value === t)
+  const desc = MENU_TYPE_DOCS[t]
+  return desc ? `${opt?.label || t}：${desc}` : (opt?.label || '')
+})
+
+// ---- 字段显隐策略：表单跟着类型走，每种类型只显示它真正需要的字段 ----
+/** 是否「有页面」的类型（非按钮/非Tab权限点）：需要图标、路径、各类开关 */
+const isPageType = computed(() => !isButtonType(form.menuType))
+/** 是否需要「打开方式」：只有普通菜单需要选 内部/外链/内嵌；目录、逻辑菜单、Tab容器、按钮都固定内部 */
+const needOpenMode = computed(() => form.menuType === 'menu')
+/** 是否需要「前端页面组件」下拉：普通菜单 + 内部页面 */
+const needComponent = computed(() => form.menuType === 'menu' && openMode.value === 'internal')
+/** 是否需要「普通路由 path」输入：一级目录 / 普通菜单(内部) / Tab容器 */
+const needRoutePath = computed(() =>
+  form.menuType === MENU_TYPE_CATALOG ||
+  form.menuType === MENU_TYPE_TABGROUP ||
+  (form.menuType === 'menu' && openMode.value === 'internal'),
+)
+/** 是否需要「权限编码」输入：按钮 / 页面内Tab */
+const needPerms = computed(() => isButtonType(form.menuType))
 
 const columns: TableColumnsType = [
   { title: '序号', key: 'index', width: 140, align: 'left' },
@@ -434,6 +588,11 @@ function isTabGroupType(t?: string) {
   return t === MENU_TYPE_TABGROUP
 }
 
+/** 哪些类型允许挂子项：目录 / 普通菜单 / 分组 / Tab容器；逻辑菜单与按钮/Tab 都是叶子 */
+function canHaveChildren(t?: string) {
+  return t === MENU_TYPE_CATALOG || t === 'menu' || t === 'group' || isTabGroupType(t)
+}
+
 const logicCfgRef = ref<InstanceType<typeof LogicDataConfig> | null>(null)
 /** 编辑逻辑菜单时传入的菜单 ID；组件挂载后据此自行加载配置 */
 const logicEditMenuId = ref<string | undefined>(undefined)
@@ -447,32 +606,33 @@ function openModeLabel(mode: MenuOpenMode) {
   return ({ internal: '内部页面', external: '外链跳转', iframe: '内嵌页面' } as Record<MenuOpenMode, string>)[mode]
 }
 
+/**
+ * 切换类型时：先把「不属于新类型」的残留字段清掉，再写入该类型的固有默认值。
+ * 这样从逻辑菜单切回普通菜单、或从按钮切到页面时，不会带着旧的 url / perms / component。
+ */
 function onMenuTypeChange() {
+  // 1) 统一清掉类型相关字段，下面按新类型重新装配
+  form.url = ''
+  form.perms = ''
+  form.component = ''
+  form.internalOrExternal = false
+  form.isRoute = true
+  openMode.value = 'internal'
+
   if (isTabGroupType(form.menuType)) {
-    // Tab 容器：组件固定，路径由用户填（作为父路由），可挂多个子菜单作为 Tab
-    openMode.value = 'internal'
+    // Tab 容器：组件固定，路径由用户填（作为父路由），子菜单即为各 Tab
     form.component = 'system/TabGroupView'
-    form.internalOrExternal = false
-    form.isRoute = true
-    return
-  }
-  if (isLogicType(form.menuType)) {
+  } else if (isLogicType(form.menuType)) {
     // 逻辑菜单：组件固定，url/perms 由编码在保存时生成
-    openMode.value = 'internal'
     form.component = 'logic/LogicDataView'
-    form.internalOrExternal = false
-    form.isRoute = true
-    return
+  } else if (isButtonType(form.menuType)) {
+    // 按钮 / 页面内Tab：纯权限点，无页面；Tab 的 url（直达路径）由用户自行填写
+    form.isRoute = false
+  } else if (form.menuType === MENU_TYPE_CATALOG) {
+    // 一级目录：固定 RouteView，仅需路径与图标
+    form.component = 'RouteView'
   }
-  if (isButtonType(form.menuType)) {
-    openMode.value = 'internal'
-    form.component = ''
-    // Tab 保留 url（用于「复制路径直达该 Tab」），Button 不需要 url
-    if (!isTabType(form.menuType)) form.url = ''
-    form.internalOrExternal = false
-  } else if (!form.component && openMode.value === 'internal') {
-    form.component = form.menuType === MENU_TYPE_CATALOG ? 'RouteView' : undefined
-  }
+  // 普通菜单（menu）：组件留空，由用户从「前端页面」下拉选择；打开方式默认 internal
 }
 
 function onOpenModeChange() {
@@ -540,11 +700,11 @@ function collapseChildren(record: PermRow) {
 }
 
 // 内置必备类型：无论数据库字典是否配置，这些类型都必须可选（尤其 logic 逻辑菜单）
+// 注意：已移除历史类型 tab（页面内Tab）——新增统一用 Tab容器；历史 tab 数据在编辑时会自动补回选项
 const BUILTIN_MENU_TYPES = [
   { label: '一级菜单', value: 'catalog' },
   { label: '子菜单', value: 'menu' },
   { label: '按钮', value: 'button' },
-  { label: 'Tab', value: 'tab' },
   { label: '分组', value: 'group' },
   { label: '逻辑菜单', value: 'logic' },
   { label: 'Tab容器', value: 'tabgroup' },
@@ -554,7 +714,10 @@ async function loadMenuTypes() {
   let fromDict: Array<{ label: string; value: string }> = []
   try {
     const { options, defaultValue } = await fetchDictOptions('menu_type', false)
-    fromDict = options.map((o) => ({ label: o.label, value: String(o.value) }))
+    // 过滤掉历史 tab 类型：新增时不再出现，统一用 Tab容器
+    fromDict = options
+      .filter((o) => String(o.value) !== MENU_TYPE_TAB)
+      .map((o) => ({ label: o.label, value: String(o.value) }))
     // 字典开了「默认项」就用它预填菜单类型
     menuTypeDefault.value = defaultValue as string | undefined
   } catch {
@@ -613,14 +776,24 @@ function openModal(record?: PermRow, asChild = false) {
     alwaysShow: true,
     internalOrExternal: false,
   })
-  if (isButtonType(form.menuType)) {
-    form.component = ''
-  }
   openMode.value = 'internal'
+  // 新建（含字典默认类型）：走一遍联动，写入该类型的组件/开关默认值，避免带错字段
+  if (!record) onMenuTypeChange()
   if (record && asChild) {
     form.parentId = record.id
-    form.menuType = record.menuType === MENU_TYPE_CATALOG ? 'menu' : MENU_TYPE_BUTTON
-    form.component = isButtonType(form.menuType) ? '' : undefined
+    // 智能默认：按父级类型推断子项最可能是什么，减少手动改类型
+    //   Tab容器 → 逻辑菜单（Tab 内容通常是配置生成的增删改查页）
+    //   一级菜单/普通菜单/分组 → 普通菜单（子页面）
+    //   逻辑菜单/按钮 → 按钮（给页面加权限点）
+    const parent = record.menuType
+    form.menuType = isTabGroupType(parent)
+      ? MENU_TYPE_LOGIC
+      : (parent === MENU_TYPE_CATALOG || parent === 'menu' || parent === 'group')
+        ? 'menu'
+        : MENU_TYPE_BUTTON
+    form.component = ''
+    // 复用类型联动，写入该类型的固有默认值（组件、isRoute、打开方式等）
+    onMenuTypeChange()
   } else if (record) {
     Object.assign(form, {
       id: record.id,
@@ -649,6 +822,11 @@ function openModal(record?: PermRow, asChild = false) {
 async function handleSave() {
   if (!form.name?.trim()) {
     message.warning('请填写名称')
+    return
+  }
+  // 按钮 / 页面内Tab：权限编码必填
+  if (needPerms.value && !form.perms?.trim()) {
+    message.warning('请填写权限编码')
     return
   }
   if (!isButtonType(form.menuType) && !isLogicType(form.menuType)) {
@@ -807,5 +985,45 @@ onMounted(async () => {
   color: #8c8c8c;
   font-size: 12px;
   line-height: 1.5;
+}
+.component-doc {
+  margin-top: 6px;
+  padding: 8px 10px;
+  background: #f6f8fb;
+  border-left: 3px solid #1677ff;
+  border-radius: 4px;
+  color: #595959;
+  font-size: 12px;
+  line-height: 1.6;
+}
+.component-doc-tag {
+  display: inline-block;
+  margin-right: 6px;
+  padding: 0 6px;
+  background: #e6f0ff;
+  color: #1677ff;
+  border-radius: 3px;
+  font-size: 11px;
+  white-space: nowrap;
+}
+.type-doc {
+  margin-top: 6px;
+  padding: 8px 10px;
+  background: #f6ffed;
+  border-left: 3px solid #52c41a;
+  border-radius: 4px;
+  color: #595959;
+  font-size: 12px;
+  line-height: 1.6;
+}
+.type-doc-tag {
+  display: inline-block;
+  margin-right: 6px;
+  padding: 0 6px;
+  background: #e8f8e0;
+  color: #389e0d;
+  border-radius: 3px;
+  font-size: 11px;
+  white-space: nowrap;
 }
 </style>

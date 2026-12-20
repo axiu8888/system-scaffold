@@ -25,6 +25,8 @@
 
 > `public.sql` 由 Navicat 从实库导出，字段写成 `varchar(32) COLLATE "pg_catalog"."default"`、`int2`/`int8`、布尔用 `'t'`/`'f'`、时间用 `timestamptz(6)`。手改时请沿用这套写法，不要混入 `init_rbac.sql` 的简写风格，否则 diff 噪音很大，也容易漏掉约束块。
 >
+> **⚠️ 从实库重新导出时务必勾选 `biz` schema**：Navicat 默认只导出当前 schema（`public`），会漏掉 `biz.biz_patients` / `biz.biz_devices`——而逻辑菜单（`patient*` / `deviceManager*`）正是引用这两张表，漏了会导致重建库后逻辑菜单报错。`public.sql` 文件头部已内置 `CREATE SCHEMA IF NOT EXISTS "biz"` 及两张表的完整 DDL/数据/约束，重新导出后请确认这段仍在（可对照 `init_rbac.sql` 的 biz 段）。
+>
 > 存量库升级也直接执行 `public.sql`（`DROP TABLE` + `CREATE` 为主，执行前确认数据可重建），不要再单独写 `xxx_upgrade.sql`。
 
 ## 全新环境
@@ -45,12 +47,14 @@ psql -h 127.0.0.1 -U postgres -d scaffold -f docs/sql/public.sql
 
 ## 多端与 Tab 权限种子
 - `sys_permission.target_app`：`all`（通用）/ `web`（前台）/ `web_admin`（后台）/ `mobile`（预留）。
-- web 菜单统一挂在隐藏父级「前端系统」（`w00frontsys000000000000000000000`，`hidden=true`、`target_app='web'`）下，首页 `/` 与患者管理 `/patient` 为其子项；父级在后台权限树可见、web 顶部导航不显示。旧库中若存在更早的「前端门户」父级节点，脚本末尾会幂等删除。
-- 患者管理下有 3 个按钮权限（`sys:patient:add/edit/delete`）和 3 个页面内 Tab 权限：
-  - `sys:patient:tab:inpatient`（住院患者）
-  - `sys:patient:tab:outpatient`（出院患者）
-  - `sys:patient:tab:clinic`（门诊患者）
+- web 菜单统一挂在隐藏父级「前端系统」（`w00frontsys000000000000000000000`，`hidden=true`、`target_app='web'`）下，首页 `/` 与患者管理为其子项；父级在后台权限树可见、web 顶部导航不显示。旧库中若存在更早的「前端门户」父级节点，脚本末尾会幂等删除。
+- 患者管理（`w02patient...`）是 `menu_type='tabgroup'` 的 Tab 容器，`url` 填可读编码（`patient`），路径由后端生成 `/tab-group/patient`（未填/旧格式回退 `/tab-group/{id}`）。其下 3 个 `logic` 子菜单（各带一份 `sys_logic_menu` 配置 + 列 + 搜索），权限码：
+  - `sys:logic:patientInpatient`（住院患者，`fixed_filter={"patient_type":"inpatient"}`）
+  - `sys:logic:patientOutpatient`（出院患者，`fixed_filter={"patient_type":"outpatient"}`）
+  - `sys:logic:patientClinic`（门诊患者，`fixed_filter={"patient_type":"clinic"}`）
+- 三张 Tab 共用数据表 `biz.biz_patients`（原 `public.hs_patient` 改名迁入 `biz` schema），靠 `fixed_filter` 自动按 `patient_type` 隔离。旧的 `sys:patient:add/edit/delete/tab:*` 权限码已弃用。
 - 上述 web 权限均以 `target_app='web'` 授权给 `ROLE_ADMIN`；后台授权排除了 `id LIKE 'w%'`。
+- 逻辑菜单配置引出了 `sys_logic_menu` 新列 `fixed_filter`（JSON 固定过滤条件）；`public.sql` 的全量 INSERT 与 `init_rbac.sql` 的幂等建表/种子都已同步。
 
 ## 日志表
 
