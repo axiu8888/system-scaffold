@@ -36,7 +36,7 @@ CREATE TABLE IF NOT EXISTS sys_dict_item (
   description   varchar(255),
   sort_order    int          DEFAULT 0,
   status        smallint     NOT NULL DEFAULT 1,
-  org_id        varchar(32),
+  org_id        varchar(32),  -- NULL=公共项(仅管理员维护)，非空=该机构私有项
   del_flag      smallint     NOT NULL DEFAULT 0,
   create_by     varchar(32),
   create_time   timestamptz  NOT NULL DEFAULT now(),

@@ -112,4 +112,10 @@ public class SysDictController {
         dictService.refreshCache();
         return R.ok("缓存刷新成功", null);
     }
+
+    @Operation(summary = "是否可维护公共字典项", description = "超管或系统管理员角色返回 true，供前端控制公共项只读")
+    @GetMapping("/canManagePublic")
+    public R<Boolean> canManagePublic() {
+        return R.ok(dictService.canManagePublic());
+    }
 }

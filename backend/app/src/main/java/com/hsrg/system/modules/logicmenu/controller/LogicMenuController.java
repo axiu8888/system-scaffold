@@ -7,6 +7,7 @@ import com.hsrg.system.common.utils.SecurityUtils;
 import com.hsrg.system.config.DynTableProperties;
 import com.hsrg.system.modules.logicmenu.dto.LogicMenuConfigVO;
 import com.hsrg.system.modules.logicmenu.generator.ValueGeneratorRegistry;
+import com.hsrg.system.modules.logicmenu.generator.ButtonActionRegistry;
 import com.hsrg.system.modules.logicmenu.service.LogicMenuService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
@@ -56,6 +57,12 @@ public class LogicMenuController {
     @GetMapping("/valueGenerators")
     public R<?> valueGenerators() {
         return R.ok(ValueGeneratorRegistry.listOptions());
+    }
+
+    @Operation(summary = "自定义按钮动作列表（插件注册表，供配置下拉动态拉取）")
+    @GetMapping("/buttonActions")
+    public R<?> buttonActions() {
+        return R.ok(ButtonActionRegistry.listOptions());
     }
 
     @Operation(summary = "public 数据源开关状态")

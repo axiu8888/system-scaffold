@@ -6,12 +6,17 @@ import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.hsrg.system.common.exception.BizException;
 import com.hsrg.system.common.utils.IdUtils;
+import com.hsrg.system.common.utils.SecurityUtils;
 import com.hsrg.system.modules.recycle.service.RecycleService;
 import com.hsrg.system.modules.system.dto.DictItemsVO;
 import com.hsrg.system.modules.system.entity.SysDict;
 import com.hsrg.system.modules.system.entity.SysDictItem;
+import com.hsrg.system.modules.system.entity.SysRole;
+import com.hsrg.system.modules.system.entity.SysUserRole;
 import com.hsrg.system.modules.system.mapper.SysDictItemMapper;
 import com.hsrg.system.modules.system.mapper.SysDictMapper;
+import com.hsrg.system.modules.system.mapper.SysRoleMapper;
+import com.hsrg.system.modules.system.mapper.SysUserRoleMapper;
 import com.hsrg.system.modules.system.service.DictService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -30,11 +35,54 @@ import java.util.stream.Collectors;
 public class DictServiceImpl implements DictService {
 
     private static final String DICT_CACHE_KEY = "system:dict:all";
+    /** 系统管理员角色编码：拥有此角色或超管可维护公共字典项 */
+    private static final String ROLE_ADMIN_CODE = "ROLE_ADMIN";
 
     private final SysDictMapper dictMapper;
     private final SysDictItemMapper dictItemMapper;
     private final RecycleService recycleService;
     private final RedisTemplate<String, Object> redisTemplate;
+    private final SysUserRoleMapper userRoleMapper;
+    private final SysRoleMapper roleMapper;
+
+    /** 当前登录用户机构ID（未登录返回 null） */
+    private String currentOrgId() {
+        var user = SecurityUtils.getLoginUser();
+        return user == null ? null : user.getOrgId();
+    }
+
+    @Override
+    public boolean canManagePublic() {
+        return canManagePublicDict();
+    }
+
+    /** 是否可维护公共字典项：超管 或 拥有 ROLE_ADMIN 角色 */
+    private boolean canManagePublicDict() {
+        if (SecurityUtils.isSuperAdmin()) return true;
+        var user = SecurityUtils.getLoginUser();
+        if (user == null) return false;
+        List<String> roleIds = userRoleMapper.selectList(new LambdaQueryWrapper<SysUserRole>()
+                .eq(SysUserRole::getUserId, user.getUserId()))
+                .stream().map(SysUserRole::getRoleId).toList();
+        if (roleIds.isEmpty()) return false;
+        Long adminCount = roleMapper.selectCount(new LambdaQueryWrapper<SysRole>()
+                .in(SysRole::getId, roleIds)
+                .eq(SysRole::getRoleCode, ROLE_ADMIN_CODE));
+        return adminCount != null && adminCount > 0;
+    }
+
+    /** 校验当前用户能否编辑/删除指定字典项 */
+    private void assertCanEditItem(SysDictItem item) {
+        String orgId = item.getOrgId();
+        if (!StringUtils.hasText(orgId)) {
+            // 公共项：仅管理员可维护
+            if (!canManagePublicDict()) throw new BizException("公共字典项仅管理员可修改");
+        } else {
+            // 私有项：仅本机构可维护（管理员也不能跨机构改，避免误操作）
+            String myOrg = currentOrgId();
+            if (!orgId.equals(myOrg)) throw new BizException("只能修改本机构的字典项");
+        }
+    }
 
     @Override
     public IPage<SysDict> list(Page<SysDict> page, String dictName, String dictCode) {
@@ -167,6 +215,10 @@ public class DictServiceImpl implements DictService {
 
     @Override
     public void setDefault(String dictId, String defaultItemId, Boolean useDefault) {
+        // 默认项属于字典级配置，仅管理员可设置
+        if (!canManagePublicDict()) {
+            throw new BizException("设置默认项仅管理员可操作");
+        }
         SysDict dict = dictMapper.selectById(dictId);
         if (dict == null) {
             throw new BizException("字典不存在");
@@ -214,7 +266,9 @@ public class DictServiceImpl implements DictService {
 
     @Override
     public Map<String, List<SysDictItem>> queryAllDictItems() {
-        Map<String, List<SysDictItem>> cached = readCache();
+        String orgId = currentOrgId();
+        String cacheKey = DICT_CACHE_KEY + ":" + (orgId == null ? "anon" : orgId);
+        Map<String, List<SysDictItem>> cached = readCache(cacheKey);
         if (cached != null) {
             return cached;
         }
@@ -222,8 +276,11 @@ public class DictServiceImpl implements DictService {
         // 数据库旧数据 status 为 NULL 时按启用处理，避免升级脚本遗漏导致字典整体消失。
         List<SysDict> dicts = dictMapper.selectList(new LambdaQueryWrapper<SysDict>()
                 .and(w -> w.isNull(SysDict::getStatus).or().eq(SysDict::getStatus, 1)));
+        // 只取公共项 + 本机构私有项：org_id IS NULL OR org_id = 当前机构
         List<SysDictItem> items = dictItemMapper.selectList(new LambdaQueryWrapper<SysDictItem>()
                 .eq(SysDictItem::getStatus, 1)
+                .and(w -> w.isNull(SysDictItem::getOrgId)
+                        .or(orgId != null, r -> r.eq(SysDictItem::getOrgId, orgId)))
                 .orderByAsc(SysDictItem::getSortOrder));
         Map<String, String> idToCode = dicts.stream()
                 .collect(Collectors.toMap(SysDict::getId, SysDict::getDictCode, (a, b) -> a));
@@ -236,7 +293,7 @@ public class DictServiceImpl implements DictService {
             result.computeIfAbsent(code, k -> new ArrayList<>()).add(item);
         }
         try {
-            redisTemplate.opsForValue().set(DICT_CACHE_KEY, result, 24, TimeUnit.HOURS);
+            redisTemplate.opsForValue().set(cacheKey, result, 24, TimeUnit.HOURS);
         } catch (RuntimeException e) {
             // 缓存不可用不影响业务，本次直接返回数据库结果
             log.warn("写入字典缓存失败，本次直接返回库结果: {}", e.getMessage());
@@ -251,10 +308,10 @@ public class DictServiceImpl implements DictService {
      * 避免一次包重命名就把所有字典接口打成 500。
      */
     @SuppressWarnings("unchecked")
-    private Map<String, List<SysDictItem>> readCache() {
+    private Map<String, List<SysDictItem>> readCache(String cacheKey) {
         Object cached;
         try {
-            cached = redisTemplate.opsForValue().get(DICT_CACHE_KEY);
+            cached = redisTemplate.opsForValue().get(cacheKey);
         } catch (RuntimeException e) {
             log.warn("读取字典缓存失败，回源数据库: {}", e.getMessage());
             evictCache();
@@ -278,11 +335,24 @@ public class DictServiceImpl implements DictService {
         return (Map<String, List<SysDictItem>>) map;
     }
 
+    /** 清当前机构缓存（结构异常时调用） */
     private void evictCache() {
+        String orgId = currentOrgId();
+        evictCacheByPattern(DICT_CACHE_KEY + ":" + (orgId == null ? "anon" : orgId));
+    }
+
+    /** 清全部机构缓存：字典项增删改会影响公共项，需让所有机构重新加载 */
+    private void evictAllDictCache() {
+        evictCacheByPattern(DICT_CACHE_KEY + ":*");
+        evictCacheByPattern(DICT_CACHE_KEY); // 兼容旧的无机构后缀键
+    }
+
+    private void evictCacheByPattern(String pattern) {
         try {
-            redisTemplate.delete(DICT_CACHE_KEY);
+            var keys = redisTemplate.keys(pattern);
+            if (keys != null && !keys.isEmpty()) redisTemplate.delete(keys);
         } catch (RuntimeException e) {
-            log.warn("清理字典缓存失败，旧键需手工删除: {}", e.getMessage());
+            log.warn("清理字典缓存失败 pattern={}: {}", pattern, e.getMessage());
         }
     }
 
@@ -297,15 +367,18 @@ public class DictServiceImpl implements DictService {
 
     @Override
     public void refreshCache() {
-        evictCache();
-        queryAllDictItems();
+        evictAllDictCache();
     }
 
     @Override
     public IPage<SysDictItem> itemList(Page<SysDictItem> page, String dictId, String itemText) {
+        String orgId = currentOrgId();
         return dictItemMapper.selectPage(page, new LambdaQueryWrapper<SysDictItem>()
                 .eq(StringUtils.hasText(dictId), SysDictItem::getDictId, dictId)
                 .like(StringUtils.hasText(itemText), SysDictItem::getItemText, itemText)
+                // 管理列表同样只显示公共项 + 本机构私有项
+                .and(w -> w.isNull(SysDictItem::getOrgId)
+                        .or(orgId != null, r -> r.eq(SysDictItem::getOrgId, orgId)))
                 .orderByAsc(SysDictItem::getSortOrder));
     }
 
@@ -315,6 +388,10 @@ public class DictServiceImpl implements DictService {
             throw new BizException("字典项值已存在");
         }
         item.setId(IdUtils.simpleUuid());
+        // 非管理员新增的字典项一律归属本机构（私有），防止伪造 org_id 建公共项
+        if (!canManagePublicDict()) {
+            item.setOrgId(currentOrgId());
+        }
         if (item.getStatus() == null) {
             item.setStatus(1);
         }
@@ -327,7 +404,17 @@ public class DictServiceImpl implements DictService {
 
     @Override
     public void editItem(SysDictItem item) {
-        if (!dictItemCheck(item.getDictId(), item.getItemValue(), item.getId())) {
+        SysDictItem existing = dictItemMapper.selectById(item.getId());
+        if (existing == null) throw new BizException("字典项不存在");
+        assertCanEditItem(existing);
+        // 归属变更：仅管理员可改（公共↔私有）；非管理员强制保留原归属
+        String targetOrgId = existing.getOrgId();
+        if (canManagePublicDict()) {
+            targetOrgId = item.getOrgId(); // 管理员可传 null(公共) 或机构ID(私有)
+        }
+        item.setOrgId(targetOrgId);
+        // 按目标归属查重：改成公共时全局唯一，改成私有时公共+本机构唯一
+        if (!dictItemCheck(item.getDictId(), item.getItemValue(), item.getId(), targetOrgId)) {
             throw new BizException("字典项值已存在");
         }
         dictItemMapper.updateById(item);
@@ -336,6 +423,9 @@ public class DictServiceImpl implements DictService {
 
     @Override
     public void changeItemStatus(String id, Integer status) {
+        SysDictItem existing = dictItemMapper.selectById(id);
+        if (existing == null) throw new BizException("字典项不存在");
+        assertCanEditItem(existing);
         SysDictItem item = new SysDictItem();
         item.setId(id);
         item.setStatus(status);
@@ -352,6 +442,7 @@ public class DictServiceImpl implements DictService {
         if (item == null) {
             return;
         }
+        assertCanEditItem(item);
         recycleService.moveToRecycle("sys_dict_item", item.getId(), item.getItemText(), item.getOrgId(),
                 IdUtils.simpleUuid(), item);
         dictItemMapper.deleteById(id);
@@ -368,10 +459,25 @@ public class DictServiceImpl implements DictService {
 
     @Override
     public boolean dictItemCheck(String dictId, String itemValue, String id) {
-        Long count = dictItemMapper.selectCount(new LambdaQueryWrapper<SysDictItem>()
+        return dictItemCheck(dictId, itemValue, id, currentOrgId());
+    }
+
+    /**
+     * 按指定归属查重。
+     * orgId 为空（公共项）：值全局唯一；orgId 非空（私有项）：公共项 + 该机构私有项内唯一。
+     */
+    private boolean dictItemCheck(String dictId, String itemValue, String id, String orgId) {
+        LambdaQueryWrapper<SysDictItem> qw = new LambdaQueryWrapper<SysDictItem>()
                 .eq(SysDictItem::getDictId, dictId)
                 .eq(SysDictItem::getItemValue, itemValue)
-                .ne(StringUtils.hasText(id), SysDictItem::getId, id));
+                .ne(StringUtils.hasText(id), SysDictItem::getId, id);
+        if (orgId == null) {
+            // 公共项：全局唯一
+        } else {
+            qw.and(w -> w.isNull(SysDictItem::getOrgId)
+                    .or(r -> r.eq(SysDictItem::getOrgId, orgId)));
+        }
+        Long count = dictItemMapper.selectCount(qw);
         return count == null || count == 0;
     }
 }

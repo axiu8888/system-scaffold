@@ -71,6 +71,22 @@ export function saveLogicConfigByMenuId(data: LogicMenuConfig) {
 }
 
 /** 值来源列表（后端插件注册表，配置下拉动态拉取；category=system 自动生成 / user 用户填写） */
+/** 按钮动作插件元数据（供配置下拉与参数表单动态渲染） */
+export interface ButtonActionOption {
+  value: string
+  label: string
+  scope: string
+  params?: Array<{
+    name: string; label: string; type: string; required: boolean;
+    placeholder?: string; options?: Array<{ value: string; label: string }>
+  }>
+}
+
+/** 自定义按钮动作插件列表（供配置界面动态拉取） */
+export function listButtonActions() {
+  return request.get<ApiResult<ButtonActionOption[]>>('/sys/logicMenu/buttonActions')
+}
+
 export function listValueGenerators() {
   return request.get<ApiResult<Array<{ value: string; label: string; category: string }>>>('/sys/logicMenu/valueGenerators')
 }

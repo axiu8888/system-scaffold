@@ -45,6 +45,7 @@
           <a-button danger><DeleteOutlined /> {{ btn('batchDelete').label }}({{ selectedKeys.length }})</a-button>
         </a-popconfirm>
         <a-button v-if="btn('add').visible && btn('add').position !== 'left'" type="primary" @click="openAdd"><PlusOutlined /> {{ btn('add').label }}</a-button>
+        <a-button v-for="b in customButtons('toolbar')" :key="b.key" size="small" @click="runCustomAction(b.cfg)">{{ b.cfg.label }}</a-button>
       </div>
     </div>
 
@@ -67,6 +68,7 @@
             <a-popconfirm v-if="btn('delete').visible" title="确认删除？" @confirm="onDelete(record)">
               <a-button type="link" size="small" danger>{{ btn('delete').label }}</a-button>
             </a-popconfirm>
+            <a-button v-for="b in customButtons('row')" :key="b.key" type="link" size="small" @click="runCustomAction(b.cfg, record)">{{ b.cfg.label }}</a-button>
           </a-space>
         </template>
       </template>
@@ -205,10 +207,12 @@ const tableColumns = computed<TableColumnsType>(() => {
           : {}),
     })
   })
-  cols.push({ title: '操作', key: 'action', width: 110, fixed: 'right', sorter: false })
+  if (showActionColumn.value) {
+    cols.push({ title: '操作', key: 'action', width: 150, fixed: 'right', sorter: false })
+  }
   return cols
 })
-const tableWidth = computed(() => 56 + visibleColumns.value.reduce((n, c) => n + (c.width || 120), 0) + 110)
+const tableWidth = computed(() => 56 + visibleColumns.value.reduce((n, c) => n + (c.width || 120), 0) + (showActionColumn.value ? 150 : 0))
 // 新增/编辑表单字段与「列表是否显示」无关：基于全部列筛选「加入表单」的列。
 // 未配置任何可编辑列时，退回所有列（兼容旧配置）。
 const editableColumns = computed(() => {
@@ -317,15 +321,21 @@ function validateField(c: ColCfg, value: unknown): string {
 // 按钮配置：默认全显示，加载时用配置覆盖
 const DEFAULT_BTN: Record<string, string> = { query: '查询', reset: '重置', add: '新增', batchDelete: '批量删除', edit: '编辑', delete: '删除' }
 const buttonCfg = ref<Record<string, LogicButtonCfg>>({})
+// 是否显示「操作」列：关掉后整列（含表头与所有行内按钮）消失
+const showActionColumn = ref(true)
 function applyButtons(json?: string) {
   const cfg: Record<string, LogicButtonCfg> = {}
   for (const [k, label] of Object.entries(DEFAULT_BTN)) {
     cfg[k] = { visible: true, label }
   }
+  showActionColumn.value = true
   if (json) {
     try {
       const obj = JSON.parse(json)
+      if (typeof obj._showAction === 'boolean') showActionColumn.value = obj._showAction
       for (const k of Object.keys(DEFAULT_BTN)) if (obj[k]) Object.assign(cfg[k], obj[k])
+      // 保留自定义按钮（custom_*）
+      for (const k of Object.keys(obj)) if (k.startsWith('custom_')) cfg[k] = obj[k]
     } catch { /* ignore */ }
   }
   buttonCfg.value = cfg
@@ -333,6 +343,56 @@ function applyButtons(json?: string) {
 /** 取按钮配置（未加载时用默认值，避免首屏 undefined） */
 function btn(key: string): LogicButtonCfg {
   return buttonCfg.value[key] || { visible: true, label: DEFAULT_BTN[key] || key }
+}
+
+// ===== 自定义按钮（插件式）=====
+/** 按位置取可见的自定义按钮 */
+function customButtons(scope: 'toolbar' | 'row'): Array<{ key: string; cfg: LogicButtonCfg }> {
+  return Object.entries(buttonCfg.value)
+    .filter(([k, c]) => k.startsWith('custom_') && c.visible && (c.scope === scope || c.scope === 'both'))
+    .map(([key, cfg]) => ({ key, cfg }))
+}
+/** 模板占位符替换：{code}/{pk}/{字段名} */
+function fillTemplate(tpl: string, record?: Record<string, unknown>): string {
+  const pk = record?.[config.value.menu.pkColumn || 'id'] ?? ''
+  return tpl.replace(/\{(code|pk|[^}]+)\}/g, (_, key) => {
+    if (key === 'code') return code.value
+    if (key === 'pk') return String(pk ?? '')
+    return String(record?.[key] ?? '')
+  })
+}
+/** 执行自定义按钮动作 */
+async function runCustomAction(cfg: LogicButtonCfg, record?: Record<string, unknown>) {
+  const action = cfg.action
+  const params = cfg.params || {}
+  if (!action) { message.warning('该按钮未配置功能'); return }
+  try {
+    if (action === 'print') {
+      window.print()
+    } else if (action === 'link') {
+      const url = fillTemplate(String(params.url || ''), record)
+      if (!url) { message.warning('未配置链接地址'); return }
+      window.open(url, String(params.target || '_blank'))
+    } else if (action === 'reload') {
+      loadData()
+    } else if (action === 'request') {
+      const confirm = String(params.confirm || '')
+      if (confirm && !(await new Promise<boolean>((resolve) => {
+        // 用原生 confirm 避免异步弹窗依赖
+        resolve(window.confirm(confirm))
+      }))) return
+      const url = fillTemplate(String(params.url || ''), record)
+      const method = String(params.method || 'POST').toUpperCase()
+      const { default: http } = await import('@/utils/request')
+      await http({ url, method, data: method === 'GET' ? undefined : (record || {}) })
+      message.success('执行成功')
+      loadData()
+    } else {
+      message.warning('未知按钮功能：' + action)
+    }
+  } catch (e: unknown) {
+    message.error('执行失败：' + ((e as Error)?.message || '请检查配置'))
+  }
 }
 
 async function loadConfig() {

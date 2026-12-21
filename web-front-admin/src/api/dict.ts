@@ -15,6 +15,8 @@ export interface DictItem {
   itemValue?: string
   sortOrder?: number
   status?: number
+  /** 归属机构：空表示公共项（仅管理员可改），非空为本机构私有项 */
+  orgId?: string | null
 }
 
 /** 字典项查询结果：字典项列表 + 该字典的默认项信息 */
@@ -33,6 +35,11 @@ export interface DictOption {
 
 export function listDicts(params?: DictQuery) {
   return request.get<ApiResult>('/sys/dict/list', { params })
+}
+
+/** 当前用户是否可维护公共字典项（超管或系统管理员角色） */
+export function canManagePublicDict() {
+  return request.get<ApiResult<boolean>>('/sys/dict/canManagePublic')
 }
 
 export function createDict(data: Record<string, unknown>) {

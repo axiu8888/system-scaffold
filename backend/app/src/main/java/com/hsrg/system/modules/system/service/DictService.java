@@ -59,4 +59,7 @@ public interface DictService {
     void deleteItemBatch(List<String> ids);
 
     boolean dictItemCheck(String dictId, String itemValue, String id);
+
+    /** 当前用户是否可维护公共字典项（超管或 ROLE_ADMIN 角色），供前端控制只读 */
+    boolean canManagePublic();
 }

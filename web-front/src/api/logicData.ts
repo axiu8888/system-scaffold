@@ -4,7 +4,14 @@ export interface LogicButtonCfg {
   visible: boolean
   label: string
   position?: 'left' | 'right'
+  /** 自定义按钮：插件动作 key（对应后端 ButtonActionRegistry） */
+  action?: string
+  /** 自定义按钮：插件参数（按插件 params 定义填写） */
+  params?: Record<string, unknown>
+  /** 自定义按钮：放置位置 toolbar/row/both */
+  scope?: 'toolbar' | 'row' | 'both'
 }
+
 export type LogicButtons = Record<string, LogicButtonCfg>
 
 export interface LogicMenuItem {

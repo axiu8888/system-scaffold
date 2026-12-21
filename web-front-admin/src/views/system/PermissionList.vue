@@ -334,7 +334,7 @@ const COMPONENT_DOCS: Record<string, ComponentDoc> = {
   },
   'logic/LogicDataView': {
     short: '逻辑菜单通用页：配置生成的增删改查列表',
-    detail: '配置驱动的通用数据表格，无需写前端代码。选「逻辑菜单」类型时系统会自动锁定此组件，并显示数据配置向导（数据源表、列、搜索条件、按钮）；保存后即可得到一个完整的增删改查页面。普通菜单不要手选它。',
+    detail: '配置驱动的通用数据表格，无需写前端代码。选「逻辑菜单」类型时系统会自动锁定此组件，并显示数据配置向导（字段配置、查询与操作）；保存后即可得到一个完整的增删改查页面。普通菜单不要手选它。',
   },
   'system/Iframe': {
     short: '内嵌窗口：把外部网页嵌入系统内显示',
@@ -898,7 +898,8 @@ async function handleSave() {
     if (isLogicType(form.menuType) && logicData && menuId) {
       await saveLogicConfigByMenuId({
         menu: { menuId, code: logicData.code, pkColumn: logicData.pkColumn,
-                tableSchema: logicData.tableSchema, tableName: logicData.tableName },
+                tableSchema: logicData.tableSchema, tableName: logicData.tableName,
+                buttons: logicData.buttons },
         columns: logicData.columns, queries: logicData.queries,
       })
     }

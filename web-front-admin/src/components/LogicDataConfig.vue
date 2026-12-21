@@ -150,17 +150,17 @@
         <a-button type="dashed" size="small" class="cfg-add-bottom" @click="addColumn"><PlusOutlined /> 添加列</a-button>
       </a-tab-pane>
 
-      <a-tab-pane key="queries" tab="搜索条件">
-      <!-- 搜索条件 -->
+      <a-tab-pane key="queries" tab="查询与操作">
+      <!-- 查询与操作 -->
         <div class="cfg-toolbar">
-          <span class="dim">配置表格上方的搜索条件</span>
+          <span class="dim">配置列表上方的查询条件与操作按钮</span>
           <a-button type="dashed" size="small" @click="addQuery"><PlusOutlined /> 添加条件</a-button>
         </div>
-        <div v-if="!queries.length" class="empty-hint">还没有搜索条件</div>
+        <div v-if="!queries.length" class="empty-hint">还没有查询条件</div>
         <draggable v-model="queries" item-key="__uid" handle=".drag-handle" ghost-class="cfg-ghost" :animation="150">
           <template #item="{ element: q, index: i }">
             <div :key="q.__uid" class="cfg-row">
-              <span class="drag-handle" title="拖拽调整搜索条件顺序"><HolderOutlined /></span>
+              <span class="drag-handle" title="拖拽调整查询条件顺序"><HolderOutlined /></span>
               <a-select v-model:value="q.columnName" placeholder="字段" :options="fieldOptions" style="width: 160px" />
               <a-input v-model:value="q.label" placeholder="搜索标签" style="width: 130px" />
               <a-select v-model:value="q.widget" style="width: 110px">
@@ -183,8 +183,9 @@
           </template>
         </draggable>
 
-        <!-- 页面按钮配置 -->
-        <a-divider orientation="left" class="sec-divider">页面按钮</a-divider>
+        <!-- 工具栏按钮（表格上方） -->
+        <a-divider orientation="left" class="sec-divider">工具栏按钮（表格上方）</a-divider>
+        <div class="btn-group-hint">以下按钮显示在列表上方的工具栏</div>
         <div class="btn-cfg-row"><span class="btn-cfg-name">查询</span>
           <a-checkbox v-model:checked="buttonCfg.query.visible">显示</a-checkbox>
           <a-input v-model:value="buttonCfg.query.label" placeholder="按钮文本" style="width: 140px" />
@@ -205,14 +206,62 @@
           <a-checkbox v-model:checked="buttonCfg.batchDelete.visible">显示</a-checkbox>
           <a-input v-model:value="buttonCfg.batchDelete.label" placeholder="按钮文本" style="width: 140px" />
         </div>
-        <div class="btn-cfg-row"><span class="btn-cfg-name">编辑(行)</span>
+        <div v-for="cb in toolbarCustomBtns" :key="cb.key" class="custom-btn-card">
+          <div class="btn-cfg-row">
+            <span class="btn-cfg-name">自定义</span>
+            <a-input v-model:value="cb.cfg.label" placeholder="按钮文本" style="width: 130px" />
+            <a-select v-model:value="cb.cfg.action" placeholder="选择功能" style="width: 150px"
+              :options="buttonActionOptions" @change="onCustomActionChange(cb)" />
+            <a-checkbox v-model:checked="cb.cfg.visible">显示</a-checkbox>
+            <a-select v-model:value="cb.cfg.scope" style="width: 84px">
+              <a-select-option value="toolbar">工具栏</a-select-option>
+              <a-select-option value="row">行内</a-select-option>
+            </a-select>
+            <a-button type="text" size="small" danger @click="removeCustomButton(cb.key)"><DeleteOutlined /></a-button>
+          </div>
+          <div v-for="p in actionParams(cb.cfg.action)" :key="p.name" class="btn-cfg-row param-row">
+            <span class="btn-cfg-name">{{ p.label }}</span>
+            <a-select v-if="p.options" v-model:value="cb.cfg.params![p.name]" :options="p.options" style="width: 200px" allow-clear />
+            <a-input v-else v-model:value="cb.cfg.params![p.name]" :placeholder="p.placeholder" style="width: 240px" />
+          </div>
+        </div>
+        <a-button type="dashed" size="small" @click="addCustomButton('toolbar')"><PlusOutlined /> 添加工具栏按钮</a-button>
+
+        <!-- 行内按钮（每行操作列） -->
+        <a-divider orientation="left" class="sec-divider">行内按钮（每行操作列）</a-divider>
+        <div class="btn-group-hint">以下按钮显示在每一行的「操作」列；关闭操作列会隐藏整列</div>
+        <div class="btn-cfg-row">
+          <span class="btn-cfg-name">操作列</span>
+          <a-checkbox v-model:checked="showActionColumn">显示「操作」列</a-checkbox>
+        </div>
+        <div class="btn-cfg-row"><span class="btn-cfg-name">编辑</span>
           <a-checkbox v-model:checked="buttonCfg.edit.visible">显示</a-checkbox>
           <a-input v-model:value="buttonCfg.edit.label" placeholder="按钮文本" style="width: 140px" />
         </div>
-        <div class="btn-cfg-row"><span class="btn-cfg-name">删除(行)</span>
+        <div class="btn-cfg-row"><span class="btn-cfg-name">删除</span>
           <a-checkbox v-model:checked="buttonCfg.delete.visible">显示</a-checkbox>
           <a-input v-model:value="buttonCfg.delete.label" placeholder="按钮文本" style="width: 140px" />
         </div>
+        <div v-for="cb in rowCustomBtns" :key="cb.key" class="custom-btn-card">
+          <div class="btn-cfg-row">
+            <span class="btn-cfg-name">自定义</span>
+            <a-input v-model:value="cb.cfg.label" placeholder="按钮文本" style="width: 130px" />
+            <a-select v-model:value="cb.cfg.action" placeholder="选择功能" style="width: 150px"
+              :options="buttonActionOptions" @change="onCustomActionChange(cb)" />
+            <a-checkbox v-model:checked="cb.cfg.visible">显示</a-checkbox>
+            <a-select v-model:value="cb.cfg.scope" style="width: 84px">
+              <a-select-option value="toolbar">工具栏</a-select-option>
+              <a-select-option value="row">行内</a-select-option>
+            </a-select>
+            <a-button type="text" size="small" danger @click="removeCustomButton(cb.key)"><DeleteOutlined /></a-button>
+          </div>
+          <div v-for="p in actionParams(cb.cfg.action)" :key="p.name" class="btn-cfg-row param-row">
+            <span class="btn-cfg-name">{{ p.label }}</span>
+            <a-select v-if="p.options" v-model:value="cb.cfg.params![p.name]" :options="p.options" style="width: 200px" allow-clear />
+            <a-input v-else v-model:value="cb.cfg.params![p.name]" :placeholder="p.placeholder" style="width: 240px" />
+          </div>
+        </div>
+        <a-button type="dashed" size="small" @click="addCustomButton('row')"><PlusOutlined /> 添加行内按钮</a-button>
       </a-tab-pane>
 
     </a-tabs>
@@ -220,12 +269,12 @@
 </template>
 
 <script setup lang="ts">
-import { reactive, ref, watch } from 'vue'
+import { computed, reactive, ref, watch } from 'vue'
 import { message } from 'ant-design-vue'
 import draggable from 'vuedraggable'
 import { PlusOutlined, DeleteOutlined, HolderOutlined, UpOutlined, DownOutlined, SettingOutlined, LinkOutlined, BgColorsOutlined } from '@ant-design/icons-vue'
 import {
-  getLogicConfigByMenuId, listValueGenerators,
+  getLogicConfigByMenuId, listValueGenerators, listButtonActions,
   type LogicMenuColumn, type LogicMenuQuery,
 } from '@/api/logicMenu'
 import { listSchemas, listTables, getTableDetail } from '@/api/dyntable'
@@ -241,7 +290,7 @@ interface DataConfig {
   queries: LogicMenuQuery[]
   buttons?: string
 }
-// 显示列/搜索条件在前端拖拽排序需要稳定 key，附加临时 __uid（提交时剔除）
+// 显示列/查询条件在前端需要稳定 key，附加临时 __uid（提交时剔除）
 type ColumnRow = LogicMenuColumn & { __uid?: string }
 type QueryRow = LogicMenuQuery & { __uid?: string }
 let rowUidSeq = 0
@@ -260,8 +309,11 @@ const config = reactive<DataConfig>({ code: '', pkColumn: 'id', tableSchema: '',
 const columns = reactive<ColumnRow[]>([])
 const queries = reactive<QueryRow[]>([])
 
-// 页面按钮配置：查询/重置/新增/批量删除的显示、文本；新增可设位置
-interface BtnCfg { visible: boolean; label: string; position?: 'left' | 'right' }
+// 页面按钮配置：内置按钮 + 自定义插件按钮
+interface BtnCfg {
+  visible: boolean; label: string; position?: 'left' | 'right'
+  action?: string; params?: Record<string, unknown>; scope?: 'toolbar' | 'row' | 'both'
+}
 function defaultButtons(): Record<string, BtnCfg> {
   return {
     query: { visible: true, label: '查询' },
@@ -273,17 +325,61 @@ function defaultButtons(): Record<string, BtnCfg> {
   }
 }
 const buttonCfg = reactive<Record<string, BtnCfg>>(defaultButtons())
+interface CustomBtn { key: string; cfg: BtnCfg }
+const customButtons = ref<CustomBtn[]>([])
+/** 是否显示「操作」列（含表头与所有行内按钮），关掉后整列消失 */
+const showActionColumn = ref(true)
+
+// 按钮动作插件元数据（后端注册表动态拉取）
+const buttonActionOptions = ref<Array<{ value: string; label: string; scope: string; params?: Array<{ name: string; label: string; type: string; required: boolean; placeholder?: string; options?: Array<{ value: string; label: string }> }> }>>([])
+function actionParams(action?: string) { return buttonActionOptions.value.find((o) => o.value === action)?.params || [] }
+function onCustomActionChange(cb: CustomBtn) {
+  const opt = buttonActionOptions.value.find((o) => o.value === cb.cfg.action)
+  if (!opt) return
+  if (!cb.cfg.label || cb.cfg.label.startsWith('自定义')) cb.cfg.label = opt.label
+  cb.cfg.scope = (opt.scope === 'both' ? 'toolbar' : opt.scope) as BtnCfg['scope']
+  cb.cfg.params = {}
+}
+async function loadButtonActions() {
+  try {
+    const { data } = await listButtonActions()
+    buttonActionOptions.value = data.result ?? data.data ?? []
+  } catch { buttonActionOptions.value = [] }
+}
+function addCustomButton(scope: 'toolbar' | 'row' = 'toolbar') {
+  const key = 'custom_' + Date.now().toString(36) + Math.floor(Math.random() * 1e6).toString(36)
+  customButtons.value.push({ key, cfg: { visible: true, label: '自定义按钮', action: '', scope, params: {} } })
+}
+function removeCustomButton(key: string) {
+  customButtons.value = customButtons.value.filter((b) => b.key !== key)
+}
+// 自定义按钮按位置分组显示（scope=row 归行内，其余归工具栏）
+const toolbarCustomBtns = computed(() => customButtons.value.filter((b) => b.cfg.scope !== 'row'))
+const rowCustomBtns = computed(() => customButtons.value.filter((b) => b.cfg.scope === 'row'))
+
 function loadButtons(json?: string) {
   Object.assign(buttonCfg, defaultButtons())
+  customButtons.value = []
+  showActionColumn.value = true
   if (!json) return
   try {
     const obj = JSON.parse(json)
+    if (typeof obj._showAction === 'boolean') showActionColumn.value = obj._showAction
     for (const k of Object.keys(defaultButtons())) {
       if (obj[k]) Object.assign(buttonCfg[k], obj[k])
     }
+    for (const k of Object.keys(obj)) {
+      if (k.startsWith('custom_')) {
+        customButtons.value.push({ key: k, cfg: { visible: true, label: '', scope: 'toolbar', params: {}, ...obj[k] } })
+      }
+    }
   } catch { /* ignore */ }
 }
-function serializeButtons(): string { return JSON.stringify(buttonCfg) }
+function serializeButtons(): string {
+  const all: Record<string, unknown> = { ...buttonCfg, _showAction: showActionColumn.value }
+  customButtons.value.forEach((b) => { all[b.key] = b.cfg })
+  return JSON.stringify(all)
+}
 
 const activeTab = ref('fields')
 const schemaOptions = ref<{ label: string; value: string }[]>([])
@@ -495,6 +591,7 @@ async function loadMeta() {
     dictOptions.value = (dres.records ?? []).map((x) => ({ label: x.dictName, value: x.dictCode }))
     const vgList = (vg.result ?? vg.data) as Array<{ value: string; label: string; category?: string }> | undefined
     if (vgList?.length) valueGenerateOptions.value = vgList
+    loadButtonActions()
     // 为每个字典拉取选项，供「值来源=字典」时的默认值下拉使用
     await Promise.all(dictOptions.value.map(async (d) => {
       try {
@@ -700,6 +797,9 @@ defineExpose({ loadByMenuId, getData })
 .cfg-form-label { font-size: 12px; color: var(--app-muted); font-weight: 600; }
 .btn-cfg-row { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
 .btn-cfg-name { width: 70px; color: var(--app-ink); font-weight: 600; }
+.btn-group-hint { font-size: 12px; color: var(--app-muted); margin: -4px 0 8px; }
+.custom-btn-card { border: 1px dashed var(--app-line); border-radius: 6px; padding: 8px 10px; margin-bottom: 8px; }
+.param-row { padding-left: 8px; }
 .style-config { flex-wrap: wrap; }
 .style-map-editor { width: 100%; padding: 8px; border: 1px dashed var(--app-line); border-radius: 6px; margin-top: 6px; }
 .style-map-head, .style-map-row { display: grid; grid-template-columns: 1fr 1.3fr 120px 32px; gap: 8px; align-items: center; }

@@ -98,12 +98,16 @@
             <template v-if="column.key === 'index'">
               {{ (itemPagination.current - 1) * itemPagination.pageSize + index + 1 }}
             </template>
+            <template v-else-if="column.key === 'scope'">
+              <a-tag :color="record.orgId ? 'blue' : 'default'">{{ record.orgId ? '私有' : '公共' }}</a-tag>
+            </template>
             <template v-else-if="column.key === 'status'">
               <a-switch
                 :checked="record.status !== 0"
                 checked-children="启用"
                 un-checked-children="停用"
                 size="small"
+                :disabled="isReadOnly(record)"
                 @click.stop
                 @change="(checked: boolean) => toggleItemStatus(record, checked)"
               />
@@ -113,12 +117,13 @@
               <a v-else-if="canSetDefault && record.status === 1" @click="setDefaultItem(record)">设为默认</a>
             </template>
             <template v-else-if="column.key === 'action'">
-              <a-space>
+              <a-space v-if="!isReadOnly(record)">
                 <a @click="openItemModal(record)">编辑</a>
                 <a-popconfirm title="确认删除该项？" @confirm="removeItem(record.id)">
                   <a class="danger">删除</a>
                 </a-popconfirm>
               </a-space>
+              <span v-else class="dim">只读</span>
             </template>
           </template>
         </a-table>
@@ -195,6 +200,14 @@
               <a-input-number v-model:value="itemForm.sortOrder" style="width: 100%" />
             </a-form-item>
           </a-col>
+          <a-col v-if="canManagePublic" :span="24">
+            <a-form-item label="归属">
+              <a-radio-group v-model:value="itemForm.orgId">
+                <a-radio :value="null">公共（所有机构可见）</a-radio>
+                <a-radio :value="currentOrgId">私有（仅本机构）</a-radio>
+              </a-radio-group>
+            </a-form-item>
+          </a-col>
           <a-col :span="24">
             <a-form-item label="状态" name="status">
               <a-radio-group v-model:value="itemForm.status">
@@ -228,6 +241,7 @@ import {
   changeItemStatus,
   getDictItems,
   setDictDefault,
+  canManagePublicDict,
 } from '@/api/dict'
 import { useUserStore } from '@/stores/user'
 
@@ -249,6 +263,8 @@ interface ItemRow {
   itemValue?: string
   sortOrder?: number
   status?: number
+  /** 归属机构：空=公共项（仅管理员可改），非空=本机构私有项 */
+  orgId?: string | null
 }
 
 const { scrollY } = useTableScrollY()
@@ -262,6 +278,14 @@ const defaultItemOptions = ref<{ label: string; value: string }[]>([])
 const userStore = useUserStore()
 /** 「设置默认项」按钮权限 */
 const canSetDefault = computed(() => userStore.hasAuth('sys:dict:default'))
+/** 当前用户是否可维护公共字典项（超管或系统管理员角色） */
+const canManagePublic = ref(false)
+/** 当前用户机构ID（管理员新增私有项时用） */
+const currentOrgId = computed(() => String(userStore.userInfo?.orgId || ''))
+/** 公共项且非管理员 → 只读 */
+function isReadOnly(row: ItemRow): boolean {
+  return !row.orgId && !canManagePublic.value
+}
 
 const dictVisible = ref(false)
 const itemVisible = ref(false)
@@ -298,6 +322,7 @@ const itemColumns: TableColumnsType = [
   { title: '序号', key: 'index', width: 64, align: 'center' },
   { title: '文本', dataIndex: 'itemText', key: 'itemText' },
   { title: '值', dataIndex: 'itemValue', key: 'itemValue' },
+  { title: '归属', key: 'scope', width: 90, align: 'center' },
   { title: '默认', key: 'default', width: 96, align: 'center' },
   { title: '排序', dataIndex: 'sortOrder', key: 'sortOrder', width: 80 },
   { title: '状态', key: 'status', width: 88, align: 'center' },
@@ -486,7 +511,7 @@ async function removeDict(id?: string) {
 function openItemModal(record?: ItemRow) {
   Object.assign(
     itemForm,
-    { id: undefined, itemText: '', itemValue: '', sortOrder: 0, status: 1, dictId: currentDict.value?.id },
+    { id: undefined, itemText: '', itemValue: '', sortOrder: 0, status: 1, orgId: null, dictId: currentDict.value?.id },
     record || {},
   )
   itemVisible.value = true
@@ -525,7 +550,19 @@ async function removeItem(id?: string) {
   syncCurrentDict()
 }
 
-onMounted(loadDicts)
+async function loadCanManagePublic() {
+  try {
+    const { data } = await canManagePublicDict()
+    canManagePublic.value = (data.result ?? data.data) === true
+  } catch {
+    canManagePublic.value = false
+  }
+}
+
+onMounted(() => {
+  loadDicts()
+  loadCanManagePublic()
+})
 </script>
 
 <style scoped>
