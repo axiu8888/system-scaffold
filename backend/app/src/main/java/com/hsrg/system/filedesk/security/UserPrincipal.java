@@ -9,6 +9,9 @@ import java.util.Collection;
 import java.util.List;
 import java.util.stream.Collectors;
 
+/**
+ * 网盘用户主体：封装当前登录用户的账号与权限集合。
+ */
 public class UserPrincipal implements UserDetails {
 
     private final String username;

@@ -8,6 +8,9 @@ import org.springframework.security.web.firewall.StrictHttpFirewall;
 
 import java.util.List;
 
+/**
+ * WebDAV 配置：注册 WebDAV  Servlet 与相关参数。
+ */
 @Configuration
 public class WebDavConfig {
 

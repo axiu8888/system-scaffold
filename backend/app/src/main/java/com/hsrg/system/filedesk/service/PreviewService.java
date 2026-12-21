@@ -28,6 +28,9 @@ import java.nio.file.Path;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 
+/**
+ * 预览业务服务：图片、音频、视频、Office、PDF、文本等格式的预览数据组装。
+ */
 @Service
 @Slf4j
 public class PreviewService {

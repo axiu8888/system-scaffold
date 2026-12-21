@@ -8,8 +8,11 @@ import lombok.Data;
 
 import java.time.Instant;
 
+/**
+ * 链式分享实体：对应一个链式分享密钥及其指向的文件。
+ */
 @Entity
-@Table(name = "hs_file_chain")
+@Table(name = "fs_file_chain")
 @Data
 public class FileChain {
 

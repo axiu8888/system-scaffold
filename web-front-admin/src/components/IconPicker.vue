@@ -159,8 +159,8 @@ function iconSrc(fileId: string) { return `/api/preview/icon/${encodeURIComponen
 async function loadUploaded() {
   uploadedLoading.value = true
   try {
-    const { data } = await http.get<{ code: number; data: IconFile[] }>('/disk/icon/list')
-    uploadedFiles.value = data.data ?? []
+    const { data } = await http.get<{ result: IconFile[] }>('/disk/icon/list')
+    uploadedFiles.value = data.result ?? []
   } catch (e: unknown) {
     uploadedFiles.value = []
     message.error('加载已上传图片失败：' + ((e as Error)?.message || '请确认后端已重启'))
@@ -196,8 +196,8 @@ async function handleUpload(option: UploadRequestOption) {
   try {
     const form = new FormData()
     form.append('file', file)
-    const { data } = await http.post<{ code: number; data: { fileId: string }; message: string }>('/disk/icon/upload', form)
-    const fileId = data.data?.fileId
+    const { data } = await http.post<{ result: { fileId: string }; message?: string }>('/disk/icon/upload', form)
+    const fileId = data.result?.fileId
     if (!fileId) throw new Error(data.message || '上传失败')
     emit('update:modelValue', `filedesk:${fileId}`)
     message.success('上传成功')

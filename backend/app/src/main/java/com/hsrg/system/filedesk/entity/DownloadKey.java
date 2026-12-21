@@ -8,8 +8,11 @@ import lombok.Data;
 
 import java.time.Instant;
 
+/**
+ * 下载密钥实体：对应一个可公开访问的文件下载凭据。
+ */
 @Entity
-@Table(name = "hs_download_key")
+@Table(name = "fs_download_key")
 @Data
 public class DownloadKey {
 

@@ -7,6 +7,9 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import java.util.List;
 import java.util.Optional;
 
+/**
+ * 文件节点的数据访问接口。
+ */
 public interface FileNodeRepository extends JpaRepository<FileNode, String> {
     List<FileNode> findByFileParentFolderOrderByFileNameAsc(String parentId);
     List<FileNode> findByFileParentFolderOrderByFileNameAsc(String parentId, Pageable pageable);

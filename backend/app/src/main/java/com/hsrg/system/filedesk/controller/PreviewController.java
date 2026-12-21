@@ -1,7 +1,8 @@
 package com.hsrg.system.filedesk.controller;
 
 import com.hsrg.spring.aop.log.HttpLoggingIgnore;
-import com.hsrg.system.filedesk.common.ApiResponse;
+import com.hsrg.spring.aop.web.AopWebPointCut;
+import com.hsrg.system.common.result.R;
 import com.hsrg.system.filedesk.dto.FileDtos;
 import com.hsrg.system.filedesk.entity.FileNode;
 import com.hsrg.system.filedesk.service.FileService;
@@ -15,6 +16,10 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.method.annotation.StreamingResponseBody;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
+import io.swagger.v3.oas.annotations.tags.Tag;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -24,6 +29,13 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.Locale;
 
+/**
+ * 文件预览：图片、音频、视频、Office、PDF、文本等多种格式的预览与转码状态查询。
+ * 注意：resource/icon 等为公开接口（SecurityConfig 已放行），供 <img> 等匿名渲染。
+ */
+@Tag(name = "文件管理-预览", description = "各类文件的预览、缩略图与转码状态查询")
+@SecurityRequirement(name = "Authorization")
+@AopWebPointCut
 @RestController
 @RequestMapping("/preview")
 public class PreviewController {
@@ -38,42 +50,50 @@ public class PreviewController {
         this.storageService = storageService;
     }
 
+    @Operation(summary = "图片预览列表")
     @GetMapping("/pictures")
-    public ApiResponse<FileDtos.PictureViewList> pictures(@RequestParam String fileId) {
-        return ApiResponse.ok(previewService.pictures(fileId));
+    public R<FileDtos.PictureViewList> pictures(@RequestParam String fileId) {
+        return R.ok(previewService.pictures(fileId));
     }
 
+    @Operation(summary = "音频预览列表")
     @GetMapping("/audios")
-    public ApiResponse<List<FileDtos.AudioInfo>> audios(@RequestParam String folderId) {
-        return ApiResponse.ok(previewService.audios(folderId));
+    public R<List<FileDtos.AudioInfo>> audios(@RequestParam String folderId) {
+        return R.ok(previewService.audios(folderId));
     }
 
+    @Operation(summary = "视频信息")
     @GetMapping("/video")
-    public ApiResponse<FileDtos.VideoInfo> video(@RequestParam String fileId) {
-        return ApiResponse.ok(previewService.video(fileId));
+    public R<FileDtos.VideoInfo> video(@RequestParam String fileId) {
+        return R.ok(previewService.video(fileId));
     }
 
+    @Operation(summary = "视频预览列表")
     @GetMapping("/videos")
-    public ApiResponse<FileDtos.VideoViewList> videos(@RequestParam String fileId) {
-        return ApiResponse.ok(previewService.videos(fileId));
+    public R<FileDtos.VideoViewList> videos(@RequestParam String fileId) {
+        return R.ok(previewService.videos(fileId));
     }
 
+    @Operation(summary = "同目录文件列表")
     @GetMapping("/siblings")
-    public ApiResponse<FileDtos.SiblingViewList> siblings(@RequestParam String fileId) {
-        return ApiResponse.ok(previewService.siblings(fileId));
+    public R<FileDtos.SiblingViewList> siblings(@RequestParam String fileId) {
+        return R.ok(previewService.siblings(fileId));
     }
 
+    @Operation(summary = "Excel 预览")
     @GetMapping("/excel")
-    public ApiResponse<FileDtos.ExcelPreview> excel(@RequestParam String fileId) {
-        return ApiResponse.ok(previewService.excelPreview(fileId));
+    public R<FileDtos.ExcelPreview> excel(@RequestParam String fileId) {
+        return R.ok(previewService.excelPreview(fileId));
     }
 
+    @Operation(summary = "PPT 预览")
     @GetMapping("/ppt")
-    public ApiResponse<FileDtos.PptPreview> ppt(@RequestParam String fileId) {
-        return ApiResponse.ok(previewService.pptPreview(fileId));
+    public R<FileDtos.PptPreview> ppt(@RequestParam String fileId) {
+        return R.ok(previewService.pptPreview(fileId));
     }
 
     @HttpLoggingIgnore
+    @Operation(summary = "缩略图（公开）")
     @GetMapping("/thumb/{fileId}")
     public ResponseEntity<byte[]> thumb(@PathVariable String fileId) {
         byte[] jpeg = previewService.thumbnailJpeg(fileId);
@@ -84,6 +104,7 @@ public class PreviewController {
     }
 
     @HttpLoggingIgnore
+    @Operation(summary = "PPT 单页图片（公开）")
     @GetMapping("/ppt-slide/{fileId}/{index}")
     public ResponseEntity<byte[]> pptSlide(@PathVariable String fileId, @PathVariable int index) {
         byte[] png = previewService.pptSlidePng(fileId, index);
@@ -93,12 +114,14 @@ public class PreviewController {
                 .body(png);
     }
 
+    @Operation(summary = "转码状态查询")
     @GetMapping("/transcode-status")
-    public ApiResponse<String> transcode(@RequestParam String fileId) {
-        return ApiResponse.ok(previewService.transcodeStatus(fileId));
+    public R<String> transcode(@RequestParam String fileId) {
+        return R.ok(previewService.transcodeStatus(fileId));
     }
 
     @HttpLoggingIgnore
+    @Operation(summary = "文件原始内容（公开）")
     @GetMapping("/resource/{fileId}")
     public ResponseEntity<StreamingResponseBody> resource(@PathVariable String fileId,
                                                           HttpServletRequest request) throws IOException {
@@ -179,6 +202,7 @@ public class PreviewController {
      * 菜单图标专用预览：fileId 为随机 UUID，仅校验文件存在，供 <img> 匿名/跨域渲染。
      */
     @HttpLoggingIgnore
+    @Operation(summary = "菜单图标预览（公开）")
     @GetMapping("/icon/{fileId}")
     public ResponseEntity<StreamingResponseBody> icon(@PathVariable String fileId) throws IOException {
         // 图标供 <img> 匿名渲染：只按 fileId 取文件，不校验登录/机构（fileId 随机 UUID 不可枚举）
@@ -200,6 +224,7 @@ public class PreviewController {
                 .body(body);
     }
 
+    @Operation(summary = "文本转 PDF 预览")
     @GetMapping({"/txt-pdf/{fileId}", "/txt-pdf/{fileId}/{fileName}"})
     public ResponseEntity<StreamingResponseBody> txtPdf(
             @PathVariable String fileId,
@@ -213,6 +238,7 @@ public class PreviewController {
                 .body(body);
     }
 
+    @Operation(summary = "PDF 预览")
     @GetMapping({"/pdf/{fileId}", "/pdf/{fileId}/{fileName}"})
     public ResponseEntity<StreamingResponseBody> pdf(
             @PathVariable String fileId,
@@ -226,6 +252,7 @@ public class PreviewController {
                 .body(body);
     }
 
+    @Operation(summary = "Office 转 PDF 预览")
     @GetMapping({"/office-pdf/{fileId}", "/office-pdf/{fileId}/{fileName}"})
     public ResponseEntity<StreamingResponseBody> officePdf(
             @PathVariable String fileId,

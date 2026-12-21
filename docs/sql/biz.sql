@@ -1,18 +1,18 @@
 /*
  Navicat Premium Data Transfer
 
- Source Server         : 127.0.0.1
+ Source Server         : pg__192.168.1.92
  Source Server Type    : PostgreSQL
- Source Server Version : 170011 (170011)
- Source Host           : 127.0.0.1:5432
+ Source Server Version : 150003 (150003)
+ Source Host           : 192.168.1.92:55432
  Source Catalog        : scaffold
  Source Schema         : biz
 
  Target Server Type    : PostgreSQL
- Target Server Version : 170011 (170011)
+ Target Server Version : 150003 (150003)
  File Encoding         : 65001
 
- Date: 20/12/2026 20:53:56
+ Date: 21/12/2026 12:14:39
 */
 
 

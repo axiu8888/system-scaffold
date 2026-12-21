@@ -12,6 +12,9 @@ import java.security.MessageDigest;
 import java.util.HexFormat;
 import java.util.Map;
 
+/**
+ * 网盘系统信息服务：运行环境、健康检查与公告管理。
+ */
 @Service
 @Slf4j
 public class SystemService {

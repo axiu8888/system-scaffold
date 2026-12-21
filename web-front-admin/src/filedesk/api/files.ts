@@ -1,4 +1,4 @@
-import http, { getArrayBuffer, handleSessionExpired, type ApiResponse } from './http'
+import http, { getArrayBuffer, handleSessionExpired, type R } from './http'
 import { paths } from './paths'
 import { saveBlob, assertDownloadBlob } from '@/filedesk/utils/saveBlob'
 import { downloadUrl } from './urls'
@@ -39,15 +39,15 @@ export interface FolderView {
 }
 
 export async function getFolderView(fid = 'root') {
-  const { data } = await http.get<ApiResponse<FolderView>>(paths.folders.view, { params: { fid } })
-  return data.data
+  const { data } = await http.get<R<FolderView>>(paths.folders.view, { params: { fid } })
+  return data.result
 }
 
 export async function getRemaining(fid: string, folderOffset: number, fileOffset: number) {
-  const { data } = await http.get<ApiResponse<{ folderList: Folder[]; fileList: FileNode[] }>>(paths.folders.remaining, {
+  const { data } = await http.get<R<{ folderList: Folder[]; fileList: FileNode[] }>>(paths.folders.remaining, {
     params: { fid, folderOffset, fileOffset },
   })
-  return data.data
+  return data.result
 }
 
 export async function createFolder(
@@ -56,13 +56,13 @@ export async function createFolder(
   constraint = 0,
   getOrCreate = false,
 ) {
-  const { data } = await http.post<ApiResponse<Folder>>(paths.folders.create, {
+  const { data } = await http.post<R<Folder>>(paths.folders.create, {
     parentId,
     folderName,
     constraint,
     getOrCreate,
   })
-  return data.data
+  return data.result
 }
 
 export async function renameFolder(folderId: string, newName: string, constraint?: number) {
@@ -74,25 +74,25 @@ export async function deleteFolder(folderId: string) {
 }
 
 export async function countFolder(folderId: string) {
-  const { data } = await http.get<ApiResponse<{ folderCount: number; fileCount: number; totalSize: string }>>(
+  const { data } = await http.get<R<{ folderCount: number; fileCount: number; totalSize: string }>>(
     paths.folders.count(folderId),
   )
-  return data.data
+  return data.result
 }
 
 export async function searchAll(keyword: string) {
-  const { data } = await http.get<ApiResponse<{ folders: Folder[]; files: FileNode[] }>>(paths.folders.search, {
+  const { data } = await http.get<R<{ folders: Folder[]; files: FileNode[] }>>(paths.folders.search, {
     params: { keyword },
   })
-  return data.data
+  return data.result
 }
 
 export async function checkUpload(folderId: string, fileNames: string[]) {
-  const { data } = await http.post<ApiResponse<{ ok: boolean; overlaps: string[]; uploadKey: string }>>(
+  const { data } = await http.post<R<{ ok: boolean; overlaps: string[]; uploadKey: string }>>(
     paths.files.checkUpload,
     { folderId, fileNames },
   )
-  return data.data
+  return data.result
 }
 
 export async function uploadFile(folderId: string, file: File, uploadKey: string, overwrite = false, onProgress?: (p: number) => void) {
@@ -103,12 +103,12 @@ export async function uploadFile(folderId: string, file: File, uploadKey: string
   form.append('folderId', folderId)
   form.append('uploadKey', uploadKey)
   form.append('overwrite', String(overwrite))
-  const { data } = await http.post<ApiResponse<FileNode>>(paths.files.upload, form, {
+  const { data } = await http.post<R<FileNode>>(paths.files.upload, form, {
     onUploadProgress: (e) => {
       if (e.total && onProgress) onProgress(Math.round((e.loaded / e.total) * 100))
     },
   })
-  return data.data
+  return data.result
 }
 
 export async function renameFile(fileId: string, newName: string) {
@@ -116,8 +116,8 @@ export async function renameFile(fileId: string, newName: string) {
 }
 
 export async function saveTextContent(fileId: string, content: string) {
-  const { data } = await http.put<ApiResponse<FileNode>>(paths.files.content(fileId), { content })
-  return data.data
+  const { data } = await http.put<R<FileNode>>(paths.files.content(fileId), { content })
+  return data.result
 }
 
 export async function deleteFile(fileId: string) {
@@ -192,11 +192,11 @@ function parseContentDispositionFileName(header: unknown): string {
 }
 
 export async function confirmMove(targetFolderId: string, fileIds: string[], folderIds: string[]) {
-  const { data } = await http.post<ApiResponse<{ conflictFiles: string[]; conflictFolders: string[] }>>(
+  const { data } = await http.post<R<{ conflictFiles: string[]; conflictFolders: string[] }>>(
     paths.files.confirmMove,
     { targetFolderId, fileIds, folderIds, copy: false },
   )
-  return data.data
+  return data.result
 }
 
 export async function moveItems(payload: {
@@ -210,28 +210,28 @@ export async function moveItems(payload: {
 }
 
 export async function createChain(fileId: string) {
-  const { data } = await http.post<ApiResponse<{ chainKey: string }>>(paths.links.chain, { fileId })
-  return data.data.chainKey
+  const { data } = await http.post<R<{ chainKey: string }>>(paths.links.chain, { fileId })
+  return data.result.chainKey
 }
 
 export async function createDownloadKey(fileId: string) {
-  const { data } = await http.post<ApiResponse<{ downloadKey: string }>>(paths.links.downloadKey, { fileId })
-  return data.data.downloadKey
+  const { data } = await http.post<R<{ downloadKey: string }>>(paths.links.downloadKey, { fileId })
+  return data.result.downloadKey
 }
 
 export async function getNotice() {
-  const { data } = await http.get<ApiResponse<string>>(paths.system.notice)
-  return data.data
+  const { data } = await http.get<R<string>>(paths.system.notice)
+  return data.result
 }
 
 export async function getOs() {
-  const { data } = await http.get<ApiResponse<string>>(paths.system.os)
-  return data.data
+  const { data } = await http.get<R<string>>(paths.system.os)
+  return data.result
 }
 
 export async function getPictures(fileId: string) {
   const { data } = await http.get<
-    ApiResponse<{
+    R<{
       pictureViewList: {
         fileId: string
         fileName: string
@@ -242,66 +242,66 @@ export async function getPictures(fileId: string) {
       index: number
     }>
   >(paths.preview.pictures, { params: { fileId } })
-  return data.data
+  return data.result
 }
 
 export async function getAudios(folderId: string) {
   const { data } = await http.get<
-    ApiResponse<
+    R<
       { fileId: string; fileName: string; url: string; fileCreationDate?: string; fileSize?: string }[]
     >
   >(paths.preview.audios, {
     params: { folderId },
   })
-  return data.data
+  return data.result
 }
 
 export async function getVideo(fileId: string) {
-  const { data } = await http.get<ApiResponse<{ fileId: string; fileName: string; needTranscode: boolean }>>(paths.preview.video, {
+  const { data } = await http.get<R<{ fileId: string; fileName: string; needTranscode: boolean }>>(paths.preview.video, {
     params: { fileId },
   })
-  return data.data
+  return data.result
 }
 
 export async function getVideos(fileId: string) {
   const { data } = await http.get<
-    ApiResponse<{
+    R<{
       videoViewList: { fileId: string; fileName: string; fileCreationDate?: string; fileSize?: string }[]
       index: number
     }>
   >(paths.preview.videos, { params: { fileId } })
-  return data.data
+  return data.result
 }
 
 export async function getSiblings(fileId: string) {
   const { data } = await http.get<
-    ApiResponse<{
+    R<{
       items: { fileId: string; fileName: string; fileCreationDate?: string; fileSize?: string }[]
       index: number
       category: string
     }>
   >(paths.preview.siblings, { params: { fileId } })
-  return data.data
+  return data.result
 }
 
 export async function getExcel(fileId: string) {
   const { data } = await http.get<
-    ApiResponse<{ fileName: string; sheets: { name: string; rows: string[][]; truncated: boolean }[] }>
+    R<{ fileName: string; sheets: { name: string; rows: string[][]; truncated: boolean }[] }>
   >(paths.preview.excel, { params: { fileId } })
-  return data.data
+  return data.result
 }
 
 export async function getPpt(fileId: string) {
-  const { data } = await http.get<ApiResponse<{ fileName: string; slides: { index: number; title: string }[] }>>(
+  const { data } = await http.get<R<{ fileName: string; slides: { index: number; title: string }[] }>>(
     paths.preview.ppt,
     { params: { fileId } },
   )
-  return data.data
+  return data.result
 }
 
 export async function getTranscodeStatus(fileId: string) {
-  const { data } = await http.get<ApiResponse<string>>(paths.preview.transcodeStatus, { params: { fileId } })
-  return data.data
+  const { data } = await http.get<R<string>>(paths.preview.transcodeStatus, { params: { fileId } })
+  return data.result
 }
 
 export async function fetchPreviewResource(fileId: string) {

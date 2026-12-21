@@ -5,10 +5,13 @@ import router from '@/router'
 import { API_PREFIX } from './prefix'
 import { isAuthFailed, renewSession } from '@/utils/session'
 
-export interface ApiResponse<T> {
+/** 与主系统 R 一致的响应结构：success=true 且 code=200 为成功，数据在 result */
+export interface R<T> {
+  success: boolean
   code: number
   message: string
-  data: T
+  result: T
+  timestamp?: number
 }
 
 const http = axios.create({
@@ -52,7 +55,8 @@ http.interceptors.response.use(
       return res
     }
     const data = res.data
-    if (data && typeof data === 'object' && 'code' in data && data.code !== 0) {
+    // R 约定：success=true 且 code=200 为成功；其余按业务失败处理
+    if (data && typeof data === 'object' && 'success' in data && (!data.success || data.code !== 200)) {
       const config = res.config as RetryableConfig
       // accessToken 失效：先用 refreshToken 续期，成功就重放原请求
       if (canRenew(config) && !config.__renewed && (await renewSession())) {

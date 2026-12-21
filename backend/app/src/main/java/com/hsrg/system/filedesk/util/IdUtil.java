@@ -1,11 +1,13 @@
 package com.hsrg.system.filedesk.util;
 
-import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
+import com.hsrg.core.DateFmtter;
+
 import java.util.UUID;
 
+/**
+ * ID 生成工具：基于 UUID 生成无横线随机 ID。
+ */
 public final class IdUtil {
-    private static final DateTimeFormatter FMT = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
 
     private IdUtil() {}
 
@@ -14,6 +16,6 @@ public final class IdUtil {
     }
 
     public static String now() {
-        return LocalDateTime.now().format(FMT);
+        return DateFmtter.fmtNow("yyyy-MM-dd HH:mm:ss");
     }
 }

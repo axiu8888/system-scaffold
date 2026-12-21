@@ -12,6 +12,9 @@ import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.util.UUID;
 
+/**
+ * 存储服务：负责文件块（block）的写入、解析与删除，屏蔽底层磁盘路径。
+ */
 @Component
 public class StorageService {
 

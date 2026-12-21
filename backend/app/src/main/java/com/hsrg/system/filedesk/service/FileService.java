@@ -34,6 +34,9 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 
+/**
+ * 文件业务服务：上传、重命名、删除、移动/复制、下载、打包与搜索。
+ */
 @Service
 @Slf4j
 public class FileService {

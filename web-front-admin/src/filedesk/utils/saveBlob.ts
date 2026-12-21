@@ -59,12 +59,10 @@ export async function assertDownloadBlob(blob: Blob): Promise<Blob> {
   const tryParseError = async (full: Blob) => {
     const text = await full.text()
     try {
-      const json = JSON.parse(text) as { code?: number; message?: string }
-      if (typeof json.code === 'number' && json.code !== 0) {
+      const json = JSON.parse(text) as { success?: boolean; code?: number; message?: string }
+      // R 约定：带 success 字段且为 false 即业务失败；下载接口正常应返回二进制流，不该是 JSON
+      if (typeof json.success === 'boolean') {
         throw new Error(json.message || '下载失败')
-      }
-      if (typeof json.code === 'number' && json.code === 0) {
-        throw new Error('下载失败：服务器返回了异常响应')
       }
     } catch (e) {
       if (e instanceof SyntaxError) {

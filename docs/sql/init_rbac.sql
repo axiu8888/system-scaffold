@@ -660,16 +660,16 @@ DO $$
 BEGIN
   IF EXISTS (
     SELECT 1 FROM information_schema.columns
-    WHERE table_schema = 'public' AND table_name = 'hs_folder' AND column_name = 'parent_id'
+    WHERE table_schema = 'public' AND table_name = 'fs_folder' AND column_name = 'parent_id'
   ) AND NOT EXISTS (
     SELECT 1 FROM information_schema.columns
-    WHERE table_schema = 'public' AND table_name = 'hs_folder' AND column_name = 'folder_id'
+    WHERE table_schema = 'public' AND table_name = 'fs_folder' AND column_name = 'folder_id'
   ) THEN
-    DROP TABLE hs_folder;
+    DROP TABLE fs_folder;
   END IF;
 END $$;
 
-CREATE TABLE IF NOT EXISTS hs_folder (
+CREATE TABLE IF NOT EXISTS fs_folder (
   folder_id             varchar(64)  PRIMARY KEY,
   folder_name           varchar(255) NOT NULL,
   folder_creation_date  varchar(32)  NOT NULL,
@@ -678,11 +678,11 @@ CREATE TABLE IF NOT EXISTS hs_folder (
   folder_constraint     integer      NOT NULL DEFAULT 0,
   org_id                varchar(32)  NOT NULL
 );
-CREATE UNIQUE INDEX IF NOT EXISTS uk_hs_folder_parent_name ON hs_folder (folder_parent, folder_name);
-CREATE UNIQUE INDEX IF NOT EXISTS uk_hs_folder_org_root ON hs_folder (org_id) WHERE folder_parent IS NULL;
-CREATE INDEX IF NOT EXISTS idx_hs_folder_org ON hs_folder (org_id);
+CREATE UNIQUE INDEX IF NOT EXISTS uk_fs_folder_parent_name ON fs_folder (folder_parent, folder_name);
+CREATE UNIQUE INDEX IF NOT EXISTS uk_fs_folder_org_root ON fs_folder (org_id) WHERE folder_parent IS NULL;
+CREATE INDEX IF NOT EXISTS idx_fs_folder_org ON fs_folder (org_id);
 
-CREATE TABLE IF NOT EXISTS hs_file_node (
+CREATE TABLE IF NOT EXISTS fs_file_node (
   file_id               varchar(64)  PRIMARY KEY,
   file_name             varchar(512) NOT NULL,
   file_size             varchar(64)  NOT NULL,
@@ -692,25 +692,25 @@ CREATE TABLE IF NOT EXISTS hs_file_node (
   file_path             varchar(512) NOT NULL,
   org_id                varchar(32)  NOT NULL
 );
-CREATE INDEX IF NOT EXISTS idx_hs_file_parent ON hs_file_node (file_parent_folder);
-CREATE INDEX IF NOT EXISTS idx_hs_file_org ON hs_file_node (org_id);
-CREATE INDEX IF NOT EXISTS idx_hs_file_name ON hs_file_node (file_name);
+CREATE INDEX IF NOT EXISTS idx_fs_file_parent ON fs_file_node (file_parent_folder);
+CREATE INDEX IF NOT EXISTS idx_fs_file_org ON fs_file_node (org_id);
+CREATE INDEX IF NOT EXISTS idx_fs_file_name ON fs_file_node (file_name);
 
-CREATE TABLE IF NOT EXISTS hs_file_chain (
+CREATE TABLE IF NOT EXISTS fs_file_chain (
   chain_key   varchar(128) PRIMARY KEY,
   file_id     varchar(64)  NOT NULL,
   created_at  timestamptz  NOT NULL DEFAULT now(),
   expire_at   timestamptz
 );
 
-CREATE TABLE IF NOT EXISTS hs_download_key (
+CREATE TABLE IF NOT EXISTS fs_download_key (
   download_key varchar(128) PRIMARY KEY,
   file_id      varchar(64)  NOT NULL,
   created_at   timestamptz  NOT NULL DEFAULT now(),
   expire_at    timestamptz
 );
 
-CREATE TABLE IF NOT EXISTS hs_file_property (
+CREATE TABLE IF NOT EXISTS fs_file_property (
   propertie_key   varchar(128) PRIMARY KEY,
   propertie_value text
 );
@@ -799,7 +799,7 @@ WHERE id = 'p01system0000000000000000000001';
 -- ============================================================
 -- 表/字段中文注释（COMMENT ON，与 public.sql 保持一致）
 -- ============================================================
--- hs_download_key: 文件下载链接
+-- fs_download_key: 文件下载链接
 -- sys_table_field_preset: 建表预设字段配置
 COMMENT ON TABLE public.sys_table_field_preset IS '建表预设字段配置';
 -- sys_logic_menu: 逻辑菜单定义
@@ -836,53 +836,53 @@ COMMENT ON COLUMN public.sys_table_field_preset.default_selected IS '新建表�
 COMMENT ON COLUMN public.sys_table_field_preset.sort_no IS '排序号';
 COMMENT ON COLUMN public.sys_table_field_preset.status IS '状态：1 启用，0 停用';
 
-COMMENT ON TABLE public.hs_download_key IS '文件下载链接';
-COMMENT ON COLUMN public.hs_download_key.download_key IS '下载密钥';
-COMMENT ON COLUMN public.hs_download_key.file_id IS '文件ID';
-COMMENT ON COLUMN public.hs_download_key.created_at IS '创建时间';
-COMMENT ON COLUMN public.hs_download_key.expire_at IS '过期时间';
--- hs_file: 文件（网盘文件主表）
-COMMENT ON TABLE public.hs_file IS '文件（网盘文件主表）';
-COMMENT ON COLUMN public.hs_file.id IS '主键ID';
-COMMENT ON COLUMN public.hs_file.org_id IS '所属机构ID';
-COMMENT ON COLUMN public.hs_file.folder_id IS '所属文件夹ID';
-COMMENT ON COLUMN public.hs_file.name IS '文件名';
-COMMENT ON COLUMN public.hs_file.size IS '文件大小（字节）';
-COMMENT ON COLUMN public.hs_file.storage_key IS '存储键/路径';
-COMMENT ON COLUMN public.hs_file.del_flag IS '删除标记（0正常 1删除）';
-COMMENT ON COLUMN public.hs_file.create_by IS '创建人';
-COMMENT ON COLUMN public.hs_file.create_time IS '创建时间';
-COMMENT ON COLUMN public.hs_file.update_by IS '更新人';
-COMMENT ON COLUMN public.hs_file.update_time IS '更新时间';
--- hs_file_chain: 文件分享链
-COMMENT ON TABLE public.hs_file_chain IS '文件分享链';
-COMMENT ON COLUMN public.hs_file_chain.chain_key IS '分享链密钥';
-COMMENT ON COLUMN public.hs_file_chain.file_id IS '文件ID';
-COMMENT ON COLUMN public.hs_file_chain.created_at IS '创建时间';
-COMMENT ON COLUMN public.hs_file_chain.expire_at IS '过期时间';
--- hs_file_node: 文件节点
-COMMENT ON TABLE public.hs_file_node IS '文件节点';
-COMMENT ON COLUMN public.hs_file_node.file_id IS '文件ID';
-COMMENT ON COLUMN public.hs_file_node.file_name IS '文件名';
-COMMENT ON COLUMN public.hs_file_node.file_size IS '文件大小';
-COMMENT ON COLUMN public.hs_file_node.file_parent_folder IS '父文件夹';
-COMMENT ON COLUMN public.hs_file_node.file_creation_date IS '创建日期';
-COMMENT ON COLUMN public.hs_file_node.file_creator IS '创建人';
-COMMENT ON COLUMN public.hs_file_node.file_path IS '文件路径';
-COMMENT ON COLUMN public.hs_file_node.org_id IS '所属机构ID';
--- hs_file_property: 文件属性
-COMMENT ON TABLE public.hs_file_property IS '文件属性';
-COMMENT ON COLUMN public.hs_file_property.propertie_key IS '属性键';
-COMMENT ON COLUMN public.hs_file_property.propertie_value IS '属性值';
--- hs_folder: 文件夹
-COMMENT ON TABLE public.hs_folder IS '文件夹';
-COMMENT ON COLUMN public.hs_folder.folder_id IS '文件夹ID';
-COMMENT ON COLUMN public.hs_folder.folder_name IS '文件夹名';
-COMMENT ON COLUMN public.hs_folder.folder_creation_date IS '创建日期';
-COMMENT ON COLUMN public.hs_folder.folder_creator IS '创建人';
-COMMENT ON COLUMN public.hs_folder.folder_parent IS '父文件夹';
-COMMENT ON COLUMN public.hs_folder.folder_constraint IS '约束';
-COMMENT ON COLUMN public.hs_folder.org_id IS '所属机构ID';
+COMMENT ON TABLE public.fs_download_key IS '文件下载链接';
+COMMENT ON COLUMN public.fs_download_key.download_key IS '下载密钥';
+COMMENT ON COLUMN public.fs_download_key.file_id IS '文件ID';
+COMMENT ON COLUMN public.fs_download_key.created_at IS '创建时间';
+COMMENT ON COLUMN public.fs_download_key.expire_at IS '过期时间';
+-- fs_file: 文件（网盘文件主表）
+COMMENT ON TABLE public.fs_file IS '文件（网盘文件主表）';
+COMMENT ON COLUMN public.fs_file.id IS '主键ID';
+COMMENT ON COLUMN public.fs_file.org_id IS '所属机构ID';
+COMMENT ON COLUMN public.fs_file.folder_id IS '所属文件夹ID';
+COMMENT ON COLUMN public.fs_file.name IS '文件名';
+COMMENT ON COLUMN public.fs_file.size IS '文件大小（字节）';
+COMMENT ON COLUMN public.fs_file.storage_key IS '存储键/路径';
+COMMENT ON COLUMN public.fs_file.del_flag IS '删除标记（0正常 1删除）';
+COMMENT ON COLUMN public.fs_file.create_by IS '创建人';
+COMMENT ON COLUMN public.fs_file.create_time IS '创建时间';
+COMMENT ON COLUMN public.fs_file.update_by IS '更新人';
+COMMENT ON COLUMN public.fs_file.update_time IS '更新时间';
+-- fs_file_chain: 文件分享链
+COMMENT ON TABLE public.fs_file_chain IS '文件分享链';
+COMMENT ON COLUMN public.fs_file_chain.chain_key IS '分享链密钥';
+COMMENT ON COLUMN public.fs_file_chain.file_id IS '文件ID';
+COMMENT ON COLUMN public.fs_file_chain.created_at IS '创建时间';
+COMMENT ON COLUMN public.fs_file_chain.expire_at IS '过期时间';
+-- fs_file_node: 文件节点
+COMMENT ON TABLE public.fs_file_node IS '文件节点';
+COMMENT ON COLUMN public.fs_file_node.file_id IS '文件ID';
+COMMENT ON COLUMN public.fs_file_node.file_name IS '文件名';
+COMMENT ON COLUMN public.fs_file_node.file_size IS '文件大小';
+COMMENT ON COLUMN public.fs_file_node.file_parent_folder IS '父文件夹';
+COMMENT ON COLUMN public.fs_file_node.file_creation_date IS '创建日期';
+COMMENT ON COLUMN public.fs_file_node.file_creator IS '创建人';
+COMMENT ON COLUMN public.fs_file_node.file_path IS '文件路径';
+COMMENT ON COLUMN public.fs_file_node.org_id IS '所属机构ID';
+-- fs_file_property: 文件属性
+COMMENT ON TABLE public.fs_file_property IS '文件属性';
+COMMENT ON COLUMN public.fs_file_property.propertie_key IS '属性键';
+COMMENT ON COLUMN public.fs_file_property.propertie_value IS '属性值';
+-- fs_folder: 文件夹
+COMMENT ON TABLE public.fs_folder IS '文件夹';
+COMMENT ON COLUMN public.fs_folder.folder_id IS '文件夹ID';
+COMMENT ON COLUMN public.fs_folder.folder_name IS '文件夹名';
+COMMENT ON COLUMN public.fs_folder.folder_creation_date IS '创建日期';
+COMMENT ON COLUMN public.fs_folder.folder_creator IS '创建人';
+COMMENT ON COLUMN public.fs_folder.folder_parent IS '父文件夹';
+COMMENT ON COLUMN public.fs_folder.folder_constraint IS '约束';
+COMMENT ON COLUMN public.fs_folder.org_id IS '所属机构ID';
 -- biz_patients: 患者信息
 COMMENT ON TABLE biz.biz_patients IS '患者信息';
 COMMENT ON COLUMN biz.biz_patients.id IS '主键ID';

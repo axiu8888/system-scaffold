@@ -8,8 +8,11 @@ import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
 import lombok.Data;
 
+/**
+ * 文件节点实体：记录一个文件在网盘中的元信息（名称、大小、存储路径、所属文件夹、机构）。
+ */
 @Entity
-@Table(name = "hs_file_node")
+@Table(name = "fs_file_node")
 @Data
 public class FileNode {
 

@@ -4,8 +4,11 @@ import com.hsrg.system.filedesk.util.SecurityUtils;
 import jakarta.persistence.*;
 import lombok.Data;
 
+/**
+ * 文件夹实体：支持层级（parent）与访问约束，按机构隔离。
+ */
 @Entity
-@Table(name = "hs_folder")
+@Table(name = "fs_folder")
 @Data
 public class Folder {
 

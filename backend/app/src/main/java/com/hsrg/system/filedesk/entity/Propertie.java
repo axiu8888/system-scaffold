@@ -6,8 +6,11 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import lombok.Data;
 
+/**
+ * 文件扩展属性实体：以键值对形式存储文件的附加属性。
+ */
 @Entity
-@Table(name = "hs_file_property")
+@Table(name = "fs_file_property")
 @Data
 public class Propertie {
 

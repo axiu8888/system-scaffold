@@ -23,6 +23,9 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
+/**
+ * 文件夹业务服务：视图查询、创建、重命名、删除、搜索与机构根目录管理。
+ */
 @Service
 @Slf4j
 public class FolderService {

@@ -26,6 +26,9 @@ import java.nio.file.Path;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 
+/**
+ * 外链业务服务：创建链式/下载密钥并凭密钥提供文件访问。
+ */
 @Service
 @Slf4j
 public class LinkService {
