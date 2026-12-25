@@ -1,0 +1,63 @@
+{
+  "$schema": "./node_modules/app-builder-lib/scheme.json",
+  "appId": "com.hsrg.electron-toolkit",
+  "productName": "Electron 工具箱",
+  "copyright": "Copyright © 2026 dingxiuan",
+  "asar": true,
+  "npmRebuild": false,
+  "buildDependenciesFromSource": false,
+  "removePackageScripts": false,
+  "directories": {
+    "output": "dist/release/${version}"
+  },
+  "files": [
+    "dist/dist/**/*",
+    "dist/dist-electron/**/*",
+    "dist/dist-cli/**/*",
+    "package.json"
+  ],
+  "extraMetadata": {
+    "main": "dist/dist-electron/main/index.js"
+  },
+  "asarUnpack": [
+    "**/node_modules/@napi-rs/**/*",
+    "**/*.node"
+  ],
+  "mac": {
+    "target": [
+      { "target": "dmg", "arch": ["x64", "arm64", "universal"] },
+      { "target": "zip", "arch": ["x64", "arm64", "universal"] }
+    ],
+    "artifactName": "${productName}-Mac-${version}-${arch}.${ext}",
+    "category": "public.app-category.utilities"
+  },
+  "win": {
+    "target": [
+      { "target": "nsis", "arch": ["x64", "arm64"] },
+      { "target": "portable", "arch": ["x64", "arm64"] }
+    ],
+    "artifactName": "${productName}-Windows-${version}-${arch}.${ext}"
+  },
+  "nsis": {
+    "oneClick": false,
+    "perMachine": false,
+    "allowToChangeInstallationDirectory": true,
+    "deleteAppDataOnUninstall": false,
+    "createDesktopShortcut": true,
+    "createStartMenuShortcut": true,
+    "shortcutName": "Electron 工具箱",
+    "uninstallDisplayName": "Electron 工具箱"
+  },
+  "portable": {
+    "artifactName": "${productName}-Windows-${version}-${arch}-portable.${ext}"
+  },
+  "linux": {
+    "target": [
+      { "target": "AppImage", "arch": ["x64", "arm64"] },
+      { "target": "deb", "arch": ["x64", "arm64"] },
+      { "target": "tar.gz", "arch": ["x64", "arm64"] }
+    ],
+    "artifactName": "${productName}-Linux-${version}-${arch}.${ext}",
+    "category": "Utility"
+  }
+}

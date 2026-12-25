@@ -1,0 +1,44 @@
+{
+  "name": "electron-toolkit",
+  "version": "1.0.0",
+  "main": "dist/dist-electron/main/index.js",
+  "description": "electron工具包：PDF打印、PDF切割等",
+  "author": "dingxiuan <dingxiuan@163.com>",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "bin": {
+    "electron-toolkit": "dist/dist-cli/cli.mjs"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build:compile": "vue-tsc --noEmit && vite build && npm run build:cli",
+    "build": "npm run build:compile && electron-builder",
+    "build:cli": "node scripts/build-cli.mjs",
+    "cli": "npm run build:cli && node dist/dist-cli/cli.mjs",
+    "package": "node scripts/package.mjs",
+    "package:win": "node scripts/package.mjs --platform win",
+    "package:mac": "node scripts/package.mjs --platform mac",
+    "package:linux": "node scripts/package.mjs --platform linux",
+    "electron-builder": "electron-builder",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@napi-rs/canvas": "^1.2.1",
+    "commander": "^15.1.0",
+    "pdf-lib": "^1.17.1",
+    "pdfjs-dist": "^6.5.438",
+    "vue-router": "^5.7.6"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-vue": "^6.0.7",
+    "electron": "^42.1.0",
+    "electron-builder": "^26.8.1",
+    "typescript": "^6.0.3",
+    "vite": "^8.0.16",
+    "vite-plugin-electron": "^1.0.1",
+    "vite-plugin-electron-renderer": "^1.0.0",
+    "vue": "^3.5.35",
+    "vue-tsc": "^3.3.3"
+  }
+}
