@@ -42,7 +42,7 @@
         <div v-for="(c, i) in columns" :key="c.__uid" class="cfg-col-item">
               <div class="cfg-row cfg-row-grid">
                 <a-input-number v-model:value="c.sortNo" placeholder="-" :min="0" style="width: 100%" :disabled="!c.visible" />
-                <a-tag v-if="c.virtual" color="blue" class="virtual-tag">关联名称 · {{ c.refColumn }}</a-tag>
+                <a-tag v-if="c.virtual" color="processing" class="virtual-tag">关联名称 · {{ c.refColumn }}</a-tag>
                 <a-select v-else v-model:value="c.columnName" placeholder="字段" :options="fieldOptions" @change="onColumnFieldChange(c)" />
                 <a-input v-model:value="c.label" placeholder="表头名" />
                 <a-select v-model:value="c.renderType">

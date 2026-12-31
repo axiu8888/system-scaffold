@@ -401,7 +401,7 @@ function confirm() {
 .result code {
   margin-left: 6px;
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  color: #1677ff;
+  color: var(--app-primary, #2563eb);
 }
 .desc,
 .outer-desc {

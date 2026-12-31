@@ -245,7 +245,7 @@ const columns: TableColumnsType = [
   { title: 'Cron', dataIndex: 'cronExpression', key: 'cronExpression', width: 220 },
   { title: '并发', key: 'concurrent', width: 80 },
   { title: '状态', key: 'status', width: 80 },
-  { title: '操作', key: 'action', width: 280 },
+  { title: '操作', key: 'action', width: 280, align: 'center' },
 ]
 
 const logColumns: TableColumnsType = [
@@ -394,7 +394,6 @@ onMounted(loadData)
 
 <style scoped>
 .toolbar {
-  margin-bottom: 12px;
   display: flex;
   justify-content: space-between;
   gap: 12px;

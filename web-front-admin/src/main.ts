@@ -11,11 +11,14 @@ import App from './App.vue'
 import router from './router'
 import { setupRouterGuard } from './router/guard'
 import { setupPermissionDirective } from './directives/permission'
+import { registerModalDefaults } from './utils/registerModal'
 import { brand, applyBrandCssVars } from './config/brand'
+import { applyTheme, loadTheme } from './config/theme'
 
-// 注入品牌：浏览器标题、favicon、CSS 变量（--brand-*）
+// 注入品牌：浏览器标题、favicon、CSS 变量（--brand-*），再叠加用户自定义主题
 document.title = brand.name
 applyBrandCssVars()
+applyTheme(loadTheme())
 const favicon = document.querySelector<HTMLLinkElement>('link[rel="icon"]')
 if (favicon && brand.shortName) favicon.href = makeFavicon(brand.shortName, brand.primary)
 
@@ -36,6 +39,7 @@ app.use(pinia)
 setupRouterGuard(router, pinia)
 app.use(router)
 app.use(Antd)
+registerModalDefaults(app)
 app.use(ElementPlus, { locale: zhCn })
 for (const [key, component] of Object.entries(ElementPlusIconsVue)) {
   app.component(key, component)

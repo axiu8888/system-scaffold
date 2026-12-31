@@ -529,7 +529,7 @@ const columns: TableColumnsType = [
         : '—',
   },
   { title: '排序', dataIndex: 'sortNo', key: 'sortNo', width: 80 },
-  { title: '操作', key: 'action', width: 280 },
+  { title: '操作', key: 'action', width: 280, align: 'center' },
 ]
 
 const filteredTree = computed(() => {
@@ -940,9 +940,6 @@ onMounted(async () => {
 </script>
 
 <style scoped>
-.toolbar {
-  margin-bottom: 0;
-}
 .danger { color: #ff4d4f; }
 .action-icon {
   display: inline-flex;
@@ -972,7 +969,7 @@ onMounted(async () => {
   white-space: nowrap;
 }
 .row-icon {
-  color: #1677ff;
+  color: var(--app-primary, #2563eb);
   font-size: 15px;
 }
 .row-icon-img {
@@ -991,7 +988,7 @@ onMounted(async () => {
   margin-top: 6px;
   padding: 8px 10px;
   background: #f6f8fb;
-  border-left: 3px solid #1677ff;
+  border-left: 3px solid var(--app-primary, #2563eb);
   border-radius: 4px;
   color: #595959;
   font-size: 12px;
@@ -1001,8 +998,8 @@ onMounted(async () => {
   display: inline-block;
   margin-right: 6px;
   padding: 0 6px;
-  background: #e6f0ff;
-  color: #1677ff;
+  background: var(--app-primary-soft, #eff6ff);
+  color: var(--app-primary, #2563eb);
   border-radius: 3px;
   font-size: 11px;
   white-space: nowrap;

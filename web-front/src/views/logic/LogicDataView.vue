@@ -208,7 +208,7 @@ const tableColumns = computed<TableColumnsType>(() => {
     })
   })
   if (showActionColumn.value) {
-    cols.push({ title: '操作', key: 'action', width: 150, fixed: 'right', sorter: false })
+    cols.push({ title: '操作', key: 'action', width: 150, fixed: 'right', sorter: false, align: 'center' })
   }
   return cols
 })

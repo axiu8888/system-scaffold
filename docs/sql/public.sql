@@ -1,18 +1,18 @@
 /*
  Navicat Premium Data Transfer
 
- Source Server         : pg__192.168.1.92
+ Source Server         : 127.0.0.1
  Source Server Type    : PostgreSQL
- Source Server Version : 150003 (150003)
- Source Host           : 192.168.1.92:55432
+ Source Server Version : 170011 (170011)
+ Source Host           : 127.0.0.1:5432
  Source Catalog        : scaffold
  Source Schema         : public
 
  Target Server Type    : PostgreSQL
- Target Server Version : 150003 (150003)
+ Target Server Version : 170011 (170011)
  File Encoding         : 65001
 
- Date: 21/12/2026 14:35:57
+ Date: 31/12/2026 20:58:33
 */
 
 
@@ -172,6 +172,215 @@ INSERT INTO "public"."fs_folder" VALUES ('0f82d65c660542d99d52de55ef9c9908', '�
 INSERT INTO "public"."fs_folder" VALUES ('25faeef6a8ec427d9b5362d2cfce9a81', '系统图标', '2026-12-18 17:18:43', 'system', '0f82d65c660542d99d52de55ef9c9908', 0, 'o01platform00000000000000000001');
 
 -- ----------------------------
+-- Table structure for hs_download_key
+-- ----------------------------
+DROP TABLE IF EXISTS "public"."hs_download_key";
+CREATE TABLE "public"."hs_download_key" (
+  "download_key" varchar(128) COLLATE "pg_catalog"."default" NOT NULL,
+  "file_id" varchar(64) COLLATE "pg_catalog"."default" NOT NULL,
+  "created_at" timestamptz(6) NOT NULL DEFAULT now(),
+  "expire_at" timestamptz(6)
+)
+;
+COMMENT ON COLUMN "public"."hs_download_key"."download_key" IS '下载密钥';
+COMMENT ON COLUMN "public"."hs_download_key"."file_id" IS '文件ID';
+COMMENT ON COLUMN "public"."hs_download_key"."created_at" IS '创建时间';
+COMMENT ON COLUMN "public"."hs_download_key"."expire_at" IS '过期时间';
+COMMENT ON TABLE "public"."hs_download_key" IS '文件下载链接';
+
+-- ----------------------------
+-- Records of hs_download_key
+-- ----------------------------
+
+-- ----------------------------
+-- Table structure for hs_file
+-- ----------------------------
+DROP TABLE IF EXISTS "public"."hs_file";
+CREATE TABLE "public"."hs_file" (
+  "id" varchar(32) COLLATE "pg_catalog"."default" NOT NULL,
+  "org_id" varchar(32) COLLATE "pg_catalog"."default" NOT NULL,
+  "folder_id" varchar(32) COLLATE "pg_catalog"."default" NOT NULL,
+  "name" varchar(255) COLLATE "pg_catalog"."default" NOT NULL,
+  "size" int8 NOT NULL DEFAULT 0,
+  "storage_key" varchar(64) COLLATE "pg_catalog"."default" NOT NULL,
+  "del_flag" int2 NOT NULL DEFAULT 0,
+  "create_by" varchar(32) COLLATE "pg_catalog"."default",
+  "create_time" timestamptz(6) NOT NULL DEFAULT now(),
+  "update_by" varchar(32) COLLATE "pg_catalog"."default",
+  "update_time" timestamptz(6)
+)
+;
+COMMENT ON COLUMN "public"."hs_file"."id" IS '主键ID';
+COMMENT ON COLUMN "public"."hs_file"."org_id" IS '所属机构ID';
+COMMENT ON COLUMN "public"."hs_file"."folder_id" IS '所属文件夹ID';
+COMMENT ON COLUMN "public"."hs_file"."name" IS '文件名';
+COMMENT ON COLUMN "public"."hs_file"."size" IS '文件大小（字节）';
+COMMENT ON COLUMN "public"."hs_file"."storage_key" IS '存储键/路径';
+COMMENT ON COLUMN "public"."hs_file"."del_flag" IS '删除标记（0正常 1删除）';
+COMMENT ON COLUMN "public"."hs_file"."create_by" IS '创建人';
+COMMENT ON COLUMN "public"."hs_file"."create_time" IS '创建时间';
+COMMENT ON COLUMN "public"."hs_file"."update_by" IS '更新人';
+COMMENT ON COLUMN "public"."hs_file"."update_time" IS '更新时间';
+COMMENT ON TABLE "public"."hs_file" IS '文件（网盘文件主表）';
+
+-- ----------------------------
+-- Records of hs_file
+-- ----------------------------
+INSERT INTO "public"."hs_file" VALUES ('e2d5799b1cc54d4c982b5816e0b792f3', 'o01platform00000000000000000001', '51818e8ccbed49c5b37634cf89994938', '易经六十四卦解读.epub', 1261554, 'ef544184d181494b85cd44e0b798d3a3', 0, 'admin', '2026-12-09 22:01:59.426603+08', 'admin', '2026-12-09 22:01:59.426603+08');
+
+-- ----------------------------
+-- Table structure for hs_file_chain
+-- ----------------------------
+DROP TABLE IF EXISTS "public"."hs_file_chain";
+CREATE TABLE "public"."hs_file_chain" (
+  "chain_key" varchar(128) COLLATE "pg_catalog"."default" NOT NULL,
+  "file_id" varchar(64) COLLATE "pg_catalog"."default" NOT NULL,
+  "created_at" timestamptz(6) NOT NULL DEFAULT now(),
+  "expire_at" timestamptz(6)
+)
+;
+COMMENT ON COLUMN "public"."hs_file_chain"."chain_key" IS '分享链密钥';
+COMMENT ON COLUMN "public"."hs_file_chain"."file_id" IS '文件ID';
+COMMENT ON COLUMN "public"."hs_file_chain"."created_at" IS '创建时间';
+COMMENT ON COLUMN "public"."hs_file_chain"."expire_at" IS '过期时间';
+COMMENT ON TABLE "public"."hs_file_chain" IS '文件分享链';
+
+-- ----------------------------
+-- Records of hs_file_chain
+-- ----------------------------
+INSERT INTO "public"."hs_file_chain" VALUES ('7dfae03414d847808210d3189438e5a0', '12a11d3a8c704d03a87914f7fae28d63', '2026-12-10 21:55:36.049564+08', '2027-01-09 21:55:36.050564+08');
+
+-- ----------------------------
+-- Table structure for hs_file_node
+-- ----------------------------
+DROP TABLE IF EXISTS "public"."hs_file_node";
+CREATE TABLE "public"."hs_file_node" (
+  "file_id" varchar(64) COLLATE "pg_catalog"."default" NOT NULL,
+  "file_name" varchar(512) COLLATE "pg_catalog"."default" NOT NULL,
+  "file_size" varchar(64) COLLATE "pg_catalog"."default" NOT NULL,
+  "file_parent_folder" varchar(64) COLLATE "pg_catalog"."default" NOT NULL,
+  "file_creation_date" varchar(32) COLLATE "pg_catalog"."default" NOT NULL,
+  "file_creator" varchar(128) COLLATE "pg_catalog"."default" NOT NULL,
+  "file_path" varchar(512) COLLATE "pg_catalog"."default" NOT NULL,
+  "org_id" varchar(32) COLLATE "pg_catalog"."default" NOT NULL
+)
+;
+COMMENT ON COLUMN "public"."hs_file_node"."file_id" IS '文件ID';
+COMMENT ON COLUMN "public"."hs_file_node"."file_name" IS '文件名';
+COMMENT ON COLUMN "public"."hs_file_node"."file_size" IS '文件大小';
+COMMENT ON COLUMN "public"."hs_file_node"."file_parent_folder" IS '父文件夹';
+COMMENT ON COLUMN "public"."hs_file_node"."file_creation_date" IS '创建日期';
+COMMENT ON COLUMN "public"."hs_file_node"."file_creator" IS '创建人';
+COMMENT ON COLUMN "public"."hs_file_node"."file_path" IS '文件路径';
+COMMENT ON COLUMN "public"."hs_file_node"."org_id" IS '所属机构ID';
+COMMENT ON TABLE "public"."hs_file_node" IS '文件节点';
+
+-- ----------------------------
+-- Records of hs_file_node
+-- ----------------------------
+INSERT INTO "public"."hs_file_node" VALUES ('d6325496e12b414b929d9f1ef8226da4', 'tubiao-devices.png', '7689', '25faeef6a8ec427d9b5362d2cfce9a81', '2026-12-18 21:48:48', 'admin', 'cfcea4900ae94b0b9c93a90d66c3b8e5', 'o01platform00000000000000000001');
+
+-- ----------------------------
+-- Table structure for hs_file_property
+-- ----------------------------
+DROP TABLE IF EXISTS "public"."hs_file_property";
+CREATE TABLE "public"."hs_file_property" (
+  "propertie_key" varchar(128) COLLATE "pg_catalog"."default" NOT NULL,
+  "propertie_value" text COLLATE "pg_catalog"."default"
+)
+;
+COMMENT ON COLUMN "public"."hs_file_property"."propertie_key" IS '属性键';
+COMMENT ON COLUMN "public"."hs_file_property"."propertie_value" IS '属性值';
+COMMENT ON TABLE "public"."hs_file_property" IS '文件属性';
+
+-- ----------------------------
+-- Records of hs_file_property
+-- ----------------------------
+
+-- ----------------------------
+-- Table structure for hs_folder
+-- ----------------------------
+DROP TABLE IF EXISTS "public"."hs_folder";
+CREATE TABLE "public"."hs_folder" (
+  "folder_id" varchar(64) COLLATE "pg_catalog"."default" NOT NULL,
+  "folder_name" varchar(255) COLLATE "pg_catalog"."default" NOT NULL,
+  "folder_creation_date" varchar(32) COLLATE "pg_catalog"."default" NOT NULL,
+  "folder_creator" varchar(128) COLLATE "pg_catalog"."default" NOT NULL,
+  "folder_parent" varchar(64) COLLATE "pg_catalog"."default",
+  "folder_constraint" int4 NOT NULL DEFAULT 0,
+  "org_id" varchar(32) COLLATE "pg_catalog"."default" NOT NULL
+)
+;
+COMMENT ON COLUMN "public"."hs_folder"."folder_id" IS '文件夹ID';
+COMMENT ON COLUMN "public"."hs_folder"."folder_name" IS '文件夹名';
+COMMENT ON COLUMN "public"."hs_folder"."folder_creation_date" IS '创建日期';
+COMMENT ON COLUMN "public"."hs_folder"."folder_creator" IS '创建人';
+COMMENT ON COLUMN "public"."hs_folder"."folder_parent" IS '父文件夹';
+COMMENT ON COLUMN "public"."hs_folder"."folder_constraint" IS '约束';
+COMMENT ON COLUMN "public"."hs_folder"."org_id" IS '所属机构ID';
+COMMENT ON TABLE "public"."hs_folder" IS '文件夹';
+
+-- ----------------------------
+-- Records of hs_folder
+-- ----------------------------
+INSERT INTO "public"."hs_folder" VALUES ('0f82d65c660542d99d52de55ef9c9908', '根目录', '2026-12-09 22:32:00', 'admin', NULL, 0, 'o01platform00000000000000000001');
+INSERT INTO "public"."hs_folder" VALUES ('25faeef6a8ec427d9b5362d2cfce9a81', '系统图标', '2026-12-18 17:18:43', 'system', '0f82d65c660542d99d52de55ef9c9908', 0, 'o01platform00000000000000000001');
+
+-- ----------------------------
+-- Table structure for hs_patient
+-- ----------------------------
+DROP TABLE IF EXISTS "public"."hs_patient";
+CREATE TABLE "public"."hs_patient" (
+  "id" varchar(32) COLLATE "pg_catalog"."default" NOT NULL,
+  "patient_type" varchar(20) COLLATE "pg_catalog"."default" NOT NULL,
+  "name" varchar(50) COLLATE "pg_catalog"."default" NOT NULL,
+  "gender" varchar(10) COLLATE "pg_catalog"."default",
+  "age" int2,
+  "medical_no" varchar(64) COLLATE "pg_catalog"."default",
+  "dept" varchar(100) COLLATE "pg_catalog"."default",
+  "bed" varchar(32) COLLATE "pg_catalog"."default",
+  "status" varchar(50) COLLATE "pg_catalog"."default",
+  "admit_date" date,
+  "remark" varchar(500) COLLATE "pg_catalog"."default",
+  "del_flag" int2 NOT NULL DEFAULT 0,
+  "create_by" varchar(32) COLLATE "pg_catalog"."default",
+  "create_time" timestamptz(6) NOT NULL DEFAULT now(),
+  "update_by" varchar(32) COLLATE "pg_catalog"."default",
+  "update_time" timestamptz(6)
+)
+;
+COMMENT ON COLUMN "public"."hs_patient"."id" IS '主键ID';
+COMMENT ON COLUMN "public"."hs_patient"."patient_type" IS '患者类型';
+COMMENT ON COLUMN "public"."hs_patient"."name" IS '姓名';
+COMMENT ON COLUMN "public"."hs_patient"."gender" IS '性别';
+COMMENT ON COLUMN "public"."hs_patient"."age" IS '年龄';
+COMMENT ON COLUMN "public"."hs_patient"."medical_no" IS '就诊号/病历号';
+COMMENT ON COLUMN "public"."hs_patient"."dept" IS '科室';
+COMMENT ON COLUMN "public"."hs_patient"."bed" IS '床位';
+COMMENT ON COLUMN "public"."hs_patient"."status" IS '状态（1启用 0停用）';
+COMMENT ON COLUMN "public"."hs_patient"."admit_date" IS '入院日期';
+COMMENT ON COLUMN "public"."hs_patient"."remark" IS '备注';
+COMMENT ON COLUMN "public"."hs_patient"."del_flag" IS '删除标记（0正常 1删除）';
+COMMENT ON COLUMN "public"."hs_patient"."create_by" IS '创建人';
+COMMENT ON COLUMN "public"."hs_patient"."create_time" IS '创建时间';
+COMMENT ON COLUMN "public"."hs_patient"."update_by" IS '更新人';
+COMMENT ON COLUMN "public"."hs_patient"."update_time" IS '更新时间';
+COMMENT ON TABLE "public"."hs_patient" IS '患者信息';
+
+-- ----------------------------
+-- Records of hs_patient
+-- ----------------------------
+INSERT INTO "public"."hs_patient" VALUES ('p01zy2026110010000000000000001', 'inpatient', '张建国', '男', 68, 'ZY202611001', '呼吸内科', '301-1', '住院中', '2026-11-20', '', 0, 'system', '2026-11-27 00:00:00+08', NULL, NULL);
+INSERT INTO "public"."hs_patient" VALUES ('p02zy2026110020000000000000001', 'inpatient', '李秀兰', '女', 72, 'ZY202611002', '心内科', '305-2', '住院中', '2026-11-18', '', 0, 'system', '2026-11-27 00:00:00+08', NULL, NULL);
+INSERT INTO "public"."hs_patient" VALUES ('p03zy2026110030000000000000001', 'inpatient', '王志强', '男', 55, 'ZY202611003', '骨科', '402-3', '待手术', '2026-11-22', '', 0, 'system', '2026-11-27 00:00:00+08', NULL, NULL);
+INSERT INTO "public"."hs_patient" VALUES ('p04zy2026110040000000000000001', 'inpatient', '陈静', '女', 43, 'ZY202611004', '神经内科', '208-1', '住院中', '2026-11-15', '', 0, 'system', '2026-11-27 00:00:00+08', NULL, NULL);
+INSERT INTO "public"."hs_patient" VALUES ('p05zy2026100880000000000000001', 'outpatient', '刘芳', '女', 61, 'ZY202610088', '呼吸内科', '-', '已出院', '2026-10-28', '', 0, 'system', '2026-11-27 00:00:00+08', NULL, NULL);
+INSERT INTO "public"."hs_patient" VALUES ('p06zy2026100920000000000000001', 'outpatient', '赵明', '男', 49, 'ZY202610092', '普外科', '-', '已出院', '2026-10-30', '', 0, 'system', '2026-11-27 00:00:00+08', NULL, NULL);
+INSERT INTO "public"."hs_patient" VALUES ('p07zy2026110100000000000000001', 'outpatient', '孙丽', '女', 36, 'ZY202611010', '康复科', '-', '已出院', '2026-11-02', '', 0, 'system', '2026-11-27 00:00:00+08', NULL, NULL);
+INSERT INTO "public"."hs_patient" VALUES ('p08mz2026112010000000000000001', 'clinic', '周杰', '男', 29, 'MZ202611201', '门诊内科', '-', '已接诊', '2026-11-25', '', 0, 'system', '2026-11-27 00:00:00+08', NULL, NULL);
+INSERT INTO "public"."hs_patient" VALUES ('p09mz2026112050000000000000001', 'clinic', '吴婷', '女', 34, 'MZ202611205', '门诊外科', '-', '待接诊', '2026-11-26', '', 0, 'system', '2026-11-27 00:00:00+08', NULL, NULL);
+
+-- ----------------------------
 -- Table structure for sys_audit_log
 -- ----------------------------
 DROP TABLE IF EXISTS "public"."sys_audit_log";
@@ -231,7 +440,7 @@ COMMENT ON TABLE "public"."sys_audit_log" IS '审计日志（操作/登录）';
 -- ----------------------------
 -- Records of sys_audit_log
 -- ----------------------------
-INSERT INTO "public"."sys_audit_log" VALUES ('1e967d4607be779ded60bcff03568739', 'oper', '清空审计日志', 'DELETE', 'LogController.clean', 'DELETE', '/api/sys/log/clean', NULL, NULL, 0, NULL, 0, 'u01admin00000000000000000000001', 'admin', 'admin', 'o01platform00000000000000000001', '127.0.0.1', '本机', 'Chrome', 'Windows', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36', NULL, '32e7e5c76c8b401c', '2026-12-21 14:34:20.281174+08');
+INSERT INTO "public"."sys_audit_log" VALUES ('560c2648507fc2cf48b635465d8fcecf', 'oper', '清空审计日志', 'DELETE', 'LogController.clean', 'DELETE', '/api/sys/log/clean', NULL, NULL, 0, NULL, 16, 'u01admin00000000000000000000001', 'admin', 'admin', 'o01platform00000000000000000001', '127.0.0.1', '本机', 'Chrome', 'Windows', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36', NULL, 'c2744d5d496d4223', '2026-12-31 20:58:17.444405+08');
 
 -- ----------------------------
 -- Table structure for sys_dict
@@ -1513,6 +1722,91 @@ CREATE UNIQUE INDEX "uk_fs_folder_parent_name" ON "public"."fs_folder" USING btr
 -- Primary Key structure for table fs_folder
 -- ----------------------------
 ALTER TABLE "public"."fs_folder" ADD CONSTRAINT "fs_folder_pkey" PRIMARY KEY ("folder_id");
+
+-- ----------------------------
+-- Primary Key structure for table hs_download_key
+-- ----------------------------
+ALTER TABLE "public"."hs_download_key" ADD CONSTRAINT "hs_download_key_pkey" PRIMARY KEY ("download_key");
+
+-- ----------------------------
+-- Indexes structure for table hs_file
+-- ----------------------------
+CREATE INDEX "idx_hs_file_org_folder" ON "public"."hs_file" USING btree (
+  "org_id" COLLATE "pg_catalog"."default" "pg_catalog"."text_ops" ASC NULLS LAST,
+  "folder_id" COLLATE "pg_catalog"."default" "pg_catalog"."text_ops" ASC NULLS LAST
+);
+CREATE UNIQUE INDEX "uk_hs_file_folder_name" ON "public"."hs_file" USING btree (
+  "org_id" COLLATE "pg_catalog"."default" "pg_catalog"."text_ops" ASC NULLS LAST,
+  "folder_id" COLLATE "pg_catalog"."default" "pg_catalog"."text_ops" ASC NULLS LAST,
+  "name" COLLATE "pg_catalog"."default" "pg_catalog"."text_ops" ASC NULLS LAST
+) WHERE del_flag = 0;
+
+-- ----------------------------
+-- Primary Key structure for table hs_file
+-- ----------------------------
+ALTER TABLE "public"."hs_file" ADD CONSTRAINT "hs_file_pkey" PRIMARY KEY ("id");
+
+-- ----------------------------
+-- Primary Key structure for table hs_file_chain
+-- ----------------------------
+ALTER TABLE "public"."hs_file_chain" ADD CONSTRAINT "hs_file_chain_pkey" PRIMARY KEY ("chain_key");
+
+-- ----------------------------
+-- Indexes structure for table hs_file_node
+-- ----------------------------
+CREATE INDEX "idx_hs_file_name" ON "public"."hs_file_node" USING btree (
+  "file_name" COLLATE "pg_catalog"."default" "pg_catalog"."text_ops" ASC NULLS LAST
+);
+CREATE INDEX "idx_hs_file_org" ON "public"."hs_file_node" USING btree (
+  "org_id" COLLATE "pg_catalog"."default" "pg_catalog"."text_ops" ASC NULLS LAST
+);
+CREATE INDEX "idx_hs_file_parent" ON "public"."hs_file_node" USING btree (
+  "file_parent_folder" COLLATE "pg_catalog"."default" "pg_catalog"."text_ops" ASC NULLS LAST
+);
+
+-- ----------------------------
+-- Primary Key structure for table hs_file_node
+-- ----------------------------
+ALTER TABLE "public"."hs_file_node" ADD CONSTRAINT "hs_file_node_pkey" PRIMARY KEY ("file_id");
+
+-- ----------------------------
+-- Primary Key structure for table hs_file_property
+-- ----------------------------
+ALTER TABLE "public"."hs_file_property" ADD CONSTRAINT "hs_file_property_pkey" PRIMARY KEY ("propertie_key");
+
+-- ----------------------------
+-- Indexes structure for table hs_folder
+-- ----------------------------
+CREATE INDEX "idx_hs_folder_org" ON "public"."hs_folder" USING btree (
+  "org_id" COLLATE "pg_catalog"."default" "pg_catalog"."text_ops" ASC NULLS LAST
+);
+CREATE UNIQUE INDEX "uk_hs_folder_org_root" ON "public"."hs_folder" USING btree (
+  "org_id" COLLATE "pg_catalog"."default" "pg_catalog"."text_ops" ASC NULLS LAST
+) WHERE folder_parent IS NULL;
+CREATE UNIQUE INDEX "uk_hs_folder_parent_name" ON "public"."hs_folder" USING btree (
+  "folder_parent" COLLATE "pg_catalog"."default" "pg_catalog"."text_ops" ASC NULLS LAST,
+  "folder_name" COLLATE "pg_catalog"."default" "pg_catalog"."text_ops" ASC NULLS LAST
+);
+
+-- ----------------------------
+-- Primary Key structure for table hs_folder
+-- ----------------------------
+ALTER TABLE "public"."hs_folder" ADD CONSTRAINT "hs_folder_pkey" PRIMARY KEY ("folder_id");
+
+-- ----------------------------
+-- Indexes structure for table hs_patient
+-- ----------------------------
+CREATE INDEX "idx_hs_patient_medical_no" ON "public"."hs_patient" USING btree (
+  "medical_no" COLLATE "pg_catalog"."default" "pg_catalog"."text_ops" ASC NULLS LAST
+);
+CREATE INDEX "idx_hs_patient_type" ON "public"."hs_patient" USING btree (
+  "patient_type" COLLATE "pg_catalog"."default" "pg_catalog"."text_ops" ASC NULLS LAST
+);
+
+-- ----------------------------
+-- Primary Key structure for table hs_patient
+-- ----------------------------
+ALTER TABLE "public"."hs_patient" ADD CONSTRAINT "hs_patient_pkey" PRIMARY KEY ("id");
 
 -- ----------------------------
 -- Indexes structure for table sys_audit_log

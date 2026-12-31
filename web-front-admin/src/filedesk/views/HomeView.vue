@@ -448,7 +448,7 @@
       @activate="raisePreview(p.id)"
     />
 
-    <el-dialog v-model="linkVisible" title="分享链接" width="560px">
+    <el-dialog v-model="linkVisible" title="分享链接" width="560px" :close-on-click-modal="false">
       <el-input v-model="linkText" type="textarea" :rows="3" readonly />
       <template #footer>
         <el-button type="primary" @click="copyLink">复制</el-button>
@@ -1308,7 +1308,9 @@ function onDblClick(row: Row) {
 }
 
 async function promptNewFolder() {
-  const { value } = await ElMessageBox.prompt('请输入文件夹名称', '新建文件夹')
+  const { value } = await ElMessageBox.prompt('请输入文件夹名称', '新建文件夹', {
+    closeOnClickModal: false,
+  })
   await createFolder(view.value!.folder.folderId, value, view.value!.folder.folderConstraint)
   ElMessage.success('已创建')
   refresh()
@@ -1754,14 +1756,16 @@ async function renameRow(row: Row) {
 }
 
 async function removeRow(row: Row) {
-  await ElMessageBox.confirm(`确认删除 ${row.name}？`)
+  await ElMessageBox.confirm(`确认删除 ${row.name}？`, '提示', { closeOnClickModal: false })
   if (row.kind === 'folder') await deleteFolder(row.id)
   else await deleteFile(row.id)
   refresh()
 }
 
 async function doBatchDelete() {
-  await ElMessageBox.confirm(`确认删除选中的 ${selected.value.length} 项？`)
+  await ElMessageBox.confirm(`确认删除选中的 ${selected.value.length} 项？`, '提示', {
+    closeOnClickModal: false,
+  })
   await batchDelete(
     selected.value.filter((r) => r.kind === 'file').map((r) => r.id),
     selected.value.filter((r) => r.kind === 'folder').map((r) => r.id),

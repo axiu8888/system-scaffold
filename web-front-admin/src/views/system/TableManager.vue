@@ -87,7 +87,7 @@
             <div class="card-title">
               <span v-if="detail">{{ schema }}.{{ detail.tableName }}</span>
               <span v-else>表结构详情</span>
-              <a-tag v-if="detail?.comment" color="blue">{{ detail.comment }}</a-tag>
+              <a-tag v-if="detail?.comment" color="processing">{{ detail.comment }}</a-tag>
               <a-tag v-if="!currentSchemaEditable && detail" color="default">只读</a-tag>
               <a-button
                 v-if="detail && currentSchemaEditable"
@@ -1600,7 +1600,7 @@ listColumnTypes().then(({ data }) => { columnTypes.value = data.result ?? data.d
 .schema-select :deep(.ant-select-selector),
 .table-toolbar :deep(.ant-input) { font-size: 14px; }
 .edit-btn { margin-left: auto; }
-.table-toolbar { display: flex; gap: 8px; margin-bottom: 10px; }
+.table-toolbar { display: flex; gap: 8px; margin-bottom: 8px; }
 .table-toolbar .ant-input { flex: 1; }
 .table-list { max-height: 520px; overflow-y: auto; }
 .table-item { cursor: pointer; padding: 8px 10px; transition: background 0.15s; }

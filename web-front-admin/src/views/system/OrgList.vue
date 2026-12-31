@@ -249,7 +249,7 @@ const columns: TableColumnsType = [
   { title: '编码', dataIndex: 'orgCode', key: 'orgCode', width: 140 },
   { title: '排序', dataIndex: 'sortOrder', key: 'sortOrder', width: 80 },
   { title: '状态', dataIndex: 'status', key: 'status', width: 90 },
-  { title: '操作', key: 'action', width: 280 },
+  { title: '操作', key: 'action', width: 280, align: 'center' },
 ]
 
 /** 层级序号：1 / 1.1 / 1.2 / 2 ... */
@@ -494,11 +494,8 @@ onMounted(async () => {
 </script>
 
 <style scoped>
-.toolbar {
-  margin-bottom: 0;
-}
 .name-cell { display: inline-flex; align-items: center; gap: 6px; }
-.org-icon { color: #1677ff; }
+.org-icon { color: var(--app-primary, #2563eb); }
 .serial-no {
   display: inline-block;
   white-space: nowrap;

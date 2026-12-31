@@ -834,6 +834,7 @@ async function confirmDiscardIfDirty() {
       type: 'warning',
       confirmButtonText: '放弃',
       cancelButtonText: '继续编辑',
+      closeOnClickModal: false,
     })
     return true
   } catch {
@@ -1106,7 +1107,7 @@ async function startVideoTranscode() {
     await ElMessageBox.confirm(
       '转码会用 MP4 替换当前存储文件（原扩展名也会改为 .mp4）。确定继续？',
       '转码确认',
-      { type: 'warning', confirmButtonText: '开始转码', cancelButtonText: '取消' },
+      { type: 'warning', confirmButtonText: '开始转码', cancelButtonText: '取消', closeOnClickModal: false },
     )
   } catch {
     return

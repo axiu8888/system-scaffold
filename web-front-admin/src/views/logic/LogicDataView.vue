@@ -208,7 +208,7 @@ const tableColumns = computed<TableColumnsType>(() => {
     })
   })
   if (showActionColumn.value) {
-    cols.push({ title: '操作', key: 'action', width: 150, fixed: 'right', sorter: false })
+    cols.push({ title: '操作', key: 'action', width: 150, fixed: 'right', sorter: false, align: 'center' })
   }
   return cols
 })
@@ -496,7 +496,7 @@ onMounted(async () => { await loadConfig(); await loadData() })
 <style scoped>
 .form-pad { padding-top: 8px; }
 /* 搜索区在左、操作按钮在右，两端对齐；搜索项多时自动换行不挤压按钮 */
-.toolbar { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 12px; }
+.toolbar { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
 .toolbar-left { flex: 1; min-width: 0; }
 .toolbar-right { flex: none; display: flex; align-items: center; gap: 8px; }
 </style>
@@ -533,7 +533,7 @@ onMounted(async () => { await loadConfig(); await loadData() })
   padding-top: 8px; padding-bottom: 8px;
   border-bottom: 1px solid var(--brand-border, #e6ebf2);
 }
-.logic-table .ant-table-tbody > tr:nth-child(even) > td { background: #f7fbfa; }
+.logic-table .ant-table-tbody > tr:nth-child(even) > td { background: #f8fafc; }
 .logic-table .ant-table-tbody > tr:hover > td { background: var(--brand-primary-soft, #eff6ff) !important; }
 /* 逻辑菜单未启用排序，隐藏表头排序图标（那两个小三角） */
 .logic-table .ant-table-column-sorter { display: none !important; }

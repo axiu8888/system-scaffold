@@ -273,7 +273,7 @@ const columns: TableColumnsType = [
   { title: 'IP', key: 'ip', width: 140 },
   { title: '状态', key: 'status', width: 80 },
   { title: '耗时', key: 'costTime', width: 90, align: 'right' },
-  { title: '操作', key: 'action', width: 70, fixed: 'right' },
+  { title: '操作', key: 'action', width: 70, fixed: 'right', align: 'center' },
 ]
 
 function typeLabel(value?: string) {

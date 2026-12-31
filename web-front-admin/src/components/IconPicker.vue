@@ -314,14 +314,14 @@ async function handleUpload(option: UploadRequestOption) {
 }
 
 .icon-cell:hover {
-  border-color: #91caff;
-  color: #1677ff;
+  border-color: var(--app-primary, #2563eb);
+  color: var(--app-primary, #2563eb);
 }
 
 .icon-cell.active {
-  border-color: #1677ff;
-  background: #e6f4ff;
-  color: #1677ff;
+  border-color: var(--app-primary, #2563eb);
+  background: var(--app-primary-soft, #eff6ff);
+  color: var(--app-primary, #2563eb);
 }
 
 .icon-glyph {

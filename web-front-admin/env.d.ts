@@ -1,5 +1,8 @@
 /// <reference types="vite/client" />
 
+/** 由 vite.config.ts 从 package.json 注入的前端版本号 */
+declare const __APP_VERSION__: string
+
 declare module 'epubjs' {
   const ePub: any
   export default ePub

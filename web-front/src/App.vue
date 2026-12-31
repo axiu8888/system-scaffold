@@ -1,10 +1,12 @@
 <template>
-  <a-config-provider :theme="antdTheme" :locale="zhCN">
+  <a-config-provider :theme="themeStore.antdConfig" :locale="zhCN">
     <router-view />
   </a-config-provider>
 </template>
 
 <script setup lang="ts">
 import zhCN from 'ant-design-vue/es/locale/zh_CN'
-import { antdTheme } from './config/brand'
+import { useThemeStore } from './stores/theme'
+
+const themeStore = useThemeStore()
 </script>

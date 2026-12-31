@@ -32,6 +32,9 @@
         <template v-if="column.key === 'index'">
           {{ (pagination.current - 1) * pagination.pageSize + index + 1 }}
         </template>
+        <template v-else-if="column.key === 'createTime'">
+          {{ formatDateTime(record.createTime) || '-' }}
+        </template>
         <template v-else-if="column.key === 'action'">
           <a-space>
             <a @click="openModal(record)">编辑</a>
@@ -91,6 +94,7 @@
 import { onMounted, reactive, ref } from 'vue'
 import { useAutoQuery } from '@/utils/useAutoQuery'
 import { useTableScrollY } from '@/utils/useTableScrollY'
+import { formatDateTime } from '@/utils/date'
 import type { TableColumnsType, TablePaginationConfig } from 'ant-design-vue'
 import { message } from 'ant-design-vue'
 import { createRole, deleteRole, listRoles, updateRole } from '@/api/role'
@@ -102,6 +106,7 @@ interface RoleRow {
   roleName?: string
   roleCode?: string
   description?: string
+  createTime?: string
 }
 
 const { scrollY } = useTableScrollY()
@@ -128,10 +133,11 @@ const pagination = reactive({
 
 const columns: TableColumnsType = [
   { title: '序号', key: 'index', width: 64, align: 'center' },
-  { title: '角色名称', dataIndex: 'roleName', key: 'roleName' },
-  { title: '角色编码', dataIndex: 'roleCode', key: 'roleCode', width: 180 },
+  { title: '角色名称', dataIndex: 'roleName', key: 'roleName', width: 260 },
+  { title: '角色编码', dataIndex: 'roleCode', key: 'roleCode', width: 260 },
   { title: '描述', dataIndex: 'description', key: 'description' },
-  { title: '操作', key: 'action', width: 220 },
+  { title: '创建时间', dataIndex: 'createTime', key: 'createTime', width: 170 },
+  { title: '操作', key: 'action', width: 220, align: 'center' },
 ]
 
 interface AuthTreeNode {
@@ -269,9 +275,6 @@ onMounted(loadData)
 </script>
 
 <style scoped>
-.toolbar {
-  margin-bottom: 0;
-}
 .danger { color: #ff4d4f; }
 .auth-tip {
   margin-bottom: 12px;

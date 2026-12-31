@@ -1,5 +1,5 @@
 <template>
-  <a-config-provider :theme="theme" :locale="zhCN">
+  <a-config-provider :theme="themeStore.antdConfig" :locale="zhCN">
     <router-view v-slot="{ Component }">
       <template v-if="Component">
         <Suspense>
@@ -16,8 +16,7 @@
 
 <script setup lang="ts">
 import zhCN from 'ant-design-vue/es/locale/zh_CN'
-import { antdTheme } from './config/brand'
+import { useThemeStore } from './stores/theme'
 
-// 主题色/圆角/字体统一在 src/config/brand.ts 配置，改一处全站生效
-const theme = antdTheme
+const themeStore = useThemeStore()
 </script>

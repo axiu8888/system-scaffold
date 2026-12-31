@@ -18,11 +18,7 @@
     <a-layout class="content-layout">
       <a-layout-header class="layout-header">
         <div class="header-title">{{ currentTitle }}</div>
-        <div class="user">
-          <span v-if="user.realname">{{ user.realname }}</span>
-          <a-button v-if="user.token" size="small" @click="onLogout">退出</a-button>
-          <a-button v-else size="small" type="primary" @click="router.push('/login')">登录</a-button>
-        </div>
+        <UserMenu @logout="onLogout" />
       </a-layout-header>
       <a-layout-content class="layout-content">
         <router-view />
@@ -36,6 +32,7 @@ import { computed, h, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { HomeOutlined } from '@ant-design/icons-vue'
 import { useUserStore } from '@/stores/user'
+import UserMenu from '@/components/UserMenu.vue'
 import { renderIcon } from '@/utils/icons'
 import { brand } from '@/config/brand'
 import type { MenuNode } from '@/api/auth'
@@ -173,8 +170,7 @@ onMounted(() => {
   if (user.token) user.fetchPermissions().catch(() => {})
 })
 
-async function onLogout() {
-  await user.logout()
+function onLogout() {
   router.push('/login')
 }
 </script>
@@ -271,14 +267,6 @@ async function onLogout() {
 .header-title {
   font-size: 16px;
   font-weight: 600;
-}
-
-.user {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  color: var(--app-muted);
-  font-size: 14px;
 }
 
 .layout-content {

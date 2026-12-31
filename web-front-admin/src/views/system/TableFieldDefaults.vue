@@ -51,7 +51,7 @@
           <span class="mono">{{ record.defaultValue || '-' }}</span>
         </template>
         <template v-else-if="column.key === 'defaultSelected'">
-          <a-tag v-if="record.defaultSelected" color="blue">默认选中</a-tag>
+          <a-tag v-if="record.defaultSelected" color="processing">默认选中</a-tag>
           <span v-else class="dim">否</span>
         </template>
         <template v-else-if="column.key === 'status'">
@@ -166,7 +166,7 @@ const columns = [
   { title: '默认选中', key: 'defaultSelected', width: 120 },
   { title: '状态', key: 'status', width: 110 },
   { title: '排序', dataIndex: 'sortNo', key: 'sortNo', width: 70 },
-  { title: '操作', key: 'action', width: 150 },
+  { title: '操作', key: 'action', width: 150, align: 'center' },
 ]
 
 async function load() {
@@ -276,7 +276,7 @@ load()
 </script>
 
 <style scoped>
-.toolbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; gap: 12px; flex-wrap: wrap; }
+.toolbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
 .toolbar-left, .toolbar-right { display: flex; align-items: center; gap: 8px; }
 .tip-alert { margin-bottom: 12px; }
 .modal-form { padding-top: 8px; }

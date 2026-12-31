@@ -31,20 +31,7 @@
           </a-breadcrumb>
         </div>
         <div class="header-right">
-          <a-dropdown>
-            <a class="user-trigger" @click.prevent>
-              <UserOutlined />
-              <span class="username">{{ displayName }}</span>
-            </a>
-            <template #overlay>
-              <a-menu>
-                <a-menu-item key="logout" @click="handleLogout">
-                  <LogoutOutlined />
-                  退出登录
-                </a-menu-item>
-              </a-menu>
-            </template>
-          </a-dropdown>
+          <UserMenu @logout="handleLogout" />
         </div>
       </a-layout-header>
 
@@ -58,7 +45,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { UserOutlined, LogoutOutlined } from '@ant-design/icons-vue'
+import UserMenu from '@/components/UserMenu.vue'
 import { useUserStore } from '@/stores/user'
 import { usePermissionStore } from '@/stores/permission'
 import type { MenuNode } from '@/api/auth'
@@ -74,12 +61,6 @@ const permissionStore = usePermissionStore()
 
 const selectedKeys = ref<string[]>([])
 const openKeys = ref<string[]>([])
-
-const displayName = computed(() => {
-  const info = userStore.userInfo
-  if (!info) return '管理员'
-  return String(info.realname || info.username || '管理员')
-})
 
 const breadcrumbs = computed(() => {
   return route.matched
@@ -176,8 +157,7 @@ function onMenuClick({ key }: { key: string | number }) {
   }
 }
 
-async function handleLogout() {
-  await userStore.logout()
+function handleLogout() {
   permissionStore.reset()
   router.replace('/login')
 }
@@ -250,20 +230,6 @@ async function handleLogout() {
 .header-right {
   display: flex;
   align-items: center;
-}
-
-.user-trigger {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  color: var(--app-ink);
-}
-
-.username {
-  max-width: 120px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 .layout-content {

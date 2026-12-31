@@ -216,8 +216,8 @@ async function handleSubmit() {
 .logo i:last-child {
   left: 0;
   top: 0;
-  background: #3b82f6;
-  box-shadow: 0 8px 18px rgba(37, 99, 235, 0.45);
+  background: var(--app-primary, #2563eb);
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.18);
 }
 
 .brand-name {

@@ -7,6 +7,8 @@
   --app-accent-soft: var(--brand-primary-soft, #ccfbf1);
   --app-panel: var(--brand-panel, #ffffff);
   --app-line: var(--brand-border, #dbe4ee);
+  --app-font-size: 14px;
+  --app-font-weight: 400;
   --font-sans: 'IBM Plex Sans', 'Segoe UI', sans-serif;
 }
 
@@ -22,10 +24,35 @@ body,
   /* 布局框架锁定视口，禁止整页滚动；滚动交给侧边菜单与内容区各自内部处理 */
   overflow: hidden;
   font-family: var(--font-sans);
+  font-size: var(--app-font-size, 14px);
+  font-weight: var(--app-font-weight, 400);
   color: var(--app-ink);
   background: var(--app-bg);
 }
 
+/* 主题：字体加粗开关开启时，主要控件与正文同步加粗 */
+body.theme-bold .ant-btn,
+body.theme-bold .ant-table-cell,
+body.theme-bold .ant-form-item-label > label,
+body.theme-bold .ant-menu-item,
+body.theme-bold .ant-descriptions-item-label,
+body.theme-bold .ant-modal-title,
+body.theme-bold .ant-typography {
+  font-weight: 600 !important;
+}
+
 a {
   color: inherit;
+}
+
+/* 主题：表格表头、行 hover、选中行跟随主色/副色（antd-vue 4 的 Table 不支持组件级 token） */
+.ant-table-thead > tr > th {
+  background: var(--brand-primary-soft, var(--app-accent-soft, #ccfbf1)) !important;
+  color: var(--brand-primary, var(--app-accent, #0f766e)) !important;
+  font-weight: 600;
+}
+
+.ant-table-tbody > tr:hover > td,
+.ant-table-tbody > tr.ant-table-row-selected > td {
+  background: var(--brand-primary-soft, var(--app-accent-soft, #ccfbf1)) !important;
 }

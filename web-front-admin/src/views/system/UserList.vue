@@ -325,7 +325,7 @@ const columns: TableColumnsType = [
   { title: '性别', dataIndex: 'sex', key: 'sex', width: 72 },
   { title: '手机号', dataIndex: 'phone', key: 'phone', width: 130 },
   { title: '状态', dataIndex: 'status', key: 'status', width: 90 },
-  { title: '操作', key: 'action', width: 220 },
+  { title: '操作', key: 'action', width: 220, align: 'center' },
 ]
 
 function normalizeOrgIds(vals: OrgSelectValue[]): string[] {
@@ -557,9 +557,6 @@ onMounted(async () => {
 </script>
 
 <style scoped>
-.toolbar {
-  margin-bottom: 0;
-}
 .danger { color: #ff4d4f; }
 .cell-hover {
   display: block;

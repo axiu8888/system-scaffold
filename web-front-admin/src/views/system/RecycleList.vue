@@ -225,7 +225,7 @@ const binColumns: TableColumnsType = [
   { title: '删除人', dataIndex: 'deletedByName', key: 'deletedByName', width: 100 },
   { title: '删除时间', dataIndex: 'deletedAt', key: 'deletedAt', width: 170 },
   { title: '到期时间', dataIndex: 'expireAt', key: 'expireAt', width: 170 },
-  { title: '操作', key: 'action', width: 120 },
+  { title: '操作', key: 'action', width: 120, align: 'center' },
 ]
 
 const archiveColumns: TableColumnsType = [
@@ -235,7 +235,7 @@ const archiveColumns: TableColumnsType = [
   { title: '记录 ID', dataIndex: 'recordId', key: 'recordId', width: 220, ellipsis: true },
   { title: '删除人', dataIndex: 'deletedByName', key: 'deletedByName', width: 100 },
   { title: '归档时间', dataIndex: 'archivedAt', key: 'archivedAt', width: 170 },
-  { title: '操作', key: 'action', width: 120 },
+  { title: '操作', key: 'action', width: 120, align: 'center' },
 ]
 
 const snapshotEntries = computed(() => {
@@ -380,9 +380,6 @@ onMounted(() => {
 </script>
 
 <style scoped>
-.toolbar {
-  margin-bottom: 12px;
-}
 .mono-cell {
   margin-bottom: 0 !important;
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;

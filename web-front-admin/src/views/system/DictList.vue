@@ -315,7 +315,7 @@ const dictColumns: TableColumnsType = [
   { title: '编码', dataIndex: 'dictCode', key: 'dictCode' },
   { title: '默认项', key: 'defaultItem', width: 180 },
   { title: '状态', key: 'status', width: 88, align: 'center' },
-  { title: '操作', key: 'action', width: 120 },
+  { title: '操作', key: 'action', width: 120, align: 'center' },
 ]
 
 const itemColumns: TableColumnsType = [
@@ -326,7 +326,7 @@ const itemColumns: TableColumnsType = [
   { title: '默认', key: 'default', width: 96, align: 'center' },
   { title: '排序', dataIndex: 'sortOrder', key: 'sortOrder', width: 80 },
   { title: '状态', key: 'status', width: 88, align: 'center' },
-  { title: '操作', key: 'action', width: 120 },
+  { title: '操作', key: 'action', width: 120, align: 'center' },
 ]
 
 async function loadDicts() {
@@ -567,7 +567,6 @@ onMounted(() => {
 
 <style scoped>
 .toolbar {
-  margin-bottom: 12px;
   display: flex;
   justify-content: space-between;
   gap: 12px;
@@ -595,6 +594,6 @@ onMounted(() => {
   font-size: 12px;
 }
 :deep(.row-active) td {
-  background: #e6f4ff !important;
+  background: var(--app-primary-soft, #eff6ff) !important;
 }
 </style>
