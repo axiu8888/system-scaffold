@@ -118,7 +118,6 @@
                     :columns="columnColumns"
                     :data-source="detail.columns"
                     :pagination="false"
-                    :scroll="{ x: 860 }"
                   >
                     <template #bodyCell="{ column, record }">
                       <template v-if="column.key === 'name'">
@@ -151,7 +150,6 @@
                     :columns="indexColumns"
                     :data-source="detail.indexes"
                     :pagination="false"
-                    :scroll="{ x: 760 }"
                   >
                     <template #bodyCell="{ column, record }">
                       <template v-if="column.key === 'name'">
@@ -176,7 +174,6 @@
                     :columns="fkColumns"
                     :data-source="detail.foreignKeys"
                     :pagination="false"
-                    :scroll="{ x: 880 }"
                   >
                     <template #bodyCell="{ column, record }">
                       <template v-if="column.key === 'name'">

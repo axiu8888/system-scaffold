@@ -46,7 +46,7 @@ body.theme-bold .ant-typography {
   box-sizing: border-box;
 }
 
-/* 滚动条 */
+/* 滚动条：保留纵向滚动条，隐藏横向滚动条（列表尽量自适应，超宽时仍可横向滑动但不露滚动条） */
 *::-webkit-scrollbar {
   width: 8px;
   height: 8px;
@@ -60,6 +60,10 @@ body.theme-bold .ant-typography {
 }
 *::-webkit-scrollbar-track {
   background: transparent;
+}
+::-webkit-scrollbar:horizontal {
+  height: 0;
+  display: none;
 }
 
 .boot-fallback {

@@ -204,3 +204,110 @@ export function dropTable(data: TableOpPayload) {
   return request.delete<ApiResult>('/sys/dyntable/table', { data })
 }
 
+// ============ 视图 / 物化视图 ============
+
+export interface ViewItem {
+  schema: string
+  name: string
+  /** VIEW / MATERIALIZED_VIEW */
+  kind: 'VIEW' | 'MATERIALIZED_VIEW'
+  definition: string
+  comment: string | null
+  columnCount: number
+  estimatedRows: number
+}
+
+export interface ViewSavePayload {
+  schema: string
+  name: string
+  kind: 'VIEW' | 'MATERIALIZED_VIEW'
+  sql: string
+  replace: boolean
+  withData: boolean
+  comment?: string
+}
+
+export interface ViewOpPayload {
+  schema: string
+  name: string
+  kind: 'VIEW' | 'MATERIALIZED_VIEW'
+  concurrently?: boolean
+}
+
+export function listViews(schema: string, keyword?: string, kind?: string) {
+  return request.get<ApiResult<ViewItem[]>>('/sys/dyntable/views', {
+    params: { schema, keyword, kind },
+  })
+}
+
+export function previewSaveView(data: ViewSavePayload) {
+  return request.post<ApiResult<SqlPreview>>('/sys/dyntable/view/preview', data)
+}
+
+export function saveView(data: ViewSavePayload) {
+  return request.post<ApiResult>('/sys/dyntable/view', data)
+}
+
+export function refreshView(data: ViewOpPayload) {
+  return request.post<ApiResult>('/sys/dyntable/view/refresh', data)
+}
+
+export function previewDropView(data: ViewOpPayload) {
+  return request.post<ApiResult<SqlPreview>>('/sys/dyntable/view/drop/preview', data)
+}
+
+export function dropView(data: ViewOpPayload) {
+  return request.delete<ApiResult>('/sys/dyntable/view', { data })
+}
+
+// ============ 函数（仅 LANGUAGE sql + 只读 SELECT） ============
+
+export interface FunctionItem {
+  schema: string
+  name: string
+  arguments: string
+  returnType: string
+  language: string
+  volatility: 'IMMUTABLE' | 'STABLE' | 'VOLATILE'
+  definition: string
+  comment: string | null
+}
+
+export interface FunctionSavePayload {
+  schema: string
+  name: string
+  arguments: string
+  returnType: string
+  volatility: 'IMMUTABLE' | 'STABLE'
+  body: string
+  comment?: string
+}
+
+export interface FunctionOpPayload {
+  schema: string
+  name: string
+  arguments: string
+}
+
+export function listFunctions(schema: string, keyword?: string) {
+  return request.get<ApiResult<FunctionItem[]>>('/sys/dyntable/functions', {
+    params: { schema, keyword },
+  })
+}
+
+export function previewSaveFunction(data: FunctionSavePayload) {
+  return request.post<ApiResult<SqlPreview>>('/sys/dyntable/function/preview', data)
+}
+
+export function saveFunction(data: FunctionSavePayload) {
+  return request.post<ApiResult>('/sys/dyntable/function', data)
+}
+
+export function previewDropFunction(data: FunctionOpPayload) {
+  return request.post<ApiResult<SqlPreview>>('/sys/dyntable/function/drop/preview', data)
+}
+
+export function dropFunction(data: FunctionOpPayload) {
+  return request.delete<ApiResult>('/sys/dyntable/function', { data })
+}
+

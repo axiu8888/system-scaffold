@@ -1,5 +1,7 @@
 package com.hsrg.system.modules.dyntable.mapper;
 
+import com.hsrg.system.modules.dyntable.dto.DynDbObjectDtos.FunctionVO;
+import com.hsrg.system.modules.dyntable.dto.DynDbObjectDtos.ViewVO;
 import com.hsrg.system.modules.dyntable.dto.DynTableDtos.ColumnVO;
 import com.hsrg.system.modules.dyntable.dto.DynTableDtos.ForeignKeyVO;
 import com.hsrg.system.modules.dyntable.dto.DynTableDtos.IndexVO;
@@ -55,6 +57,29 @@ public interface DynTableMapper {
 
     /** 查表的主键约束名（无主键返回 null） */
     String primaryKeyName(@Param("schema") String schema, @Param("table") String table);
+
+    // ---- 视图 / 物化视图 / 函数元数据 ----
+
+    /** 视图与物化视图列表；relkind 为 v / m / null（全部） */
+    List<ViewVO> listViews(@Param("schema") String schema,
+                           @Param("kw") String kw,
+                           @Param("relkind") String relkind);
+
+    /** 判断同 schema 下是否已存在同名视图或物化视图 */
+    boolean existsView(@Param("schema") String schema, @Param("name") String name);
+
+    /** 函数列表（按参数签名区分同名重载） */
+    List<FunctionVO> listFunctions(@Param("schema") String schema, @Param("kw") String kw);
+
+    /** 判断指定签名的函数是否已存在 */
+    boolean existsFunction(@Param("schema") String schema,
+                           @Param("name") String name,
+                           @Param("arguments") String arguments);
+
+    /** 按完整签名反查函数定义，用于生成回滚 SQL */
+    String functionDefinition(@Param("schema") String schema,
+                              @Param("name") String name,
+                              @Param("arguments") String arguments);
 
     // ---- DDL 执行 ----
 

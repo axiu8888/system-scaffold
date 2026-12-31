@@ -151,4 +151,77 @@
         WHERE t.table_schema = #{schema} AND t.table_name = #{table}
     </select>
 
+    <!-- 普通视图（v）与物化视图（m） -->
+    <select id="listViews" resultType="com.hsrg.system.modules.dyntable.dto.DynDbObjectDtos$ViewVO">
+        SELECT n.nspname AS schema,
+               c.relname AS name,
+               CASE c.relkind WHEN 'm' THEN 'MATERIALIZED_VIEW' ELSE 'VIEW' END AS kind,
+               pg_catalog.pg_get_viewdef(c.oid, true) AS definition,
+               pg_catalog.obj_description(c.oid, 'pg_class') AS comment,
+               (SELECT count(*)::int FROM pg_catalog.pg_attribute a
+                WHERE a.attrelid = c.oid AND a.attnum &gt; 0 AND NOT a.attisdropped) AS column_count,
+               COALESCE(c.reltuples::bigint, 0) AS estimated_rows
+        FROM pg_catalog.pg_class c
+        JOIN pg_catalog.pg_namespace n ON n.oid = c.relnamespace
+        WHERE c.relkind IN ('v', 'm')
+          AND n.nspname = #{schema}
+          <if test="kw != null and kw != ''">
+            AND lower(c.relname) LIKE #{kw}
+          </if>
+          <if test="relkind != null and relkind != ''">
+            AND c.relkind = #{relkind}
+          </if>
+        ORDER BY c.relname
+    </select>
+
+    <select id="existsView" resultType="boolean">
+        SELECT EXISTS (
+            SELECT 1 FROM pg_catalog.pg_class c
+            JOIN pg_catalog.pg_namespace n ON n.oid = c.relnamespace
+            WHERE n.nspname = #{schema} AND c.relname = #{name}
+              AND c.relkind IN ('v', 'm')
+        )
+    </select>
+
+    <!-- 函数列表（按身份参数签名区分重载） -->
+    <select id="listFunctions" resultType="com.hsrg.system.modules.dyntable.dto.DynDbObjectDtos$FunctionVO">
+        SELECT n.nspname AS schema,
+               p.proname AS name,
+               pg_catalog.pg_get_function_identity_arguments(p.oid) AS arguments,
+               pg_catalog.pg_get_function_result(p.oid) AS return_type,
+               l.lanname AS language,
+               CASE p.provolatile WHEN 'i' THEN 'IMMUTABLE' WHEN 's' THEN 'STABLE' ELSE 'VOLATILE' END AS volatility,
+               pg_catalog.pg_get_functiondef(p.oid) AS definition,
+               pg_catalog.obj_description(p.oid, 'pg_proc') AS comment
+        FROM pg_catalog.pg_proc p
+        JOIN pg_catalog.pg_namespace n ON n.oid = p.pronamespace
+        JOIN pg_catalog.pg_language l ON l.oid = p.prolang
+        WHERE n.nspname = #{schema}
+          AND l.lanname &lt;&gt; 'c'
+          <if test="kw != null and kw != ''">
+            AND lower(p.proname) LIKE #{kw}
+          </if>
+        ORDER BY p.proname, arguments
+    </select>
+
+    <select id="existsFunction" resultType="boolean">
+        SELECT EXISTS (
+            SELECT 1 FROM pg_catalog.pg_proc p
+            JOIN pg_catalog.pg_namespace n ON n.oid = p.pronamespace
+            WHERE n.nspname = #{schema}
+              AND p.proname = #{name}
+              AND pg_catalog.pg_get_function_identity_arguments(p.oid) = #{arguments}
+        )
+    </select>
+
+    <select id="functionDefinition" resultType="string">
+        SELECT pg_catalog.pg_get_functiondef(p.oid)
+        FROM pg_catalog.pg_proc p
+        JOIN pg_catalog.pg_namespace n ON n.oid = p.pronamespace
+        WHERE n.nspname = #{schema}
+          AND p.proname = #{name}
+          AND pg_catalog.pg_get_function_identity_arguments(p.oid) = #{arguments}
+        LIMIT 1
+    </select>
+
 </mapper>

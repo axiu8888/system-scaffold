@@ -593,7 +593,9 @@ ON CONFLICT (id) DO NOTHING;
 -- 「新建表默认字段」Tab 元素权限：可单独授权，进 auth 权限码供前端 v-auth 控制显隐，不进侧边栏导航
 INSERT INTO sys_permission (id, parent_id, name, perms, url, menu_type, target_app, is_leaf, is_route, hidden, description, create_by)
 VALUES ('p11fieldpreset000000000000000000', 'p10table000000000000000000000001', '新建表默认字段', 'sys:dyntable:tab:fieldpreset', '/system/database?tab=field-presets', 'tab', 'web_admin', true, false, false, '新建表默认字段 Tab（可单独授权）', 'system'),
-       ('p12datatable00000000000000000000', 'p10table000000000000000000000001', '数据表', 'sys:dyntable:tab:table', '/system/database?tab=tables', 'tab', 'web_admin', true, false, false, '数据表 Tab（可单独授权）', 'system',
+       ('p12datatable00000000000000000000', 'p10table000000000000000000000001', '数据表', 'sys:dyntable:tab:table', '/system/database?tab=tables', 'tab', 'web_admin', true, false, false, '数据表 Tab（可单独授权）', 'system'),
+       ('p13dbview00000000000000000000001', 'p10table000000000000000000000001', '视图', 'sys:dyntable:tab:view', '/system/database?tab=views', 'tab', 'web_admin', true, false, false, '视图 Tab（普通视图与物化视图，可单独授权）', 'system'),
+       ('p14dbfunc00000000000000000000001', 'p10table000000000000000000000001', '函数', 'sys:dyntable:tab:function', '/system/database?tab=functions', 'tab', 'web_admin', true, false, false, '函数 Tab（只读 SQL 函数，可单独授权）', 'system')
 ON CONFLICT (id) DO NOTHING;
 
 -- buttons

@@ -244,15 +244,50 @@ service、Controller、前端均无需改动。
 | POST | `/sys/dyntable/table/rename/preview` | 预览表改名（含回滚 SQL） |
 | PUT | `/sys/dyntable/table/rename` | 表改名（事务内执行） |
 
+### 视图（普通 / 物化）与函数
+
+「数据库管理」的「视图」「函数」Tab 用于管理可编辑 schema 下的自建视图与只读 SQL 函数，页面为 `views/system/DbViewManager.vue`、`views/system/DbFunctionManager.vue`，接口如下：
+
+| 方法 | 路径 | 说明 |
+|------|------|------|
+| GET | `/sys/dyntable/views?schema=&keyword=&kind=` | 视图列表；`kind=VIEW` / `MATERIALIZED_VIEW`，输入即查询 |
+| POST | `/sys/dyntable/view/preview` | 预览创建/替换视图 SQL（含回滚） |
+| POST | `/sys/dyntable/view` | 创建/替换视图（物化视图替换会先 DROP 再 CREATE） |
+| POST | `/sys/dyntable/view/refresh` | 刷新物化视图，支持 `CONCURRENTLY` |
+| POST | `/sys/dyntable/view/drop/preview` | 预览删除视图（含反推回滚 SQL） |
+| DELETE | `/sys/dyntable/view` | 删除视图/物化视图（不带 CASCADE） |
+| GET | `/sys/dyntable/functions?schema=&keyword=` | 函数列表（按参数签名区分重载） |
+| POST | `/sys/dyntable/function/preview` | 预览创建函数 SQL（含回滚） |
+| POST | `/sys/dyntable/function` | 创建函数 |
+| POST | `/sys/dyntable/function/drop/preview` | 预览删除函数（含 `pg_get_functiondef` 回滚 SQL） |
+| DELETE | `/sys/dyntable/function` | 按完整参数签名删除函数 |
+
+安全边界（在 `DynDbObjectServiceImpl` 中统一实现）：复用动态数据表的总开关、只读模式与受保护 schema 规则；视图和函数体仅允许**单条只读 SELECT 查询**（JSqlParser 解析为 `Select` + 禁止多语句、禁止 `INTO`、禁止 `pg_sleep/pg_read_file/dblink/nextval` 等高权限或易失调用）；函数仅允许 `LANGUAGE sql` + `IMMUTABLE/STABLE`，参数与返回类型走白名单正则，杜绝任意 PL/pgSQL 执行。物化视图刷新数据会实际执行底层查询，大表请谨慎。
+
+「视图」「函数」两个表单同时支持两种输入方式：① 只填元数据 + 单条 SELECT；② 直接粘贴完整的 `CREATE [OR REPLACE] [MATERIALIZED] VIEW ... AS SELECT ...` 或 `CREATE [OR REPLACE] FUNCTION ... LANGUAGE sql STABLE/IMMUTABLE AS $$ SELECT ... $$;` 语句（名称、参数、返回类型、易失性、`WITH [NO] DATA` 从 DDL 中解析并覆盖表单字段），解析后仍走同一套只读 SELECT 安全校验，不直接执行原始文本。
+
+典型用法：在「视图」Tab 下创建 `biz.v_devices_bind_patient`（普通视图），即可在逻辑菜单中把该视图作为数据源，实现设备表按 `sn/type/status=1` 关联 `biz_device_bind` 与 `biz_patients` 显示患者姓名，无需改动逻辑菜单引擎：
+
+```sql
+SELECT d.*, p.name AS patient_name, b.id AS bind_id, b.status AS bind_status, b.bind_time
+FROM biz.biz_devices d
+LEFT JOIN biz.biz_device_bind b
+  ON b.sn = d.sn AND b.type = d.type AND b.status = 1
+LEFT JOIN biz.biz_patients p
+  ON p.id = b.patient_id AND p.del_flag = 0;
+```
+
 ### 新建表默认字段
 
-「数据库管理」容器的第二个 Tab「新建表默认字段」用于配置**新建表时的可选字段**（默认种子：create_by / create_time / update_by / update_time）。可增删字段、设置类型/长度/默认值/描述/排序、启用停用，以及勾选「默认选中」（新建表弹窗会自动勾选默认选中的预设，追加在自定义字段末尾）。页面为 `views/system/TableFieldDefaults.vue`，不再作为独立菜单。
+「数据库管理」容器的「新建表默认字段」Tab 用于配置**新建表时的可选字段**（默认种子：create_by / create_time / update_by / update_time）。可增删字段、设置类型/长度/默认值/描述/排序、启用停用，以及勾选「默认选中」（新建表弹窗会自动勾选默认选中的预设，追加在自定义字段末尾）。页面为 `views/system/TableFieldDefaults.vue`，不再作为独立菜单。
 
-两个 Tab 都是**可单独授权的元素权限**（`menu_type='tab'`、挂在 p10 下、不进侧边栏导航），权限码进入 `auth` 列表，前端用 `hasAuth(perms)` 控制 Tab 显隐（权限未加载时兜底显示）。在「角色管理」里给角色勾选/取消对应权限即可控制该 Tab 是否可见：
+四个 Tab 都是**可单独授权的元素权限**（`menu_type='tab'`、挂在 p10 下、不进侧边栏导航），权限码进入 `auth` 列表，前端用 `hasAuth(perms)` 控制 Tab 显隐（权限未加载时兜底显示）。在「角色管理」里给角色勾选/取消对应权限即可控制该 Tab 是否可见：
 
 | Tab | 权限项 ID | 权限码 | 直达路径 |
 |-----|-----------|--------|----------|
 | 数据表 | `p12datatable00000000000000000000` | `sys:dyntable:tab:table` | `/system/database?tab=tables` |
+| 视图 | `p13dbview00000000000000000000001` | `sys:dyntable:tab:view` | `/system/database?tab=views` |
+| 函数 | `p14dbfunc00000000000000000000001` | `sys:dyntable:tab:function` | `/system/database?tab=functions` |
 | 新建表默认字段 | `p11fieldpreset000000000000000000` | `sys:dyntable:tab:fieldpreset` | `/system/database?tab=field-presets` |
 
 Tab 类型的 `url` 字段存「父页面路径 + `?tab=<key>`」：在菜单管理页可查看/复制，复制后直接访问即可打开并定位到对应 Tab；切换 Tab 时容器页 `DatabaseManager.vue` 会通过 `router.replace` 同步更新 URL 的 `tab` 参数，因此地址栏始终是 current Tab 的可分享链接。菜单管理页编辑 Tab 时允许填写该 url（Button 类型仍不需要 url）。

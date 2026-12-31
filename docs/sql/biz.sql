@@ -12,7 +12,7 @@
  Target Server Version : 170011 (170011)
  File Encoding         : 65001
 
- Date: 31/12/2026 20:58:51
+ Date: 31/12/2026 22:57:45
 */
 
 
@@ -160,6 +160,19 @@ INSERT INTO "biz"."biz_patients" VALUES ('p06zy2026100920000000000000001', 'outp
 INSERT INTO "biz"."biz_patients" VALUES ('p07zy2026110100000000000000001', 'outpatient', '孙丽', '女', 36, 'ZY202611010', '康复科', '-', '已出院', '2026-11-02', '', 0, 'system', '2026-11-27 00:00:00+08', NULL, NULL);
 INSERT INTO "biz"."biz_patients" VALUES ('p08mz2026112010000000000000001', 'clinic', '周杰', '男', 29, 'MZ202611201', '门诊内科', '-', '已接诊', '2026-11-25', '', 0, 'system', '2026-11-27 00:00:00+08', NULL, NULL);
 INSERT INTO "biz"."biz_patients" VALUES ('p09mz2026112050000000000000001', 'clinic', '吴婷', '女', 34, 'MZ202611205', '门诊外科', '-', '待接诊', '2026-11-26', '', 0, 'system', '2026-11-27 00:00:00+08', NULL, NULL);
+
+-- ----------------------------
+-- Function structure for fn_get_patient_name
+-- ----------------------------
+DROP FUNCTION IF EXISTS "biz"."fn_get_patient_name"("p_id" varchar);
+CREATE OR REPLACE FUNCTION "biz"."fn_get_patient_name"("p_id" varchar)
+  RETURNS "pg_catalog"."varchar" AS $BODY$
+SELECT p.name
+FROM biz.biz_patients p
+WHERE p.id = p_id AND p.del_flag = 0
+$BODY$
+  LANGUAGE sql STABLE
+  COST 100;
 
 -- ----------------------------
 -- Alter sequences owned by

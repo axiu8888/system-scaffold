@@ -12,7 +12,7 @@
  Target Server Version : 170011 (170011)
  File Encoding         : 65001
 
- Date: 31/12/2026 20:58:33
+ Date: 31/12/2026 22:57:53
 */
 
 
@@ -440,7 +440,7 @@ COMMENT ON TABLE "public"."sys_audit_log" IS '审计日志（操作/登录）';
 -- ----------------------------
 -- Records of sys_audit_log
 -- ----------------------------
-INSERT INTO "public"."sys_audit_log" VALUES ('560c2648507fc2cf48b635465d8fcecf', 'oper', '清空审计日志', 'DELETE', 'LogController.clean', 'DELETE', '/api/sys/log/clean', NULL, NULL, 0, NULL, 16, 'u01admin00000000000000000000001', 'admin', 'admin', 'o01platform00000000000000000001', '127.0.0.1', '本机', 'Chrome', 'Windows', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36', NULL, 'c2744d5d496d4223', '2026-12-31 20:58:17.444405+08');
+INSERT INTO "public"."sys_audit_log" VALUES ('eaba729f182bfd558b4d35318cd46133', 'oper', '清空审计日志', 'DELETE', 'LogController.clean', 'DELETE', '/api/sys/log/clean', NULL, NULL, 0, NULL, 8, 'u01admin00000000000000000000001', 'admin', 'admin', 'o01platform00000000000000000001', '127.0.0.1', '本机', 'Chrome', 'Windows', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36', NULL, 'c035e2b2461a4527', '2026-12-31 22:57:34.901859+08');
 
 -- ----------------------------
 -- Table structure for sys_dict
@@ -1104,6 +1104,8 @@ INSERT INTO "public"."sys_permission" VALUES ('w02patabcl0000000000000000000000'
 INSERT INTO "public"."sys_permission" VALUES ('w02patabin0000000000000000000000', 'w02patient0000000000000000000000', '住院患者', 'sys:logic:patientInpatient', NULL, NULL, 'logic/LogicDataView', NULL, '/logic/patientInpatient', NULL, 1.00, 'logic', 'web', 't', 't', 't', 'f', 'f', 't', 'f', NULL, 0, 1, 0, 'system', '2026-11-27 00:00:00+08', 'admin', '2026-12-19 18:03:41.228166+08');
 INSERT INTO "public"."sys_permission" VALUES ('20ab455237c341cf824bf62725727e71', 'w00frontsys000000000000000000000', '设备管理', 'sys:logic:deviceManager', NULL, 'filedesk:d6325496e12b414b929d9f1ef8226da4', 'logic/LogicDataView', NULL, '/logic/deviceManager', NULL, 3.00, 'logic', 'web', 'f', 't', 't', 'f', 'f', 't', 'f', NULL, 0, 1, 0, 'admin', '2026-12-17 18:58:06.676409+08', 'admin', '2026-12-18 21:48:53.52764+08');
 INSERT INTO "public"."sys_permission" VALUES ('w02patabot0000000000000000000000', 'w02patient0000000000000000000000', '出院患者', 'sys:logic:patientOutpatient', NULL, NULL, 'logic/LogicDataView', NULL, '/logic/patientOutpatient', NULL, 2.00, 'logic', 'web', 't', 't', 't', 'f', 'f', 't', 'f', NULL, 0, 1, 0, 'system', '2026-11-27 00:00:00+08', 'admin', '2026-12-21 14:28:08.422178+08');
+INSERT INTO "public"."sys_permission" VALUES ('p13dbview00000000000000000000001', 'p10table000000000000000000000001', '视图', 'sys:dyntable:tab:view', NULL, NULL, NULL, NULL, '/system/database?tab=views', NULL, 2.00, 'tab', 'web_admin', 't', 'f', 't', 'f', 'f', 't', 'f', '视图 Tab（普通视图与物化视图，可单独授权）', 0, 1, 0, 'system', '2026-12-31 21:45:00+08', NULL, NULL);
+INSERT INTO "public"."sys_permission" VALUES ('p14dbfunc00000000000000000000001', 'p10table000000000000000000000001', '函数', 'sys:dyntable:tab:function', NULL, NULL, NULL, NULL, '/system/database?tab=functions', NULL, 3.00, 'tab', 'web_admin', 't', 'f', 't', 'f', 'f', 't', 'f', '函数 Tab（只读 SQL 函数，可单独授权）', 0, 1, 0, 'system', '2026-12-31 21:45:00+08', NULL, NULL);
 
 -- ----------------------------
 -- Table structure for sys_permission_data_rule
@@ -1488,6 +1490,8 @@ INSERT INTO "public"."sys_role_permission" VALUES ('6b64f2f69839489e9553c7912702
 INSERT INTO "public"."sys_role_permission" VALUES ('62600f2c92784880bc0c8725b3fbd7bf', 'e3ff123c48ae43b9a8f19e01cbcc0a3d', 'w02patabot0000000000000000000000', NULL, NULL, NULL, NULL, 'admin', '2026-12-17 19:18:17.906955+08', 'admin', '2026-12-17 19:18:17.906955+08');
 INSERT INTO "public"."sys_role_permission" VALUES ('a2ff911b04d64f5095b80d03ce908424', 'e3ff123c48ae43b9a8f19e01cbcc0a3d', 'w02patabin0000000000000000000000', NULL, NULL, NULL, NULL, 'admin', '2026-12-17 19:18:17.919681+08', 'admin', '2026-12-17 19:18:17.919681+08');
 INSERT INTO "public"."sys_role_permission" VALUES ('46cfbdc1ae08f16608eb53c8fd186f45', 'e3ff123c48ae43b9a8f19e01cbcc0a3d', '20ab455237c341cf824bf62725727e71', NULL, NULL, NULL, NULL, 'admin', '2026-12-17 20:19:07.249371+08', NULL, NULL);
+INSERT INTO "public"."sys_role_permission" VALUES ('d1a2b3c4e5f6408199aabbccddeeff01', 'r01admin00000000000000000000001', 'p13dbview00000000000000000000001', NULL, NULL, NULL, NULL, 'admin', '2026-12-31 21:45:00+08', 'admin', '2026-12-31 21:45:00+08');
+INSERT INTO "public"."sys_role_permission" VALUES ('d1a2b3c4e5f6408199aabbccddeeff02', 'r01admin00000000000000000000001', 'p14dbfunc00000000000000000000001', NULL, NULL, NULL, NULL, 'admin', '2026-12-31 21:45:00+08', 'admin', '2026-12-31 21:45:00+08');
 
 -- ----------------------------
 -- Table structure for sys_table_field_preset
